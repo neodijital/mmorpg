@@ -27,10 +27,12 @@ void vertex() {
 }
 
 void fragment() {
-	ZeminOrnek z = zemin_ornek(wpos, wy, wnorm, 1000.0);
+	ZeminOrnek z = zemin_ornek(wpos, wy, wnorm, 1000.0, COLOR.gb);
 	ALBEDO = stil_renk(z.col) * mix(1.0, 0.45 + 0.55 * COLOR.r, z.m_kaya);
-	ALBEDO = cimen_boya(ALBEDO, (1.0 - 0.6 * z.m_b) * (1.0 - z.m_kaya) * (1.0 - z.m_su) * (1.0 - z.m_yol) * (1.0 - z.m_meydan), z.n_mid, z.n_small, 1000.0);
+	ALBEDO = cimen_boya(ALBEDO, (1.0 - z.yanik) * (1.0 - 0.6 * z.m_b) * (1.0 - z.m_kaya) * (1.0 - z.m_su) * (1.0 - z.m_yol) * (1.0 - z.m_meydan), z.n_mid, z.n_small, 1000.0);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
+	kar_yer(ALBEDO, ROUGHNESS, SPECULAR, z.n_mid * 0.55 + z.n_small * 0.45, 0.72, wnorm.y * (1.0 - z.m_su) * (1.0 - z.lava));
 	EMISSION = vec3(1.0, 0.26, 0.04) * z.lava * z.lava_ic * 0.35;
+	if (water_glow <= 0.0) EMISSION += water_sky * 0.45 * z.m_su * gok_yansi();   // alçak bakışta su göğü yansıtır
 }

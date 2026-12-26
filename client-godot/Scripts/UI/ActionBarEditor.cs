@@ -80,7 +80,7 @@ public partial class ActionBarEditor : Control
         var head = new HBoxContainer();
         head.AddThemeConstantOverride("separation", 18);
         v.AddChild(head);
-        var title = UiKit.Baslik(UiKit.Label(head, "YETENEKLER", UiTheme.FontLarge, HudArt.Gold));
+        var title = UiKit.Baslik(UiKit.Label(head, "Yetenekler", UiTheme.FontLarge, HudArt.Gold));
         title.AutowrapMode = TextServer.AutowrapMode.Off;
         title.AddThemeConstantOverride("outline_size", 6);
         title.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));

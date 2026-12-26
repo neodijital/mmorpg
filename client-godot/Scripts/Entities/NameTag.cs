@@ -10,7 +10,7 @@ using Godot;
 public partial class NameTag : Node3D
 {
     // Ölçüler etiket pikseli (48 = oyuncu adının puntosu); ekrandaki boy uzaklıktan bağımsız.
-    static readonly Color Cizgi = new(0, 0, 0, 0.85f);
+    static readonly Color Cizgi = new(0, 0, 0, 0.95f);
 
     EkranYazisi _ad, _etki, _ust, _balon;   // ad+unvan+klan · yazılı etkiler · kontrol simgeleri ve düşman üçgeni · konuşma
     string _isim = "", _unvan = "", _klan = "", _etkiYazi = "", _soz = "";
@@ -94,7 +94,7 @@ public partial class NameTag : Node3D
     {
         bool altYazi = _unvan != "" || _klan != "";
         var dikey = altYazi ? EkranYazisi.Dikey.Alt : EkranYazisi.Dikey.Orta;
-        EkranYazisi.Yaz(ci, k, _isim, _punto, Mathf.RoundToInt(_punto * 14f / 48f), _renk, _cizgi, dikey);
+        EkranYazisi.Yaz(ci, k, _isim, _punto, Mathf.RoundToInt(_punto * 17f / 48f), _renk, _cizgi, dikey);
         if (_simge != null)
         {
             // Sınıf simgesi adın sol kenarında, bağlantı noktasının hizasında.

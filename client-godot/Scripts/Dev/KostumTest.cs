@@ -26,7 +26,7 @@ public partial class DevAutomation
         async Task Bas(string yazi)
         {
             foreach (var n in ui.FindChildren("*", "Button", true, false))
-                if (n is Button { Disabled: false } b && b.IsVisibleInTree() && !b.IsQueuedForDeletion() && b.Text.StartsWith(yazi))
+                if (n is Button { Disabled: false } b && b.IsVisibleInTree() && !b.IsQueuedForDeletion() && b.Text.StartsWith(yazi) && b.Text != "Giyim")   // çantanın "Giyim" sekmesi "Giy" sanılmasın
                 {
                     b.EmitSignal(BaseButton.SignalName.Pressed);
                     await Wait(0.4);

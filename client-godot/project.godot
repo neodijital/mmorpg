@@ -12,11 +12,14 @@ config_version=5
 
 config/name="Elvoras Online"
 config/description="Mobil MMORPG istemcisi (prototip)"
-config/version="0.278.0"
+config/version="0.293.0"
 run/main_scene="res://Main.tscn"
+run/flush_stdout_on_print=true
 config/features=PackedStringArray("4.8", "C#", "Mobile")
 config/icon="res://icon.png"
-config/version_code=312
+boot_splash/bg_color=Color(0.043137, 0.054902, 0.086275, 1)
+boot_splash/image="res://Arayuz/acilis.png"
+config/version_code=327
 
 [debug]
 
@@ -93,4 +96,64 @@ stil_gunes_yon={
 stil_huzme={
 "type": "vec4",
 "value": Vector4(1, 0.9, 0.7, 0)
+}
+stil_hava={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_hava_isik={
+"type": "vec4",
+"value": Vector4(1, 0.6, 0.25, 9)
+}
+stil_fener1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_fener2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_fener3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_fener4={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_parla1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_parla2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_parla1_renk={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 6)
+}
+stil_parla2_renk={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 6)
+}
+stil_altin={
+"type": "float",
+"value": 0.0
+}
+stil_adim={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_vurus_yon={
+"type": "vec4",
+"value": Vector4(1, 0, 0, 0)
+}
+stil_vurus={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+stil_vurus_renk={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }

@@ -1,6 +1,6 @@
 // Sol tarafta, görev takipçisinin altında küçük öneri kartı: çantaya takılıdan daha iyi bir eşya girince "Tak",
 // dağıtılmamış stat puanı varken "Dağıt", çanta dolunca "Tüccar", şehirdeyken alınmamış ödül ya da kapalı kutu varsa
-// "Git", Gold'u yetip takılıdan iyi olan dükkân eşyası varsa "Git", uzun yolda bineği varken "Bin". Tek dokunuşla yapılır ya da × ile kapatılır; kapatılan öneri yinelenmez.
+// "Git", bedava çark hakkı varsa "Çevir", Gold'u yetip takılıdan iyi olan dükkân eşyası varsa "Git", uzun yolda bineği varken "Bin". Tek dokunuşla yapılır ya da × ile kapatılır; kapatılan öneri yinelenmez.
 
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using Mmo.Net.Proto;
 
 public partial class OneriKarti : PanelContainer
 {
-    public Action OnStats;
+    public Action OnStats, OnKule, OnCark;
 
     readonly EsyaResmi _resim;
     readonly RichTextLabel _yazi;
@@ -24,7 +24,7 @@ public partial class OneriKarti : PanelContainer
 
     static GameClient Client => NetworkManager.Instance.Client;
 
-    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan", "canta", "al:…", "iksir:…", "odul", "kutu", "binek"; yoksa boş) ve düğmesi.
+    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan", "canta", "al:…", "iksir:…", "odul", "cark", "kutu", "kule", "binek"; yoksa boş) ve düğmesi.
     public string Anahtar => Visible ? _anahtar : "";
     public Button Dugme => _yap;
 
@@ -62,6 +62,9 @@ public partial class OneriKarti : PanelContainer
     {
         _kapatilan.Clear();
         _puanKapali = _alKapali = -1;
+        _kule = null;
+        _kuleSor = 0;
+        WheelWindow.DurumSil();
         Visible = false;
         _anahtar = "";
     }
@@ -129,10 +132,38 @@ public partial class OneriKarti : PanelContainer
             Visible = true;
             return;
         }
-        if (Yol(me)) return;
+        if (!Client.InTower && (Yol(me) || Kule(me))) return;
         Visible = false;
         _anahtar = "";
     }
+
+    // ---------------- Nöbet Kulesi ----------------
+
+    TowerInfo _kule;
+    double _kuleSor;   // bilgi bu andan önce yeniden istenmez (sn)
+
+    /// Bugün kuleye hiç çıkmamış oyuncuya, dövüşmezken ve yolda değilken bir kez hatırlatır.
+    bool Kule(PlayerState me)
+    {
+        if (KuleSahnesi.Tarif is not { } d || me.Level < d.MinLevel || _kapatilan.Contains("kule")) return false;
+        if ((OtoYuruyus.Instance?.Aktif ?? false) || (PlayerCombat.Instance?.Attacking ?? false)) return _anahtar == "kule" && Visible;
+        double simdi = Time.GetTicksMsec() / 1000.0;
+        if (_kule == null)
+        {
+            // Oyuna girer girmez değil: önce öbür öneriler görünsün.
+            if (_kuleSor == 0) _kuleSor = simdi + 20;
+            else if (simdi >= _kuleSor) { _kuleSor = simdi + 60; Client.TowerInfoReq(); }
+            return false;
+        }
+        if (_kule.TodayFloor > 0 || _kule.Blocked != "") return false;
+        return _kule.BestFloor == 0
+            ? Goster("kule", "Nöbet Kulesi açık", "Tek başına çık, sandıkları al", "Bak", () => OnKule?.Invoke())
+            : Goster("kule", "Bugün nöbet tutmadın", $"Rekorun {_kule.BestFloor}. kat", "Bak", () => OnKule?.Invoke());
+    }
+
+    public override void _EnterTree() => Client.OnTowerInfo += KuleBilgisi;
+    public override void _ExitTree() => Client.OnTowerInfo -= KuleBilgisi;
+    void KuleBilgisi(TowerInfo b) => _kule = b;
 
     // ---------------- Yol gösteren öneriler ----------------
 
@@ -221,7 +252,11 @@ public partial class OneriKarti : PanelContainer
         int hazir = QuestLogWindow.ReadyCount(od);
         if ((!od.LoginClaimed || hazir > 0) && !(PlayerCombat.Instance?.NearNpc("kahya") ?? false) &&
             Goster(od.LoginClaimed ? "odul:" + hazir : "odul", od.LoginClaimed ? "Görev ödülün hazır" : $"{od.LoginDay}. gün ödülün hazır", "Kâhya'dan al", "Git", y.KahyayaGit)) return true;
-        if (inv == null || (PlayerCombat.Instance?.NearNpc("hazinedar") ?? false)) return false;
+        if (inv == null) return false;
+        WheelWindow.DurumSor();
+        if (WheelWindow.BedavaHak == 0) _kapatilan.Remove("cark");   // yarın yeni hak gelince yine söylenir
+        else if (inv.Items.Count < inv.Size && Goster("cark", "Bedava çark hakkın var", "Şans Çarkı'nı çevir", "Çevir", () => OnCark?.Invoke())) return true;
+        if (PlayerCombat.Instance?.NearNpc("hazinedar") ?? false) return false;
         int kutu = 0;
         foreach (var s in inv.Items) if (TreasuryWindow.IsBox(GameDB.Item(s.ItemId))) kutu += s.Count;
         if (kutu == 0) { _kapatilan.Remove("kutu"); return false; }

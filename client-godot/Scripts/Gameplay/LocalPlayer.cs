@@ -147,6 +147,7 @@ public partial class LocalPlayer : Node3D
         Active = true;
         Visible = true;
         CameraRig.Instance?.SnapBehind(Rotation.Y);
+        CameraRig.Instance?.Inis(2.8f);
     }
 
     void HandleCorrection(PositionCorrection c)
@@ -158,6 +159,7 @@ public partial class LocalPlayer : Node3D
         {
             AutoTarget = null;
             CameraRig.Instance?.SnapBehind(Rotation.Y);
+            CameraRig.Instance?.Inis(1.8f);   // yalnız harita değiştiyse oynar (yükleme ekranı açılır)
         }
     }
 
@@ -200,8 +202,8 @@ public partial class LocalPlayer : Node3D
             Tag.SetHeight(View.NameTagHeight + View.MountLift);
         }
         float speed = _speed * (mount != null && mount.Speed > 1f ? mount.Speed : 1f);
-        // Yavaşlatma (Atılım, Yer Sarsıntısı, Halsizlik): oranı sunucu bildirir.
-        speed *= 1f - Mathf.Clamp((Client.Me?.SlowPct ?? 0) / 100f, 0f, 1f);
+        // Yavaşlatma (Atılım, Yer Sarsıntısı, Halsizlik): oranı sunucu bildirir. Eksi: hızlanma (kuledeki Rüzgâr Çizmesi).
+        speed *= 1f - Mathf.Clamp((Client.Me?.SlowPct ?? 0) / 100f, -1f, 1f);
         if (dead) input = Vector2.Zero;
         bool moving = input.LengthSquared() > 0.01f;
         var oto = OtoYuruyus.Instance;

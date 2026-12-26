@@ -57,6 +57,22 @@ public partial class DevAutomation
         if (yol < 3f) throw new Exception("döndükten sonra yürünemiyor");
     }
 
+    /// Bağlantıyı keser ve aynı oturuma dönülmesini bekler. Yerel sunucuya dönüş birkaç kare sürdüğü için kopma olaydan izlenir.
+    async Task KoparVeDon(GameClient client)
+    {
+        bool koptu = false;
+        void Dinle(ClientState st) => koptu |= st == ClientState.Reconnecting;
+        client.OnStateChanged += Dinle;
+        client.DevKopar();
+        for (int i = 0; i < 100 && !(koptu && client.State == ClientState.InWorld); i++) await Wait(0.1);
+        for (int i = 0; i < 200 && client.State == ClientState.Reconnecting; i++) await Wait(0.1);
+        client.OnStateChanged -= Dinle;
+        if (!koptu) throw new Exception("kopma fark edilmedi");
+        if (client.State != ClientState.InWorld || client.YeniOturum) throw new Exception("aynı oturuma dönülmedi: " + client.State);
+        await Wait(1.5);
+        GD.Print("[OTO-TEST] TAMAM: bağlantı koptu ve dönüldü");
+    }
+
     /// --kopma-saldiri: saldırırken bağlantı kesilir; dönünce saldırı kaldığı yerden sürmeli (düğme ve sunucu aynı şeyi söylemeli).
     async Task KopmaSaldiriTest(GameClient client)
     {
@@ -71,8 +87,9 @@ public partial class DevAutomation
         uint id = m.EntityId;
         pc.Select(m);
         if (!pc.Attacking) pc.AttackButton();
-        await Wait(0.3);
-        if (!pc.Attacking) throw new Exception("saldırı başlamadı");
+        await Wait(0.1);
+        if (!pc.Attacking && !m.Dead) throw new Exception("saldırı başlamadı");
+        if (m.Dead) { GD.Print("[OTO-TEST] tavşan kopmadan öldü, deneme atlandı"); return; }
         bool koptu = false;   // yerel sunucuya dönüş birkaç kare sürer
         client.OnStateChanged += st => koptu |= st == ClientState.Reconnecting;
         client.DevKopar();
@@ -89,7 +106,9 @@ public partial class DevAutomation
             surdu = pc.Attacking && pc.TargetId == id;
             oldu = !WorldView.Instance.TryGet(id, out var e) ? i > 30 : e.Dead;
         }
+        for (int i = 0; i < 120 && vurus == 0 && pc.Attacking; i++) await Wait(0.1);   // hedef uzaktaysa önce yürür
         await Wait(3.5);
+        if (vurus == 0 && !oldu && pc.Attacking) throw new Exception("dönünce saldırı sürüyor görünüyor ama vuruş gelmedi");
         GD.Print($"[OTO-TEST] kopma sonrası: saldırı sürüyor {surdu}, hedef bu arada öldü {oldu}, vuruş {vurus}");
         if (!surdu && !oldu) throw new Exception("dönünce saldırı sürmedi");
         if (!pc.Attacking && !oldu) { int v = vurus; await Wait(3); if (vurus > v) throw new Exception("düğme Saldır diyor ama sunucu vuruyor"); }

@@ -57,6 +57,7 @@ public partial class WorldView : Node3D
         if (s != ClientState.InWorld)
         {
             Clear();
+            YerUyari.Temizle();
             AgSaati.Sifirla();
         }
         else AgSaati.TickHizi(Client.World?.TickRate ?? 10);
@@ -74,6 +75,8 @@ public partial class WorldView : Node3D
         }
     }
 
+    /// Denemeler: bu varlığın vuruşu kendi vuruşun gibi parlar (0: yok).
+    public static uint DevBen;
     /// Geliştirici aracı (SeritTest): sunucusuz sahte paket.
     public void DevGuncelle(WorldUpdate u) => HandleUpdate(u);
 
@@ -146,6 +149,9 @@ public partial class WorldView : Node3D
                 });
             e.SetHp(h.Hp, h.MaxHp, h.Dead, sn);
         }
+        // Boss'ların yerde önceden görünen büyük saldırıları.
+        foreach (var g in u.Warnings) YerUyari.Ekle(this, g);
+        foreach (var id in u.WarningCancels) YerUyari.Iptal(id);
         // Yere atılan alan büyüleri (Alev Yağmuru, Meteor, Buz Kafesi): element efekti dairede.
         foreach (var a in u.Areas)
         {
@@ -243,7 +249,7 @@ public partial class WorldView : Node3D
     });
 
     /// Yere inen ağır darbede kamera titrer: yakındaki herkeste, uzaklaştıkça azalır (15 m'de biter).
-    void Sars(Vector3 yer, float guc)
+    public void Sars(Vector3 yer, float guc)
     {
         if (LocalPlayer.Instance is not { } ben) return;
         float k = 1f - ben.GlobalPosition.DistanceTo(yer) / 15f;
@@ -496,6 +502,13 @@ public partial class WorldView : Node3D
                 float dur = !yakin ? 0f : kritik ? 0.09f : 0.05f;
                 if (dur > 0f) vuran.Durakla(dur);
                 MonsterView(c.TargetId)?.PlayHit(yonlu ? hedef - kaynak : Vector3.Zero, guc, dur);
+                if (yonlu && (c.AttackerId == myId || c.AttackerId == DevBen))
+                {
+                    var renk = Element.OfSkill(c.SkillId) is var el && el != Elem.Yok ? Element.Renk(el) : kritik ? new Color(1f, 0.82f, 0.45f) : new Color(1f, 0.96f, 0.88f);
+                    float boy = Mathf.Max(hg is RemoteEntity hr ? hr.TopHeight : 0f, 1f);
+                    YapayIsik.VurusParla(kaynak, hg, boy, renk, kritik ? 1.2f : 0.65f);
+                    if (kritik) YapayIsik.Parla(hedef + Vector3.Up * boy * 0.6f, renk, 7f, 0.22f, 1.6f);
+                }
                 if (yonlu && c.AttackerId == myId) CameraRig.Instance?.Tepki(hedef - kaynak, yakin ? guc : guc * 0.6f);
                 else if (yonlu && c.TargetId == myId) CameraRig.Instance?.Tepki(hedef - kaynak, guc * 0.8f);
             }

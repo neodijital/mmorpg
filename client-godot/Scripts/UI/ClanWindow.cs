@@ -19,6 +19,7 @@ public partial class ClanWindow : GameWindow
     static readonly Color ClanGreen = new Color(0.55f, 1f, 0.55f);
 
     Label _head, _sub;
+    KlanArmasi _arma;
     HBoxContainer _tabs;
     Button _tabMembers, _tabDonate, _tabShop;
     VBoxContainer _list;
@@ -28,8 +29,12 @@ public partial class ClanWindow : GameWindow
 
     public ClanWindow() : base("Klan Bilgisi", new Vector2(1300, 960))
     {
-        _head = UiKit.Label(Body, "", UiTheme.FontNormal, ClanGreen);
-        _sub = UiKit.Label(Body, "", UiTheme.FontSmall - 2, UiTheme.TextDim);
+        var bas = UiKit.Add(Body, new HBoxContainer());
+        bas.AddThemeConstantOverride("separation", 20);
+        _arma = UiKit.Add(bas, new KlanArmasi(130));
+        var basYazi = UiKit.Add(bas, new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter });
+        _head = UiKit.Label(basYazi, "", UiTheme.FontNormal, ClanGreen);
+        _sub = UiKit.Label(basYazi, "", UiTheme.FontSmall - 2, UiTheme.TextDim);
         _sub.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _tabs = new HBoxContainer();
         _tabs.AddThemeConstantOverride("separation", 12);
@@ -57,6 +62,14 @@ public partial class ClanWindow : GameWindow
     {
         _tab = (Tab)t;
         Refresh();
+    }
+
+    /// Oto-test: klan kurma kutusuna ad yazar (arma ada göre değişir).
+    public void DevAdYaz(string ad)
+    {
+        if (!IsInstanceValid(_createName)) return;
+        _createName.Text = ad;
+        _arma.Ad = ad;
     }
 
     public void Request()
@@ -116,7 +129,7 @@ public partial class ClanWindow : GameWindow
         try { Build(); }
         finally
         {
-            if (_createName != null) _createName.Text = createText;
+            if (_createName != null) _arma.Ad = _createName.Text = createText;
             if (_inviteName != null) _inviteName.Text = inviteText;
             if (createOdak) YazmayaDon(_createName);
             if (inviteOdak) YazmayaDon(_inviteName);
@@ -150,14 +163,14 @@ public partial class ClanWindow : GameWindow
             return;
         }
         _tabs.Visible = true;
+        _arma.Ad = ci.Name;
         _head.Text = $"<{ci.Name}>   {ci.Level}. seviye   ·   {ci.Members.Count}/{ci.MaxMembers} üye   ·   sen: {RoleName(ci.MyRole)}";
         _sub.Text = $"Klan parası: {Num(ci.Points)}   ·   Bugün kalan bağış: {ci.DonationsLeft}/{ci.DailyDonations}   ·   Sohbette klana yazmak için: /k mesaj";
         // Seçili sekme altın, ötekiler soluk.
         foreach (var (b, t) in new[] { (_tabMembers, Tab.Members), (_tabDonate, Tab.Donate), (_tabShop, Tab.Shop) })
         {
             bool on = t == _tab;
-            b.SelfModulate = on ? new Color(1.6f, 1.25f, 0.6f) : new Color(1, 1, 1, 0.85f);
-            b.AddThemeColorOverride("font_color", on ? new Color(1f, 0.9f, 0.6f) : UiTheme.TextDim);
+            UiKit.SetButtonColor(b, on ? UiTheme.AccentDark : UiTheme.Button);
         }
         switch (_tab)
         {
@@ -174,7 +187,8 @@ public partial class ClanWindow : GameWindow
     void NoClan(ClanInfo ci)
     {
         _head.Text = "Bir klanda değilsin";
-        _sub.Text = "Klana bir Lider ya da Yardımcı davet edince girersin (davet ekranda çıkar). Ya da kendi klanını kur.";
+        _sub.Text = "Klana bir Lider ya da Yardımcı davet edince girersin (davet ekranda çıkar). Ya da kendi klanını kur: adını yazınca arman burada belirir.";
+        _arma.Ad = "";
         var c = Client.World?.Character;
         string race = c != null ? GameTexts.FactionName(c.Faction) : "";
         var rules = UiKit.Label(_list,
@@ -192,6 +206,7 @@ public partial class ClanWindow : GameWindow
         _createName = UiKit.Input(row, "klanın adı", ci.NameMax, false, UiTheme.FontNormal, 84);
         _createName.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _createName.TextSubmitted += _ => Create();
+        _createName.TextChanged += t => _arma.Ad = t;
         var b = UiKit.Button(row, $"Klan Kur ({Num(ci.CreateGold)} Gold)", Create, new Color(0.2f, 0.5f, 0.25f), UiTheme.FontSmall, 84);
         b.CustomMinimumSize = new Vector2(420, 84);
         bool can = (Client.Me?.Level ?? 0) >= ci.CreateLevel && (Client.Me?.Gold ?? 0) >= ci.CreateGold && ci.JoinWaitMs <= 0;
@@ -403,12 +418,15 @@ public partial class ClanWindow : GameWindow
 public partial class ClanInvitePanel : DavetPaneli
 {
     string _kim;
+    KlanArmasi _arma;
 
     public ClanInvitePanel() : base("klan", "Klan Daveti", new Color(0.6f, 0.95f, 0.6f), "Kendi isteğinle ayrılırsan 24 saat başka klana giremezsin.") { }
 
     public void Show(ClanInvite inv)
     {
         _kim = inv.ClanName;
+        Simgesi(_arma ??= new KlanArmasi(96));
+        _arma.Ad = inv.ClanName;
         Goster($"{inv.FromName} seni <{inv.ClanName}> klanına çağırıyor ({inv.ClanLevel}. seviye, {inv.Members} üye).", inv.ExpiresMs);
     }
 

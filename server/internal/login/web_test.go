@@ -101,6 +101,35 @@ func TestSiradakiler(t *testing.T) {
 			t.Errorf("zindan eşyası eksik (resim e_<kod>.webp, bonus, tür, şart): %+v", g)
 		}
 	}
+	k := v.Kule
+	if k == nil || len(k.Bolumler) != 10 || len(k.Aileler) != 3 || len(k.Sandik) == 0 || len(k.Rekor) == 0 || len(k.Derece) != 3 {
+		t.Fatalf("kule sayfasının verisi eksik: %+v", k)
+	}
+	n := 0
+	for _, a := range k.Aileler {
+		n += len(a.Lutuflar)
+		for _, l := range a.Lutuflar {
+			if strings.Contains(l.Yazi, "{") {
+				t.Errorf("lütuf yazısı eksik: %+v", l)
+			}
+		}
+	}
+	if n != k.Lutuf {
+		t.Errorf("%d lütuftan %d'i sayfada (lutufAileleri)", k.Lutuf, n)
+	}
+	for _, b := range k.Bolumler {
+		if b.Bekci.Resim == "" || b.Kim == "" {
+			t.Errorf("kule kuşağı eksik: %+v", b)
+		}
+	}
+	for _, r := range []string{"harita_kule", "kule_bekci"} {
+		if !resimVar(r) {
+			t.Errorf("%s.webp yok", r)
+		}
+	}
+	if h := v.Hazine; h == nil || len(h.Yerler) != 5 || h.Sandik == "" || h.KadimSandi == "" || !resimVar("hazine_sandik") {
+		t.Errorf("hazine bölümünün verisi ya da resmi eksik: %+v", h)
+	}
 	for _, k := range v.Kutular {
 		if k.Resim == "" || len(k.Icerik) < 2 {
 			t.Errorf("kutu eksik: %+v", k)
@@ -300,7 +329,7 @@ func TestWebAkis(t *testing.T) {
 	}
 
 	z := kisi()
-	for _, y := range []string{"/", "/haberler", "/haberler?tur=2&s=1", "/haber/1", "/siniflar", "/dunya", "/esyalar", "/esyalar?tur=silah&sinif=cevik&ara=bow", "/zindan", "/hikaye", "/etkinlikler", "/siralama", "/siralama?tur=pvp",
+	for _, y := range []string{"/", "/haberler", "/haberler?tur=2&s=1", "/haber/1", "/siniflar", "/dunya", "/esyalar", "/esyalar?tur=silah&sinif=cevik&ara=bow", "/zindan", "/kule", "/hikaye", "/etkinlikler", "/siralama", "/siralama?tur=pvp",
 		"/siralama?tur=pvp-toplam", "/siralama?tur=klan", "/indir", "/destek", "/kurallar", "/gizlilik", "/hesap-silme", "/giris", "/kayit", "/sifre"} {
 		if k, b := z.git(y); k != 200 || !strings.HasSuffix(b, "</html>") {
 			t.Errorf("%s: %d", y, k)
@@ -314,7 +343,7 @@ func TestWebAkis(t *testing.T) {
 	// Sayfalardaki bütün resim, stil ve sayfa bağlantıları açılır.
 	bak := map[string]bool{}
 	bag := regexp.MustCompile(`(?:src|href)="(/[^"#]*)`)
-	for _, y := range []string{"/", "/dunya", "/zindan", "/siniflar", "/hikaye", "/etkinlikler", "/destek"} {
+	for _, y := range []string{"/", "/dunya", "/zindan", "/kule", "/siniflar", "/hikaye", "/etkinlikler", "/destek"} {
 		_, b := z.git(y)
 		for _, m := range bag.FindAllStringSubmatch(b, -1) {
 			bak[strings.ReplaceAll(m[1], "&amp;", "&")] = true

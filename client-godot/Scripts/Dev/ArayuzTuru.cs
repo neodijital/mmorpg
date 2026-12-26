@@ -103,6 +103,7 @@ public partial class DevAutomation
             }
             if (m == null) throw new Exception("yürüyünce canavar bulunamadı");
             OtoYuruyus.Instance.Birak();
+            GetViewport().Disable3D = Array.IndexOf(args, "--hizli") >= 0;
             PlayerCombat.Instance.Select(m);
             GetViewport().Disable3D = false;
             await Wait(1.0);
@@ -179,11 +180,53 @@ public partial class DevAutomation
         await Bak("menu", h.ToggleMenu, h, h.ToggleMenu);
         await Bak("harita", h.ToggleWorldMap, h, h.ToggleWorldMap);
         await Bak("harita_yerler", h.WorldMap.OpenYerler, h.WorldMap, h.ToggleWorldMap);
+        await Bak("harita_canavar", () => { h.WorldMap.OpenYerler(); h.WorldMap.ListeSec(true); }, h.WorldMap, h.ToggleWorldMap);
         await Bak("harita_yakin", () => { h.WorldMap.OpenYerler(); h.WorldMap.YakinDene(); }, h.WorldMap, h.ToggleWorldMap);
         for (int i = 0; i < h.Rehber.KonuSayisi; i++)
         {
             int no = i;
             await Bak("rehber_" + h.Rehber.KonuKodu(i), () => { h.Rehber.Open(); h.Rehber.Sec(no); }, h.Rehber);
+        }
+        await Bak("gecit", () => h.Gates.DevGoster(OrnekGecit()), h.Gates);
+        // Çantaya girenler ve eşya takınca değişen değerler (--dolu ile gerçek eşya; GM komutlarıyla).
+        if (bolum == null || Array.IndexOf(bolum, "ganimet") >= 0)
+        {
+            foreach (var k in new[] { "/ver buyuk_can_iksiri 20", "/gold 3450", "/ver kor_kemeri", "/ver bronz_kutu 2" }) { client.SendChat(ChatChannel.ChatLocal, k); await Wait(0.75); }
+            await Wait(0.2);
+            await Shot("ganimet");
+            for (int i = 0; i < 100 && h.Ganimet.Adet > 1; i++) await Wait(0.05);
+            await Shot("ganimet_ucus");
+            foreach (var st in client.Inventory.Items)
+                if (st.ItemId == "kor_kemeri") { OneriKarti.Tak(st); break; }
+            for (int i = 0; i < 60 && h.StatFark.Gorunen == ""; i++) await Wait(0.05);
+            GD.Print("[OTO-TEST] stat farkı: " + h.StatFark.Gorunen);
+            await Wait(0.8);
+            await Shot("stat_farki");
+        }
+        // Kırda dövüş anı ve ölüm ekranı (yavaştır: yalnız adı verilince).
+        if (bolum != null && Array.IndexOf(bolum, "savas") >= 0)
+        {
+            // Yol boyunca 3B çizilmez (bulutta kare bir saniye sürüyor), dövüşte açılır.
+            GetViewport().Disable3D = true;
+            OtoYuruyus.Instance.CanavaraGit("yaban_domuzu", 0, "deneme");
+            for (int i = 0; i < 700 && PlayerCombat.Instance?.EnYakinTur("yaban_domuzu", 10f) == null; i++) await Wait(0.1);
+            OtoYuruyus.Instance.Birak();
+            GetViewport().Disable3D = Array.IndexOf(args, "--hizli") >= 0;
+            PlayerCombat.Instance.SelectNearestEnemy();
+            await Wait(0.3);
+            await Shot("savas_hedef");
+            PlayerCombat.Instance.AttackButton();
+            for (int i = 0; i < 4; i++) { await Wait(0.9); await Shot("savas_" + i); }
+        }
+        if (bolum != null && Array.IndexOf(bolum, "olum") >= 0)
+        {
+            h.DevOlum(new DeathRecap { Killer = "Gri Kurt", KillerLevel = 4, Seconds = 10, Total = 184, Damage =
+            {
+                new DeathDamage { Source = "Gri Kurt", Amount = 132, Hits = 6 }, new DeathDamage { Source = "Yaban Domuzu", Amount = 52, Hits = 3 },
+            } });
+            await Wait(0.4);
+            await Shot("olum");
+            h.DevOlum(null);
         }
         await Bak("canta", h.Inventory.Open, h.Inventory);
         if (Array.IndexOf(args, "--dolu") >= 0)
@@ -193,12 +236,33 @@ public partial class DevAutomation
         await Bak("karakter", h.Stats.Open, h.Stats);
         await Bak("gorev_harita", h.Quests.OpenMap, h.Quests);
         await Bak("gorev_gunluk", h.Quests.OpenDaily, h.Quests);
+        await Bak("gorev_hafta", h.Quests.OpenWeekly, h.Quests);
+        await Bak("gorev_hikaye", h.Quests.OpenStory, h.Quests);
+        await Bak("gorev_yaratik", h.Quests.OpenBeasts, h.Quests);
+        await Bak("gorev_basarim", h.Quests.OpenAchievements, h.Quests);
         await Bak("pazar", h.OpenMarket, h.Market);
         await Bak("parti", h.Party.Open, h.Party);
         await Bak("klan", h.Clan.Request, h.Clan);
+        await Bak("klan_ad", () => { h.Clan.Request(); h.Clan.DevAdYaz("Kızıl Kartallar"); }, h.Clan);
+        // --dolu (GM): klan gerçekten kurulur, öteki sekmeleri de görülür.
+        if (Array.IndexOf(args, "--dolu") >= 0)
+        {
+            client.ClanCreate("Kızıl Kartal" + client.World.Character.Id % 1000);
+            await Wait(0.8);
+            for (int t = 0; t < 3; t++)
+            {
+                int no = t;
+                await Bak("klan_" + new[] { "uyeler", "bagis", "dukkan" }[t], () => { h.Clan.Request(); h.Clan.ShowTab(no); }, h.Clan);
+            }
+        }
+        await Bak("klan_davet", () => h.ClanInvite.Show(new ClanInvite { ClanName = "Gece Bekçileri", FromName = "Bora", ClanLevel = 3, Members = 14, ExpiresMs = SunucuSaati.SimdiMs + 45000 }), h.ClanInvite, () => h.ClanInvite.Visible = false);
+        await Bak("pvp", () => h.Pvp.DevGoster(OrnekSiralama(client)), h.Pvp);
+        await Bak("zindan", h.ZindanWin.Request, h.ZindanWin);
         await Bak("arkadas", h.Friends.Request, h.Friends);
         await Bak("posta", h.MailWin.Request, h.MailWin);
         await Bak("binek", h.Mounts.Open, h.Mounts);
+        foreach (var k in new[] { "binek:ayi", "yardimci:peri" })
+            await Bak("binek_" + k.Split(':')[1], () => { h.Mounts.Open(); h.Mounts.DevSec(k); }, h.Mounts);
         await Bak("cark", h.Wheel.Request, h.Wheel);
         await Bak("etkinlik", h.Events.Request, h.Events);
         await Bak("yuvalar", h.OpenActionEditor, h.BarEditor, h.BarEditor.Close);
@@ -217,6 +281,26 @@ public partial class DevAutomation
         await Bak("banka", h.OpenBank, h.Bank);
         await Bak("kahya", h.OpenKahya, h.Kahya);
         await Bak("hazinedar", h.OpenTreasury, h.Treasury);
+    }
+
+    static GateListResponse OrnekGecit()
+    {
+        var r = new GateListResponse();
+        foreach (var (id, ad, en, cok) in new[] { (2, "Fısıldayan Orman", 9, 17), (3, "Sisli Bataklık", 17, 25), (4, "Kızıl Kanyon", 25, 33), (6, "Kül Dağları", 34, 60) })
+            r.Entries.Add(new GateListEntry { MapId = id, Name = ad, MinLevel = en, MaxLevel = cok, Available = true });
+        r.Entries.Add(new GateListEntry { MapId = 7, Name = "Savaş Ovası", MinLevel = 35, MaxLevel = 60, Available = true, Pvp = true, Note = "PvP · en az 35. seviye" });
+        r.Entries.Add(new GateListEntry { MapId = 8, Name = "War Camp Area", Available = false, Event = true, Note = "Cumartesi 21.00'de açılır" });
+        return r;
+    }
+
+    static PvpRankingResponse OrnekSiralama(GameClient client)
+    {
+        var r = new PvpRankingResponse { Week = "2026-12-21", MyRank = 4, MyWeek = 120, MyTotal = 860 };
+        int i = 0;
+        foreach (var (ad, sinif, puan) in new[] { ("Karanlık Ok", CharacterClass.ClassRogue, 410), ("Alparslan", CharacterClass.ClassWarrior, 335), ("Mirza", CharacterClass.ClassMage, 220),
+                     (client.World.Character.Name, client.World.Character.Class, 120), ("Şifacı Defne", CharacterClass.ClassPriest, 90) })
+            r.Top.Add(new PvpRankEntry { Rank = ++i, Name = ad, Class = sinif, Faction = i % 2 == 0 ? Faction.First : Faction.Second, Level = 60 - i, Points = puan });
+        return r;
     }
 
     static readonly string[] DoluCanta =

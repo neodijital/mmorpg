@@ -74,6 +74,7 @@ public partial class PartyWindow
         _shown = key;
         ClearChildren(_list);
         _leave.Visible = false;
+        _head.Visible = true;
         _rules.Text = "Partinin ilanına \"Katıl\" deyince hemen girersin. Yalnız olana \"Davet et\" deyince ona sorulur.";
         if (b == null)
         {

@@ -30,7 +30,7 @@ public partial class CombatLog : PanelContainer
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.55f), 8));
+        Zemin(false);
         _log = new RichTextLabel
         {
             BbcodeEnabled = true,
@@ -41,8 +41,8 @@ public partial class CombatLog : PanelContainer
             ScrollActive = false,
         };
         _log.AddThemeFontSizeOverride("normal_font_size", Font);
-        _log.AddThemeConstantOverride("outline_size", 4);
-        _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.85f));
+        _log.AddThemeConstantOverride("outline_size", 5);
+        _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.95f));
         AddChild(_log);
     }
 
@@ -65,7 +65,11 @@ public partial class CombatLog : PanelContainer
     {
         _log?.Clear();
         _lines = 0;
+        Zemin(false);
     }
+
+    /// Boşken kutunun yeri belli olsun ama dünyayı kapatmasın.
+    void Zemin(bool dolu) => AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.02f, 0.025f, 0.04f, dolu ? 0.72f : 0.3f), 8));
 
     void OnCombat(CombatEvent c)
     {
@@ -86,7 +90,7 @@ public partial class CombatLog : PanelContainer
         }
 
         string target = onMe && mine ? "kendine" : NameOf(c.TargetId);
-        string attacker = NameOf(c.AttackerId);
+        string attacker = c.AttackerId == 0 ? "Yerdeki alan" : NameOf(c.AttackerId);
         switch (c.Kind)
         {
             case CombatKind.Heal:
@@ -118,6 +122,7 @@ public partial class CombatLog : PanelContainer
     void Add(string bb, Color color)
     {
         if (_log == null) return;
+        if (_lines == 0) Zemin(true);
         if (_lines >= MaxLines)
         {
             _log.RemoveParagraph(0);

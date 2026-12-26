@@ -15,21 +15,25 @@ public partial class HudScreen
         AddChild(p);
         UiKit.Corner(p, 0.5f, 0f, new Vector2(0, 16), new Vector2(520, 112));
         p.OffsetLeft += 140; p.OffsetRight += 140; // sol üst bilgi kutusu ile sağ üst butonların arasında
+        // Hedefin resmi kutunun sol ucunda, kenarından taşan yuvarlak çerçevede.
+        _hedefPortre = new HedefPortre();
         var v = new VBoxContainer();
         v.AddThemeConstantOverride("separation", 4);
         p.AddChild(v);
         _targetName = UiKit.Label(v, "", UiTheme.FontSmall, null, HorizontalAlignment.Center);
         _targetName.AutowrapMode = TextServer.AutowrapMode.Off;
-        _targetHp = new UiBar(new Color(0.75f, 0.18f, 0.16f), 36);
+        _targetHp = new UiBar(new Color(0.82f, 0.16f, 0.14f), 36);
         v.AddChild(_targetHp);
         // Seviyesi çok düşük canavarda nadir eşya azalır ya da hiç düşmez (kurgu 10.3): oyuncu boşuna kesmesin.
         _targetNot = UiKit.Label(v, "", UiTheme.FontSmall - 6, UiTheme.TextDim, HorizontalAlignment.Center);
-        _targetNot.AutowrapMode = TextServer.AutowrapMode.Off;
+        _targetNot.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _targetNot.Visible = false;
         // Hedefin kontrol etkileri (simge + kalan süre).
         _targetCc = new KontrolSatiri(40) { Visible = false };
         v.AddChild(_targetCc);
         _target = p;
+        BossKutusu(false, zorla: true);
+        p.AddChild(_hedefPortre);
         // Kendi kontrol etkilerin: ekranın ortasında, karakterin hemen altında.
         _myCc = new KontrolSatiri(60) { Visible = false };
         AddChild(_myCc);
@@ -56,6 +60,7 @@ public partial class HudScreen
         _oyuncuMenu.Satir("Şikâyet", UiTheme.Button, _ => true, t => SikayetEt(t.DisplayName, t.EntityId));
     }
 
+    HedefPortre _hedefPortre;
     HedefMenuDugmesi _hedefDugme;
     OyuncuMenusu _oyuncuMenu;
     public Control HedefDugmesi => _hedefDugme;
@@ -86,14 +91,15 @@ public partial class HudScreen
                 _shownMp = me.Mp; _shownMaxMp = me.MaxMp;
                 _mp.Set(me.MaxMp > 0 ? (float)me.Mp / me.MaxMp : 0, $"{me.Mp} / {me.MaxMp}");
             }
-            if (me.Exp != _shownExp || me.ExpNext != _shownExpNext || me.Level != _shownXpLevel)
+            if (me.Exp != _shownExp || me.ExpNext != _shownExpNext || me.Level != _shownXpLevel || me.RestedXp != _shownDinlenme)
             {
-                _shownExp = me.Exp; _shownExpNext = me.ExpNext; _shownXpLevel = me.Level;
+                _shownExp = me.Exp; _shownExpNext = me.ExpNext; _shownXpLevel = me.Level; _shownDinlenme = me.RestedXp;
                 float xp = me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 1;
-                _xp.Set(xp, $"Sv {me.Level}   " + (me.ExpNext > 0 ? GameTexts.XpYuzde(xp) : "En üst seviye"));
+                _xp.Set(xp, $"Sv {me.Level}   " + (me.ExpNext > 0 ? GameTexts.XpYuzde(xp) + (me.RestedXp > 0 ? "   Dinlenmiş: iki kat XP" : "") : "En üst seviye"),
+                    me.ExpNext > 0 && me.RestedXp > 0 ? (float)(me.Exp + 2 * me.RestedXp) / me.ExpNext : 0);
             }
-            _death.Visible = me.Dead && !Client.InDuel; // maçta yenilen dirilmez, maç bitince eski hâliyle döner
-            if (!me.Dead) { _canliExp = me.Exp; _canliSeviye = me.Level; _olumOgudu = null; _olumMs = 0; if (_olumOzeti.Visible) _olumOzeti.Goster(null); }
+            _death.Visible = _devOlum || me.Dead && !Client.InDuel && !Client.InTower; // maçta yenilen dirilmez, maç bitince eski hâliyle döner
+            if (!me.Dead) { _canliExp = me.Exp; _canliSeviye = me.Level; _olumOgudu = null; _olumMs = 0; if (_olumOzeti.Visible && !_devOlum) _olumOzeti.Goster(null); }
             else OlumEkrani(me);
             if (me.Level != _lastLevel) SetupSkills(me.Level);
         }
@@ -116,12 +122,13 @@ public partial class HudScreen
                 _shownTargetName = t.DisplayName;
                 bool canavar = t.Kind == EntityKind.Monster;
                 bool boss = canavar && (GameDB.Monster(t.TypeId)?.Boss ?? false);
-                _targetName.Text = (boss ? "BOSS  " : "") + (t.Level > 0 ? $"Sv {t.Level}  " : "") + t.DisplayName;
+                _targetName.Text = (boss ? "BOSS  " : "") + t.DisplayName;
                 var (renk, not) = canavar && benim > 0 ? SeviyeRengi(t.Level - benim, boss) : (UiTheme.Text, "");
                 _targetName.AddThemeColorOverride("font_color", renk);
                 _targetNot.Text = not;
                 _targetNot.Visible = not != "";
                 BossKutusu(boss);
+                _hedefPortre.Goster(t, renk, boss);
             }
             // Oyuncunun canı sayıyla yazılmaz: sadece çubuğun doluluğu (canavarda sayı kalır).
             if (newTarget || t.Hp != _shownTargetHp || t.MaxHp != _shownTargetMaxHp)
@@ -181,9 +188,9 @@ public partial class HudScreen
     bool _bossKutusu;
 
     /// Boss seçiliyken hedef kutusu altın çerçeveli, can çubuğu kalın olur (sıradan canavardan bir bakışta ayrılsın).
-    void BossKutusu(bool boss)
+    void BossKutusu(bool boss, bool zorla = false)
     {
-        if (boss == _bossKutusu) return;
+        if (boss == _bossKutusu && !zorla) return;
         _bossKutusu = boss;
         StyleBox kutu = HudArt.PanelBox(12, 0.74f);
         if (boss)
@@ -193,6 +200,7 @@ public partial class HudScreen
             k.SetBorderWidthAll(4);
             kutu = k;
         }
+        kutu.SetContentMargin(Side.Left, HedefPortre.Pay);
         _target.AddThemeStyleboxOverride("panel", kutu);
         _targetHp.CustomMinimumSize = new Vector2(0, boss ? 46 : 36);
     }
@@ -212,7 +220,7 @@ public partial class HudScreen
 
     // Son gösterilen değerler (UpdateCombat yalnız değişince yazı üretir). -1: henüz gösterilmedi.
     int _shownHp = -1, _shownMaxHp = -1, _shownMp = -1, _shownMaxMp = -1, _shownXpLevel = -1;
-    long _shownExp = -1, _shownExpNext = -1;
+    long _shownDinlenme = -1, _shownExp = -1, _shownExpNext = -1;
     int _hedefBenimSeviyem = -1, _shownTargetLevel = -1, _shownTargetHp = -1, _shownTargetMaxHp = -1;
     string _shownTargetName;
 

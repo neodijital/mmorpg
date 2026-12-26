@@ -48,6 +48,7 @@ public partial class MarketWindow : GameWindow
 
     public MarketWindow() : base("Pazar", new Vector2(1500, 900))
     {
+        Kisi("tellal");
         var tabs = new HBoxContainer();
         Body.AddChild(tabs);
         string[] names = { "Ara", "İlanlarım", "Sat" };

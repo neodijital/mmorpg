@@ -96,6 +96,7 @@ type Player struct {
 	conn        *netx.Conn // nil ise bağlantı kopmuş, geri dönmesi bekleniyor
 	resumeToken string
 	linkdeadAt  time.Time
+	hazine      *hazineIs // hazine haritasının o anki işi (hazine.go)
 	link        linkState // bağlantının sessizliği (kopma.go)
 
 	known    map[uint32]uint32 // gördüğü varlık → son görüldüğü tick
@@ -166,9 +167,12 @@ type Player struct {
 	pendingArrows []*pb.ArrowShot
 	pendingCasts  []*pb.SkillCast
 	pendingEmotes []*pb.EmoteEvent
-	lastEmote     time.Time     // son hareketi (hareket.go)
-	emoteCounted  time.Time     // hareketin başarıma son sayıldığı an
-	alinan        []alinanHasar // son saniyelerde aldığı vuruşlar (olum_ozeti.go)
+	// yerde beliren saldırı alanları ve iptalleri (uyari.go)
+	pendingWarnings []*pb.GroundWarning
+	pendingCancels  []uint32
+	lastEmote       time.Time     // son hareketi (hareket.go)
+	emoteCounted    time.Time     // hareketin başarıma son sayıldığı an
+	alinan          []alinanHasar // son saniyelerde aldığı vuruşlar (olum_ozeti.go)
 
 	progress     *Progress // giriş ödülü ve günlük görevler
 	event        *eventRun // katıldığı saatli etkinlik (yoksa nil)
@@ -193,6 +197,7 @@ type Player struct {
 	pvpFight     pvpFight              // son PvP dövüşünde yediği hasar (ölüm logu, pvp.go)
 
 	gm      bool            // oyun yöneticisi (gm.go)
+	olmez   bool            // GM denemesi (/olmez): canı bitince dolar
 	gmQuery string          // son /ver araması
 	gmGiven map[string]bool // o aramayla verilmiş eşyalar (aynı komut sıradakileri getirir)
 
@@ -302,7 +307,12 @@ type World struct {
 	chests      map[uint32]*Chest
 	bosses      []*bossState
 	timedEvents []*eventRun
-	zindanlar   []*zindanRun   // açık zindanlar (zindan.go)
+	zindanlar   []*zindanRun      // açık zindanlar (zindan.go)
+	hazineAcik  map[string][]bool // haritanın girişinden yürünerek varılan kareler (hazine.go)
+	kuleler     []*kuleRun        // süren kule çıkışları (kule.go)
+	kuleHafta   kuleHaftasi
+	uyarilar    []*uyari // yerde bekleyen saldırı alanları (uyari.go)
+	nextUyari   uint32
 	junglePrio  map[int64]bool // karakter → geçen Jungle'da eşleşme bulamadı, bir sonrakinde öncelikli (jungle.go)
 	nextInst    int32          // son açılan örnek (instance) numarası
 	gates       []gate
@@ -576,7 +586,7 @@ func (w *World) join(e evJoin) joinResult {
 			// Aynı karakter: veritabanından değil bellekteki güncel halinden devam et.
 			old.clientVer = e.clientVer
 			old.appCode = e.appCode
-			if e.clientVer < gateMinClient && !w.onCityMap(old.X, old.Z) {
+			if w.tooOldFor(e.clientVer, old.X, old.Z) {
 				w.teleport(old, w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z)
 			}
 			w.attach(old, e.conn)
@@ -607,7 +617,7 @@ func (w *World) join(e evJoin) joinResult {
 	}
 	x, z := ch.X, ch.Z
 	if h := w.data.MapAt(x, z); (h == nil && len(w.data.Maps) > 0) || (h != nil && h.ID != ch.MapID) || w.data.IsEventMap(h) ||
-		!w.grid.InBounds(x, z) || (e.clientVer < gateMinClient && !w.onCityMap(x, z)) {
+		!w.grid.InBounds(x, z) || w.tooOldFor(e.clientVer, x, z) {
 		// Kayıttaki konum haritasıyla uyuşmuyorsa (harita kaldırıldı vb.) şehirde başlat.
 		x, z = w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
 	}
@@ -703,6 +713,7 @@ func (w *World) loadCombatState(p *Player, ch *store.Character) {
 	}
 	w.recalc(p)
 	p.progress = loadProgress(ch.Progress)
+	w.dinlen(p, time.Now())
 	w.migrateStatRule(p, fresh)
 	w.applyPvPTitle(p, time.Now())
 	w.refreshQuests(p, time.Now())
@@ -774,6 +785,8 @@ func (w *World) removePlayer(p *Player, reason string) {
 	w.clanOnRemove(p)
 	w.tradeOnRemove(p)
 	w.socialOnRemove(p)
+	w.kuleOnRemove(p)
+	w.hazineBirak(p)
 	w.duelOnRemove(p) // maçtaysa maçı bırakır, maçtan önceki hâline döner (kaydedilmeden önce)
 	w.grid.Remove(&p.Entity)
 	delete(w.players, p.ID)
@@ -994,6 +1007,20 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleDungeonEnter(p)
 	case *pb.Envelope_DungeonLeaveReq:
 		w.handleDungeonLeave(p)
+	case *pb.Envelope_TowerInfoReq:
+		w.sendTowerInfo(p)
+	case *pb.Envelope_TowerEnterReq:
+		w.handleTowerEnter(p)
+	case *pb.Envelope_TowerLeaveReq:
+		w.handleTowerLeave(p)
+	case *pb.Envelope_TowerChooseReq:
+		w.handleTowerChoose(p, m.TowerChooseReq)
+	case *pb.Envelope_TreasureDigReq:
+		w.handleTreasureDig(p)
+	case *pb.Envelope_WeeklyGoalsReq:
+		w.sendHedefler(p)
+	case *pb.Envelope_WeeklyGoalClaimReq:
+		w.handleHedefAl(p, m.WeeklyGoalClaimReq)
 	case *pb.Envelope_HireInfoReq:
 		w.sendHireInfo(p)
 	case *pb.Envelope_HireReq:
@@ -1242,6 +1269,7 @@ func (w *World) doTick() {
 		w.updateBosses(now)
 		w.updateEvents(now)
 		w.updateZindan(now)
+		w.updateKuleHafta(now)
 		w.updateDuel(now)
 		w.updateParties(now)
 		w.updateTrades(now)
@@ -1277,6 +1305,9 @@ func (w *World) doTick() {
 		}
 		w.nextTellal = now.Add(time.Duration(iv * float64(time.Second)))
 	}
+	w.updateUyarilar(now)
+	w.updateKuleler(now)
+	w.updateHazineler(now)
 	w.updateZones(now)
 	w.updateTestBots(now)
 	w.updateHires(now)
@@ -1292,6 +1323,7 @@ func (w *World) doTick() {
 			p.pendingArrows = p.pendingArrows[:0]
 			p.pendingCasts = p.pendingCasts[:0]
 			p.pendingEmotes = p.pendingEmotes[:0]
+			p.pendingWarnings, p.pendingCancels = p.pendingWarnings[:0], p.pendingCancels[:0]
 			continue
 		}
 		if p.needInit {
@@ -1319,6 +1351,8 @@ func (w *World) doTick() {
 			} else if p.duel != nil {
 				w.sendDuelState(p.duel) // yeniden bağlandı
 			}
+			w.kuleInit(p, now)
+			w.hazineInit(p, now)
 		}
 		var upd *pb.WorldUpdate
 		ensure := func() {
@@ -1371,6 +1405,11 @@ func (w *World) doTick() {
 			ensure()
 			upd.Casts = p.pendingCasts
 			p.pendingCasts = nil
+		}
+		if len(p.pendingWarnings)+len(p.pendingCancels) > 0 {
+			ensure()
+			upd.Warnings, upd.WarningCancels = p.pendingWarnings, p.pendingCancels
+			p.pendingWarnings, p.pendingCancels = nil, nil
 		}
 		if len(p.pendingEmotes) > 0 {
 			ensure()

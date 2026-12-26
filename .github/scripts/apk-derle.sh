@@ -49,22 +49,26 @@ export/android/android_sdk_path = "$ANDROID_SDK"
 export/android/java_sdk_path = "$JAVA_SDK"
 TRES
 
-# İmza: Godot bu ortam değişkenlerini editör ayarlarının yerine kullanır.
-export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$KEYSTORE"
-export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
-export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
+# İmza: Godot bu ortam değişkenlerini editör ayarlarının yerine kullanır. Hızlı (release) derleme de baştan beri kullanılan
+# aynı anahtarla imzalanır; anahtar değişirse telefon güncellemeyi kurmaz, oyuncu uygulamayı silmek zorunda kalır.
+export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$KEYSTORE"
+export GODOT_ANDROID_KEYSTORE_RELEASE_USER="androiddebugkey"
+export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="android"
+IMZA="9193ebe8e0335848d6fbc30993d7052c7d79f7e5ad928238ee443001f9abe7f5"   # yayımlanan bütün APK'ların parmak izi (SHA-256)
 
-# İçe aktarma (ilk açılışta .godot/ klasörü oluşur), sonra C# dahil dışa aktarma.
+# İçe aktarma (ilk açılışta .godot/ klasörü oluşur), sonra C# dahil dışa aktarma. --export-release: motorun ve C# kodunun
+# hızlandırılmış hâli (0.279.0'a kadar --export-debug'dı; 60 kişilik kalabalıkta kare başına işlemci payı ~%18 azaldı).
 # Önbellekten gelen çıktılardan ayarı değişmiş olanlar önce silinir (Godot bunu temiz kopyada fark etmez).
 python3 "$KOK/.github/scripts/iceaktarma-tazele.py" "$PROJE"
 "$GODOT" --headless --path "$PROJE" --import
 mkdir -p "$CIKTI"
 APK="$CIKTI/elvoras-$SURUM-$KOD.apk"
-"$GODOT" --headless --path "$PROJE" --export-debug "Android" "$APK"
+"$GODOT" --headless --path "$PROJE" --export-release "Android" "$APK"
 
 if [[ ! -s "$APK" ]]; then echo "APK oluşmadı"; exit 1; fi
 APKSIGNER=$(ls -d "$ANDROID_SDK"/build-tools/*/ | sort -V | tail -1)apksigner
-"$APKSIGNER" verify --print-certs "$APK" | grep -i "SHA-256" | head -1
+"$APKSIGNER" verify --print-certs "$APK" | grep -i "certificate SHA-256" | tee /tmp/imza.txt
+if ! grep -q "$IMZA" /tmp/imza.txt; then echo "İmza yayımdakilerle aynı değil: bu APK eskisinin üstüne kurulmaz"; exit 1; fi
 ls -la "$APK"
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
   { echo "surum=$SURUM"; echo "kod=$KOD"; echo "apk=$APK"; } >> "$GITHUB_OUTPUT"

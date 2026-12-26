@@ -71,9 +71,7 @@ public partial class WorldMapWindow : Control
         head.AddChild(hv);
         _title = UiKit.Baslik(UiKit.Label(hv, "", UiTheme.FontLarge, HudArt.Gold));
         _sub = UiKit.Label(hv, "", UiTheme.FontSmall - 4, UiTheme.TextDim);
-        var close = new IconButton("kapat", "", 86);
-        close.Pressed += Close;
-        head.AddChild(close);
+        head.AddChild(new KapatDugmesi(Close));
 
         _tabs = new VBoxContainer();
         _tabs.AddThemeConstantOverride("separation", 6);
@@ -175,6 +173,14 @@ public partial class WorldMapWindow : Control
         ListeSec(false);
     }
 
+    /// Bir haritada bir yeri ortalayıp aç (Hazine Haritası).
+    public void OpenYer(int harita, Vector2 yer)
+    {
+        Open();
+        foreach (var m in GameDB.Maps) if (m.Id == harita && _shown?.Id != harita) { Show(m); break; }
+        Odakla(yer, 2.5f);
+    }
+
     void Show(MapDef map)
     {
         _shown = map;
@@ -196,7 +202,7 @@ public partial class WorldMapWindow : Control
         BuildList();
     }
 
-    void ListeSec(bool canavarlar)
+    public void ListeSec(bool canavarlar)
     {
         _canavarlar = canavarlar;
         _view.Highlight = null;
@@ -515,7 +521,7 @@ public partial class WorldMapWindow : Control
         {
             var (s, count, areas) = rows[id];
             string lv = s.MinLevel == s.MaxLevel ? $"Seviye {s.MinLevel}" : $"Seviye {s.MinLevel}-{s.MaxLevel}";
-            Satir("", GameDB.Monster(id)?.Name ?? id, $"{lv} · {count} tane" + (areas > 1 ? $", {areas} yerde" : ""), new Color(MapView.SpawnColor(s, level), 0.9f),
+            Satir("yaratik:" + id, GameDB.Monster(id)?.Name ?? id, $"{lv} · {count} tane" + (areas > 1 ? $", {areas} yerde" : ""), new Color(MapView.SpawnColor(s, level), 0.9f),
                 () =>
                 {
                     _view.Highlight = _view.Highlight == id ? null : id;
@@ -531,10 +537,17 @@ public partial class WorldMapWindow : Control
 public partial class HaritaSatiri : Button
 {
     readonly string _simge, _ad, _alt;
+    readonly Texture2D _resim;   // "yaratik:<kod>" simgesinde yaratığın resmi; alanda durmazsa çizilmeden bırakılır
 
     public HaritaSatiri(string simge, string ad, string alt, Color kenar)
     {
         (_simge, _ad, _alt) = (simge, ad, alt);
+        if (simge.StartsWith("yaratik:"))
+        {
+            string yol = $"res://Arayuz/yaratiklar/{simge[8..]}.jpg";
+            _resim = ResourceLoader.Exists(yol) ? GD.Load<Texture2D>(yol) : null;
+            _simge = "";
+        }
         CustomMinimumSize = new Vector2(0, 80);
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
         FocusMode = FocusModeEnum.None;
@@ -557,7 +570,15 @@ public partial class HaritaSatiri : Button
     public override void _Draw()
     {
         float x = 24;
-        if (_simge != "")
+        if (_resim != null)
+        {
+            var c = new Vector2(24 + 28, Size.Y / 2);
+            DrawCircle(c, 33, new Color(0.24f, 0.21f, 0.18f));
+            HudArt.DaireResim(this, _resim, c, 32);
+            DrawArc(c, 32.5f, 0, Mathf.Tau, 40, new Color(HudArt.Gold, 0.85f), 2.5f, true);
+            x = 100;
+        }
+        else if (_simge != "")
         {
             HudArt.Icon(this, _simge, new Vector2(24 + 24, Size.Y / 2), 44, new Color(1f, 0.93f, 0.75f), shadow: true, mono: true);
             x = 88;

@@ -119,11 +119,31 @@ public partial class DevAutomation : Node
         return on;
     }
 
+    /// Günün saatini ve havayı sabitler: "21.5", "12:yagmur", "canli".
+    static void AnSabitle(string an)
+    {
+        var p = an.Split(':');
+        GunDongusu.SabitSaat = an == "canli" ? null : float.Parse(p[0], System.Globalization.CultureInfo.InvariantCulture);
+        if (an == "canli") { HavaDurumu.Sabit = null; return; }
+        var d = new HavaDurumu.Durum();
+        Hava.Dev = p.Length > 1 && p[1] == "kar" ? Hava.Yagis.Kar : null;
+        if (p.Length > 1 && p[1] == "gokkusagi") { d.Gokkusagi = 1f; d.Islak = 0.6f; }
+        else if (p.Length > 1 && Hava.Dev == null)
+        {
+            d.Tur = Enum.Parse<HavaDurumu.Turu>(p[1], true);
+            d.Siddet = 1f;
+            d.Islak = d.Yagmurlu ? 1f : 0f;
+        }
+        HavaDurumu.Sabit = d;
+    }
+
     public override async void _Ready()
     {
         Requested(out var dir, out var host);
         if (!string.IsNullOrEmpty(dir)) _out = dir;
         DirAccess.MakeDirRecursiveAbsolute(_out);
+        // Denemeler hep aynı ışıkta: öğlen ve açık hava (--an=21.5:firtina başkasını, --an=canli gerçek saati seçer).
+        AnSabitle(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--an="))?[5..] ?? "12");
         try
         {
             await Run(host);
@@ -255,8 +275,8 @@ public partial class DevAutomation : Node
         ui.SelectedCharacterId = c.Id;
         await ui.RefreshCharactersAsync();
         ui.Show(ui.CharacterSelect);
-        await Wait(0.3);
-        await Shot("karakter_sec");
+        await Wait(1.6);
+        await Shot("karakter_sec");   // kartın yüzü çekilsin
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--giris") >= 0) { await GirisTest(ui, client); return; }   // GirisTest.cs
 
         ui.EnterWorld(c.Id);
@@ -297,6 +317,10 @@ public partial class DevAutomation : Node
             else if (a == "--kahya") { await KahyaTest(ui, client); return; }   // KahyaTest.cs
             else if (a == "--kiralik") { await KiralikTest(ui, client); return; }   // KiralikTest.cs
             else if (a == "--zindan") { await ZindanTest(ui, client); return; }   // ZindanTest.cs
+            else if (a == "--kule") { await KuleTest(ui, client); return; }   // KuleTest.cs
+            else if (a == "--hazine") { await HazineTest(ui, client); return; }   // HazineTest.cs
+            else if (a == "--kuslar") { await KusTest(ui, client); return; }   // KusTest.cs
+            else if (a == "--inis") { await InisTest(ui, client); return; }   // InisTest.cs
             else if (a == "--kostum") { await KostumTest(ui, client); return; }   // KostumTest.cs
             else if (a == "--bolge-tuccarlari") { await BolgeTuccarlari(client); return; }   // HikayeTest.cs
             else if (a == "--harita-deneme") { await HaritaDeneme(ui, client); return; }   // HaritaDeneme.cs
@@ -360,6 +384,7 @@ public partial class DevAutomation : Node
             else if (a == "--atilma") { await AtilmaTest(); return; }   // AtilmaTest.cs
             else if (a == "--savas") { await SavasTest(client); return; }   // VurusTest.cs
             else if (a == "--harita-gecis") { await HaritaGecisTest(client); return; }   // HaritaGecisTest.cs
+            else if (a == "--yontu-yuruyus") { await YontuYuruyusTest(client); return; }   // YontuYuruyusTest.cs
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -1625,6 +1650,11 @@ public partial class DevAutomation : Node
     {
         var e = Nearest(EntityKind.Npc, x => x.TypeId == npc);
         for (int i = 0; e == null && i < 40; i++) { await Wait(0.1); e = Nearest(EntityKind.Npc, x => x.TypeId == npc); }
+        if (e == null)   // hizmetler meydana yayıldı (PR 399): görüş dışındaysa önce oyuncunun "Git"i gibi yanına yürünür
+        {
+            if (npc == "tuccar") OtoYuruyus.Instance.TuccaraGit(); else OtoYuruyus.Instance.NpcyeGit(npc, "");
+            for (int i = 0; e == null && i < 400; i++) { await Wait(0.1); e = Nearest(EntityKind.Npc, x => x.TypeId == npc); }
+        }
         if (e == null)
         {
             GD.Print("[OTO-TEST] NPC görünmüyor: " + npc);
@@ -2195,10 +2225,10 @@ public partial class DevAutomation : Node
         GD.Print($"[OTO-TEST] görev canavarı: {target}, sayaç {before}");
 
         RemoteEntity m = Nearest(EntityKind.Monster, e => e.TypeId == target && !e.Dead);
-        foreach (var wp in new[] { new Vector3(554, 0, 520), new Vector3(560, 0, 540), new Vector3(561, 0, 555), new Vector3(540, 0, 560) })
+        if (m == null)   // sürülerin yeri değişebilir: oyuncunun "Git" düğmesiyle gidilir
         {
-            if (m != null) break;
-            await WalkTo(wp, 4);
+            OtoYuruyus.Instance.CanavaraGit(target, 0, "deneme");
+            for (int k = 0; k < 900 && OtoYuruyus.Instance.Aktif; k++) await Wait(0.1);
             for (int k = 0; k < 25 && m == null; k++) { await Wait(0.2); m = Nearest(EntityKind.Monster, e => e.TypeId == target && !e.Dead); }
         }
         if (m == null) throw new Exception("görev canavarı bulunamadı");
@@ -6406,7 +6436,7 @@ public partial class DevAutomation : Node
             string r = await Attempt($"arti{i + 1}");
             Check(r == "basari", $"+{i + 1} kesin başarı");
             Check(smith.SlotOf(SmithWindow.SlotKind.Item).Plus == i + 1, $"eşya yuvada +{i + 1} olarak kaldı");
-            Check(string.IsNullOrEmpty(smith.SlotOf(SmithWindow.SlotKind.Scroll).ItemId), "parşömen yuvası boşaldı");
+            Check(smith.SlotOf(SmithWindow.SlotKind.Scroll).ItemId == "hafif_parsomen", "sıradaki parşömen kendiliğinden kondu");
             if (i == 0) await Shot("sonuc_basari_arti1");
             if (i == 0 && Array.IndexOf(OS.GetCmdlineUserArgs(), "--kisa") >= 0)
             {
@@ -6504,8 +6534,12 @@ public partial class DevAutomation : Node
     async Task Shot(string name)
     {
         if (DisplayServer.GetName() == "headless") return;   // görüntüsüz (hızlı) koşu: --headless
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        // --hizli: ekran yalnız resim çekilirken çizilir (yazılımsal çizimde işlemciyi boşa yormaz); 6 kare: SubViewport'lar da yetişsin.
+        bool hizli = Array.IndexOf(OS.GetCmdlineUserArgs(), "--hizli") >= 0;
+        RenderingServer.RenderLoopEnabled = true;
+        for (int i = 0; i < (hizli ? 6 : 1); i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         var img = GetViewport().GetTexture().GetImage();
+        if (hizli) RenderingServer.RenderLoopEnabled = false;
         string path = $"{_out}/{++_shot:00}_{name}.png";
         img.SavePng(path);
         GD.Print("[OTO-TEST] ekran: " + path);

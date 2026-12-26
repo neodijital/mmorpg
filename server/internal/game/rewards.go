@@ -37,6 +37,12 @@ type Progress struct {
 	// Kostum: üstündeki süreli kostümler, "kask" / "zirh" → parça (costume.go).
 	Kostum map[string]*CostumeOwn `json:"kostum,omitempty"`
 	Zindan *ZindanProgress        `json:"zindan,omitempty"` // günlük ödül hakkı ve en iyi süre (zindan.go)
+	Kule   *KuleProgress          `json:"kule,omitempty"`   // Nöbet Kulesi (kule.go)
+	Hazine *HazineProgress        `json:"hazine,omitempty"` // Hazine Haritası (hazine.go)
+	Hedef  *HedefProgress         `json:"hedef,omitempty"`  // haftalık hedefler (hedef.go)
+	// Dinlenme: kalan dinlenme payı (XP); Cikis: son kaydın anı (Unix sn), oyun dışı süre buradan sayılır (hedef.go).
+	Dinlenme int64 `json:"dinlenme,omitempty"`
+	Cikis    int64 `json:"cikis,omitempty"`
 	// Basarim: başarım basamakları, sayaçları ve seçili unvan (basarim.go).
 	Basarim *BasarimProgress `json:"basarim,omitempty"`
 	// Hediyeler: alınmış mevsim hediyeleri, "yilbasi-2027" (basarim.go).
@@ -256,6 +262,7 @@ func (w *World) handleClaimQuest(p *Player, req *pb.ClaimQuestRequest) {
 			return
 		}
 		qp.Claimed = true
+		w.hedefSay(p, gamedata.HedefGorev, 1)
 		p.rewardsDirty = true
 		w.sendSystem(p, fmt.Sprintf("%s teslim edildi: %s", q.Ad, describeReward(w.data, q.Odul.Gold, q.Odul.Items)))
 		if q.Odul.XP > 0 {

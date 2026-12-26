@@ -47,6 +47,7 @@ public static class SehirSusleri
         FlamaIpleri(kok, L("direk"), L("ip"));
         Yapilar(kok, L("yapi"));
         Esyalar(kok, L("esya"));
+        Kuslar.Kur(kok, L("guvercin"));
         foreach (var v in L("heykel")) { var e = v.AsGodotArray(); DevAt(kok, F(e[0]), F(e[1]), F(e[2]) > 0); }
     }
 

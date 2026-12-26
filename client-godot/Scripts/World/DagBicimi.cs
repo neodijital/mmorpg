@@ -41,7 +41,7 @@ public sealed partial class TerrainMap
 
     static double Sirt(double x, double z, uint seed) => 1 - Math.Abs(2 * Noise(x, z, seed) - 1);
 
-    /// Dağlara sırt, oluk ve omuz verir (Compute'un sonunda, yalnız formülden gelen arazide).
+    /// Dağlara sırt, oluk ve omuz verir (Compute'un sonunda; hazır modelli haritada yok).
     void DagKabartma()
     {
         int mn = MeshN;
@@ -67,7 +67,7 @@ public sealed partial class TerrainMap
                 double bx = x + 24 * (Noise(x / 48, z / 48, seed) - 0.5), bz = z + 24 * (Noise(x / 48, z / 48, unchecked(seed + 1u)) - 0.5);
                 double r = 0.48 * Sirt(bx / 44, bz / 44, unchecked(seed + 2u)) + 0.34 * Sirt(bx / 21, bz / 21, unchecked(seed + 3u))
                     + 0.18 * Sirt(x / 11, z / 11, unchecked(seed + 4u));
-                double guc = Math.Min(24, 3 + 0.5 * Math.Max(0, h));
+                double guc = Yontu ? 5 : Math.Min(24, 3 + 0.5 * Math.Max(0, h));   // yontulan masaların katmanı bozulmasın
                 MeshH[k] = (float)(h + a * guc * (r - 0.60) * 2.0);
             }
     }

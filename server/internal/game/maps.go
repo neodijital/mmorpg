@@ -32,6 +32,10 @@ const (
 	// istemciler arazinin farkında olmadığından onlara yürüme sınırı uygulanmaz (yoksa geri çekilip dururlar).
 	terrainMinClient = 3
 
+	// yontuMinClient: elle yontulan arazileri (ADA2: Kızıl Kanyon, Kül Dağları) okuyan en eski istemci (0.280.0).
+	// Eskiler bu haritaları eski dağlarıyla görür, görünmeyen kayalara takılırdı: geçidi geçemez, oradaysa şehirde başlar.
+	yontuMinClient = 16
+
 	recallCooldown = 30 * time.Second // "Şehre dön" bekleme süresi
 	recallCombat   = 10 * time.Second // son vuruştan bu kadar sonra dönülebilir
 )
@@ -42,6 +46,13 @@ func (w *World) onCityMap(x, z float32) bool {
 		return true
 	}
 	return w.data.Maps[0].Contains(x, z)
+}
+
+// tooOldFor: bu sürümdeki istemci (x, z)'nin haritasını bilmiyor (oraya geçemez, orada başlayamaz).
+func (w *World) tooOldFor(clientVer int32, x, z float32) bool {
+	h := w.data.MapAt(x, z)
+	return clientVer < gateMinClient && !w.onCityMap(x, z) ||
+		clientVer < yontuMinClient && h != nil && h.TerrainDef != nil && h.TerrainDef.HM != nil && h.TerrainDef.HM.Yontu
 }
 
 // isRecallCommand, sohbete yazılan "şehre dön" komutu mu (/sehir, /şehir, /don, /dön).
@@ -93,6 +104,10 @@ func (w *World) recall(p *Player, now time.Time) {
 	p.lastRecall = now
 	if w.zindanOf(p) != nil { // zindandan çıkış: geldiği yere
 		w.handleDungeonLeave(p)
+		return
+	}
+	if w.kuleOf(p) != nil {
+		w.handleTowerLeave(p)
 		return
 	}
 	p.target = 0
@@ -282,6 +297,10 @@ func (w *World) handleGateTravel(p *Player, req *pb.GateTravelRequest) {
 		w.sendSystem(p, w.gateBlockedFor(p))
 		return
 	case to == nil || to == w.data.MapAt(p.X, p.Z):
+		return
+	}
+	if ex, ez := to.Entry(); w.tooOldFor(p.clientVer, ex, ez) {
+		w.sendSystem(p, fmt.Sprintf("%s yenilendi. Oraya geçmek için oyunu güncelle (oyunu kapatıp aç, Güncelle'ye bas).", to.Ad))
 		return
 	}
 	gx, gz := p.X, p.Z

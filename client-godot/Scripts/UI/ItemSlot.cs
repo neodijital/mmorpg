@@ -136,6 +136,8 @@ public partial class ItemSlot : Button
     public bool Kilitli;
     /// Takılıdan daha iyi (çantada yeşil ok). Set sıfırlar, çağıran sonra atar.
     public bool DahaIyi;
+    /// Çanta son kapandığından beri geldi: "YENİ" yazar.
+    public bool Yeni;
     public string EmptyText = "";
     /// 0'dan büyükse bu kare Gold'u gösterir (sandıkta ilk kare).
     public long Gold;
@@ -266,6 +268,7 @@ public partial class ItemSlot : Button
         {
             DrawIconSlot(inner, it, icon, font);
             DrawUnmet(inner, it);
+            if (Yeni) DrawYeni(inner);
             if (DahaIyi) Simge.IyiOku(this, inner, Size.X);
             if (Kilitli)
             {
@@ -305,13 +308,33 @@ public partial class ItemSlot : Button
         DrawUnmet(inner, it);
     }
 
-    /// Stat şartı tutmayan silah ya da zırh: kırmızı örtü ve kırmızı çerçeve (takılamaz; takılıysa saldırısı ve zırhı sayılmaz).
+    /// Stat şartı tutmayan silah ya da zırh (takılamaz; takılıysa saldırısı ve zırhı sayılmaz): resmi karartılır, ince
+    /// kırmızı çerçeve ve sağ altta yasak işareti. Bütün kareyi kırmızıya boyamak resmi okunmaz yapıyordu.
     void DrawUnmet(Rect2 inner, ItemDef it)
     {
         if (GameDB.MeetsStatReq(it)) return;
-        DrawRect(inner, new Color(0.85f, 0.1f, 0.1f, 0.28f));
-        DrawRect(inner, new Color(1f, 0.3f, 0.3f), false, 3);
+        var kirmizi = new Color(0.95f, 0.33f, 0.3f);
+        DrawRect(inner, new Color(0.03f, 0.02f, 0.04f, 0.5f));
+        DrawRect(inner.Grow(-1), new Color(kirmizi, 0.75f), false, 2);
+        float y = Size.X * 0.085f;
+        var m = inner.End - new Vector2(y, y) * 1.55f;
+        DrawCircle(m, y * 1.25f, new Color(0, 0, 0, 0.75f));
+        DrawArc(m, y * 0.85f, 0, Mathf.Tau, 24, kirmizi, y * 0.3f, true);
+        var c = new Vector2(y, y) * 0.6f;
+        DrawLine(m - c, m + c, kirmizi, y * 0.3f, true);
     }
+
+    /// Çanta son kapandığından beri gelen eşya: sol üstte küçük altın "YENİ" şeridi.
+    void DrawYeni(Rect2 inner)
+    {
+        var f = UiYazi.Kalin;
+        int fs = (int)(Size.Y * 0.15f);
+        float en = f.GetStringSize("YENİ", HorizontalAlignment.Left, -1, fs).X;
+        var k = new Rect2(inner.Position + new Vector2(3, 3), new Vector2(en + 12, fs + 6));
+        HudArt.RoundRect(this, k, HudArt.Gold, 5);
+        DrawString(f, k.Position + new Vector2(6, fs * 0.92f + 1), "YENİ", HorizontalAlignment.Left, -1, fs, new Color(0.12f, 0.07f, 0.01f));
+    }
+
     /// İkonlu kare: derecesinin zemini ve çerçevesi (KutuZemini), ortada ikon; sınıf simgesi sol altta, artı sol
     /// üstte, adet sağ altta.
     void DrawIconSlot(Rect2 inner, ItemDef it, Texture2D icon, Font font)

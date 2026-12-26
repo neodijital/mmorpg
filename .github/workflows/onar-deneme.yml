@@ -1,0 +1,37 @@
+# Sunucu güncelleyicisini (auto-update.ps1) ve onarım betiğini (onar.ps1) gerçek bir Windows makinesinde uçtan uca dener:
+# canlıdaki gibi C:\oyun kurulur, eski bir sürüm servis olarak çalıştırılır, güncelleyici bozulur ve onarılması beklenir.
+name: Güncelleyici denemesi (Windows)
+
+on:
+  pull_request:
+    paths:
+      - "server/scripts/**"
+      - ".github/workflows/onar-deneme.yml"
+      - ".github/scripts/onar-deneme.ps1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: onar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Uçtan uca
+        shell: powershell
+        run: .github/scripts/onar-deneme.ps1

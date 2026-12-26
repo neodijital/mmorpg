@@ -1,12 +1,14 @@
 // Şans Çarkı (Menü → Şans Çarkı; Yavuz kararı 19.12.2026). Her yerden açılır, NPC gerekmez.
 // Solda büyük çark (dilimler eşit çizilir), sağda haklar, çevirme butonu ve kazanılan. Şanslar oyuncuya gösterilmez
-// (Yavuz kararı 19.12.2026; sunucu da göndermez). Çark boştayken yavaşça döner ve kenarındaki ışıklar yanıp söner.
+// (Yavuz kararı 19.12.2026; sunucu da göndermez). Sağ üstteki vitrin büyük ödülleri sırayla, sonra kazanılanı gösterir
+// (OdulVitrini.cs). Çark boştayken yavaşça döner ve kenarındaki ışıklar yanıp söner.
 // Günde 1 bedava çevirme; bitince 1.000.000 Gold'la günde 5 kez (onay sorulur). Sonucu sunucu belirler: cevap gelince
 // çark hızlanıp ~4,5 sn dönerek gelen dilimde durur, ışıklar kutlar, kazanılan gösterilir. Dilimler server/data/cark.yaml'da.
 
 using System;
 using System.Collections.Generic;
 using Godot;
+using Mmo.Net;
 using Mmo.Net.Proto;
 
 public partial class WheelWindow : GameWindow
@@ -14,11 +16,14 @@ public partial class WheelWindow : GameWindow
     const double SpinSeconds = 4.5;
 
     WheelCanvas _wheel;
-    Label _rights, _result;
+    Label _rights;
+    OdulVitrini _vitrin;
+    HakNoktalari _bedava, _goldlu;
     Button _spin;
     WheelState _st;
     bool _busy;
-    double _t, _from, _to;
+    double _t, _from, _to, _sonTik;
+    int _sonDilim;
     WheelSpinResponse _pending;
 
     public WheelWindow() : base("Şans Çarkı", new Vector2(1500, 960))
@@ -31,18 +36,34 @@ public partial class WheelWindow : GameWindow
         row.AddChild(_wheel);
 
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
-        right.AddThemeConstantOverride("separation", 22);
+        right.AddThemeConstantOverride("separation", 14);
         row.AddChild(right);
-        var info = UiKit.Label(right, "Her sınıfın oyundaki en güçlü silahı yalnız bu çarktan çıkar!", UiTheme.FontSmall, UiTheme.TextDim);
-        info.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _rights = UiKit.Label(right, "", UiTheme.FontSmall, UiTheme.Text);
+        _vitrin = UiKit.Add(right, new OdulVitrini { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 420) });
+        _bedava = UiKit.Add(right, new HakNoktalari());
+        _goldlu = UiKit.Add(right, new HakNoktalari());
+        _rights = UiKit.Label(right, "", UiTheme.FontSmall - 4, UiTheme.TextDim, HorizontalAlignment.Center);
         _rights.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _spin = UiKit.Button(right, "Çevir", OnSpinPressed, UiTheme.AccentDark, UiTheme.FontNormal, 90);
         _spin.CustomMinimumSize = new Vector2(0, 110);
-        _result = UiKit.Label(right, "", UiTheme.FontLarge, UiTheme.Accent, HorizontalAlignment.Center);
-        _result.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _result.AddThemeConstantOverride("outline_size", 6);
-        _result.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
+    }
+
+    static WheelState _durum;      // son bilinen haklar: pencere kapalıyken menü rozeti ve öneri kartı için
+    static ulong _sonSoru;
+
+    /// Çevrilebilecek bedava hak (çark kapalıysa ya da seviye yetmiyorsa 0).
+    public static int BedavaHak =>
+        _durum is { Enabled: true } d && (NetworkManager.Instance?.Client?.Me?.Level ?? 0) >= d.MinLevel ? d.FreeLeft : 0;
+
+    public static void DurumSil() => (_durum, _sonSoru) = (null, 0);
+
+    /// Hakları arka planda sorar; bilinen haklar yenilenme saatine kadar geçerlidir, en sık dakikada bir sorulur.
+    public static async void DurumSor()
+    {
+        if (_durum != null && SunucuSaati.SimdiMs < _durum.NextResetMs) return;
+        if (_sonSoru != 0 && Time.GetTicksMsec() - _sonSoru < 60000) return;
+        _sonSoru = Time.GetTicksMsec();
+        try { _durum = await NetworkManager.Instance.Client.WheelInfoAsync() ?? _durum; }
+        catch (Exception) { }   // rozet bilgisi: gelmezse bir dakika sonra yeniden sorulur
     }
 
     /// Menüden açılış: önce dilimleri ve hakları ister.
@@ -67,8 +88,9 @@ public partial class WheelWindow : GameWindow
     /// Dilimleri ve hakları gösterir (sunucudan gelen WheelState; deneme kodu da kullanır).
     public void SetState(WheelState st)
     {
-        _st = st;
+        _durum = _st = st;
         _wheel.SetSlices(st?.Slices);
+        _vitrin.Odulleri(st?.Slices, Client.World?.Character?.Class ?? CharacterClass.ClassNone);
         Refresh();
     }
 
@@ -85,9 +107,9 @@ public partial class WheelWindow : GameWindow
         int level = me?.Level ?? 0;
         long gold = me?.Gold ?? 0;
         var reset = DateTimeOffset.FromUnixTimeMilliseconds(_st.NextResetMs).ToLocalTime();
-        _rights.Text = $"Bedava hak: {_st.FreeLeft}/{_st.FreeDaily}\n" +
-                       $"Gold'lu hak: {_st.GoldLeft}/{_st.GoldDaily} (her biri {Gold(_st.GoldCost)})\n" +
-                       $"Haklar {reset:HH:mm}'de yenilenir.";
+        _bedava.Ayarla("Bedava", _st.FreeLeft, _st.FreeDaily, "");
+        _goldlu.Ayarla("Gold'lu", _st.GoldLeft, _st.GoldDaily, "her biri " + Gold(_st.GoldCost));
+        _rights.Text = $"Haklar {reset:HH:mm}'de yenilenir.";
         if (!_st.Enabled)
         {
             _spin.Text = "Şans Çarkı şu an kapalı";
@@ -132,7 +154,6 @@ public partial class WheelWindow : GameWindow
     {
         if (_busy) return;
         _busy = true;
-        _result.Text = "";
         Refresh();
         WheelSpinResponse r = null;
         try
@@ -144,7 +165,7 @@ public partial class WheelWindow : GameWindow
             GameUI.Instance?.Toast(GameTexts.Describe(e), 3);
         }
         if (!IsInstanceValid(this)) return;
-        if (r?.State != null) _st = r.State;
+        if (r?.State != null) _durum = _st = r.State;
         if (r == null || r.Result != ResultCode.Ok)
         {
             if (r != null) Fail(r.Result, r.Message);
@@ -159,7 +180,7 @@ public partial class WheelWindow : GameWindow
     public void StartSpin(WheelSpinResponse r)
     {
         _busy = true;
-        _result.Text = "";
+        _vitrin.Birak();
         int n = Math.Max(_wheel.Count, 1);
         double step = 360.0 / n;
         double jitter = (GD.Randf() - 0.5) * step * 0.6;
@@ -168,7 +189,7 @@ public partial class WheelWindow : GameWindow
         double turns = Math.Ceiling((cur - target) / 360.0) + 5;
         _from = cur;
         _to = target + turns * 360.0;
-        _t = 0;
+        _t = _sonTik = 0;
         _pending = r;
         _wheel.Mode = WheelCanvas.Lights.Spin;
         _wheel.Highlight = -1;
@@ -182,6 +203,10 @@ public partial class WheelWindow : GameWindow
         double e = 1 - Math.Pow(1 - k, 4); // yavaşlayarak dur
         _wheel.Angle = (float)(_from + (_to - _from) * e);
         _wheel.QueueRedraw();
+        // Her dilim işaretçinin altından geçerken tık.
+        int dilim = (int)Math.Floor(_wheel.Angle * Math.Max(_wheel.Count, 1) / 360.0);
+        if (dilim != _sonDilim && _t - _sonTik > 0.05) { _sonTik = _t; UiKit.Tik(); }
+        _sonDilim = dilim;
         if (k < 1) return;
         var r = _pending;
         _pending = null;
@@ -199,7 +224,8 @@ public partial class WheelWindow : GameWindow
             parts.Add(GameDB.ItemName(it.ItemId) + (it.Count > 1 ? $" x{it.Count}" : ""));
         }
         string won = string.Join(", ", parts);
-        _result.Text = (special ? "Büyük ödül! " : "Kazandın: ") + won;
+        Ses.Cal(special ? "nadir" : r.Gold > 0 ? "para" : "basari", -4);
+        _vitrin.Goster(r.Items.Count > 0 ? GameDB.Item(r.Items[0].ItemId) : null, r.Items.Count > 0 ? (int)r.Items[0].Count : 0, r.Gold, special);
         GameUI.Instance?.Toast("Şans Çarkı: " + won, special ? 6 : 3.5);
         Refresh();
     }
@@ -307,16 +333,19 @@ public partial class WheelCanvas : Control
         {
             var s = _slices[i];
             float a0 = rot + i * step, a1 = a0 + step;
-            Color col = IsBig(s) ? new Color(0.42f, 0.18f, 0.62f) : i % 2 == 0 ? new Color(0.16f, 0.19f, 0.27f) : new Color(0.24f, 0.28f, 0.38f);
+            Color col = IsBig(s) ? new Color(0.62f, 0.24f, 0.86f) : i % 2 == 0 ? new Color(0.17f, 0.24f, 0.42f) : new Color(0.27f, 0.37f, 0.6f);
             if (i == Highlight) col = col.Lightened(_mode == Lights.Win ? 0.2f + 0.25f * pulse : 0.3f);
+            // Göbekte koyu, kenarda parlak.
             var pts = new List<Vector2> { c };
+            var renk = new List<Color> { col.Darkened(0.72f) };
             const int seg = 12;
             for (int k = 0; k <= seg; k++)
             {
                 float a = a0 + (a1 - a0) * k / seg;
                 pts.Add(c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r);
+                renk.Add(col);
             }
-            DrawColoredPolygon(pts.ToArray(), col);
+            DrawPolygon(pts.ToArray(), renk.ToArray());
             DrawLine(c, c + new Vector2(Mathf.Cos(a0), Mathf.Sin(a0)) * r, new Color(0.86f, 0.63f, 0.22f, 0.7f), 3, true);
         }
         // İkon ve adet, dilimin ortasında (bütün dilimler çizildikten sonra: komşu dilim yazıyı örtmesin)
@@ -327,6 +356,15 @@ public partial class WheelCanvas : Control
             var p = c + new Vector2(Mathf.Cos(am), Mathf.Sin(am)) * r * 0.76f;
             float isz = Mathf.Min(Mathf.Min(r * 0.26f, r * 0.76f * step * 0.86f), 96); // dilim çoksa ikonlar komşuya taşmasın
             var font = GetThemeDefaultFont();
+            if (IsBig(s))   // büyük ödülün arkasında altın ışık
+            {
+                isz *= 1.18f;
+                const int y = 24;
+                var ic = new Color(1f, 0.82f, 0.35f, 0.38f + 0.22f * pulse);
+                for (int k = 0; k < y; k++)
+                    DrawPolygon(new[] { p, p + Vector2.FromAngle(Mathf.Tau * k / y) * isz * 0.72f, p + Vector2.FromAngle(Mathf.Tau * (k + 1) / y) * isz * 0.72f },
+                        new[] { ic, new Color(ic, 0), new Color(ic, 0) });
+            }
             if (s.Items.Count > 0)
             {
                 var tex = GameDB.ItemIcon(s.Items[0].ItemId);
@@ -360,12 +398,22 @@ public partial class WheelCanvas : Control
                 DrawString(font, p + new Vector2(-isz * 0.5f, 28), "Gold", HorizontalAlignment.Center, isz, 22, new Color(1f, 0.82f, 0.3f));
             }
         }
-        // Göbek
-        DrawCircle(c, r * 0.13f, new Color(0.35f, 0.25f, 0.08f));
-        DrawCircle(c, r * 0.10f, new Color(0.86f, 0.63f, 0.22f));
+        DrawArc(c, r, 0, Mathf.Tau, 96, new Color(0.25f, 0.16f, 0.05f, 0.9f), 5, true);
+        // Göbek: altın halka, içinde koyu mühür ve yıldız
+        DrawCircle(c, r * 0.185f, new Color(0, 0, 0, 0.35f), true, -1, true);
+        DrawCircle(c, r * 0.165f, new Color(0.45f, 0.31f, 0.1f), true, -1, true);
+        DrawCircle(c, r * 0.15f, new Color(0.93f, 0.71f, 0.28f), true, -1, true);
+        DrawCircle(c, r * 0.118f, new Color(0.1f, 0.08f, 0.16f), true, -1, true);
+        var yildiz = new Vector2[16];
+        for (int k = 0; k < 16; k++)
+            yildiz[k] = c + Vector2.FromAngle(rot + Mathf.Tau * k / 16) * r * (k % 2 == 1 ? 0.035f : k % 4 == 0 ? 0.1f : 0.065f);
+        DrawColoredPolygon(yildiz, new Color(1f, 0.83f, 0.4f));
         // İşaretçi (üstte, aşağı bakan üçgen)
         var tip = c + new Vector2(0, -r + 26);
-        DrawColoredPolygon(new[] { tip, tip + new Vector2(-26, -50), tip + new Vector2(26, -50) }, new Color(0.9f, 0.2f, 0.15f));
-        DrawPolyline(new[] { tip, tip + new Vector2(-26, -50), tip + new Vector2(26, -50), tip }, new Color(0.3f, 0.05f, 0.05f), 3, true);
+        Vector2 N(float x, float y) => tip + new Vector2(x, y);
+        DrawColoredPolygon(new[] { N(0, 10), N(-36, -46), N(-22, -70), N(22, -70), N(36, -46) }, new Color(0.3f, 0.2f, 0.06f));
+        DrawColoredPolygon(new[] { N(0, 2), N(-30, -46), N(-19, -65), N(19, -65), N(30, -46) }, new Color(0.96f, 0.75f, 0.32f));
+        DrawColoredPolygon(new[] { N(0, -12), N(-20, -45), N(0, -57) }, new Color(0.95f, 0.25f, 0.2f));
+        DrawColoredPolygon(new[] { N(0, -12), N(20, -45), N(0, -57) }, new Color(0.68f, 0.1f, 0.1f));
     }
 }

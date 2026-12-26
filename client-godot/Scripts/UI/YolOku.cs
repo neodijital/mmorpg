@@ -1,6 +1,6 @@
 // Yol işareti: sıradaki görevin yerini oyun alanında gösterir. Yer ekrandaysa üstünde altın işaret ve uzaklığı durur; ekranda
 // değilse ortadaki görünmez halkanın o yöndeki kenarında ok olur. "Git" ile yürürken yürünen yeri (camgöbeği) gösterir.
-// Yer başka haritadaysa geçit taşını gösterir. Yakına gelince, dövüşürken, pencere açıkken ve etkinliklerde görünmez.
+// Yer başka haritadaysa geçit taşını gösterir. Hazine kartı açıkken görevin değil arama çemberinin yönünü gösterir. Yakına gelince, dövüşürken, pencere açıkken ve etkinliklerde görünmez.
 // Dokunmayı engellemez. Ayarlar → "Yol işareti" ile kapanır.
 
 using Godot;
@@ -11,6 +11,7 @@ public partial class YolOku : Control
     /// Bu kadar yaklaşınca gizlenir (m).
     const float Yakin = 14f;
     const float Boy = 26f;
+    const float AdBosluk = 100f;
 
     readonly HudScreen _hud;
     Vector2? _yer;          // gösterilen yer (dünya x, z)
@@ -47,6 +48,12 @@ public partial class YolOku : Control
         _yuruyor = OtoYuruyus.Instance is { Aktif: true };
         if (_yuruyor) { _yer = OtoYuruyus.Instance.Hedef; return; }
         var harita = GameDB.MapAt(lp.GlobalPosition.X, lp.GlobalPosition.Z);
+        if (harita != null && _hud.Hazine is { Izleniyor: true, Durum: { } hz })   // çemberin içinde pusula konuşur, ok susar
+        {
+            if (hz.MapId == harita.Id && hz.Phase == 0 && new Vector2(lp.GlobalPosition.X - hz.Center.X, lp.GlobalPosition.Z - hz.Center.Z).Length() > hz.Radius)
+                _yer = new Vector2(hz.Center.X, hz.Center.Z);
+            return;
+        }
         if (harita == null || QuestLogWindow.Current(c.Rewards, c.Me.Level, harita) is not { } q) return;
         _yer = OtoYuruyus.GorevYeri(q, harita);
         if (_yer != null || q.MapId == harita.Id) return;
@@ -93,6 +100,13 @@ public partial class YolOku : Control
         {
             yon = arkada ? new Vector2(kam.X, Mathf.Max(0.35f * Mathf.Abs(kam.X), kam.Z)).Normalized() : fark.Normalized();
             nokta = orta + yon * yaricap;
+        }
+        // Kendi adının üstüne binmesin: dümdüz ileride yürürken ad hep tam ortada durur.
+        var bas = lp.GlobalPosition + new Vector3(0, 2.3f, 0);
+        if (!cam.IsPositionBehind(bas))
+        {
+            var ad = cam.UnprojectPosition(bas);
+            if (Mathf.Abs(nokta.X - ad.X) < 190 && nokta.Y > ad.Y - AdBosluk && nokta.Y < ad.Y + 60) nokta.Y = ad.Y - AdBosluk;
         }
         Position = nokta.Round();
         int metre = Mathf.RoundToInt(uzak);

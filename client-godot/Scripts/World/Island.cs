@@ -5,7 +5,7 @@
 // (Terrain.cs). Burada yalnız görüntü kurulur:
 //   - adanın modeli (tools/meshy/ada_kur.py: 128 m'lik parçalar, uzaktakiler çizilmez, gölge atmaz).
 //     Meshy'nin dokusu tek parça ve yakından bulanık; o yalnız "harita" olur, yakındaki ayrıntı gerçek çimen, toprak,
-//     kaya, kar dokularından gelir (Doga/ada.gdshader). Modelin köşe normalleri yumuşatılır (üçgen üçgen köşeli görünmesin).
+//     kaya, kar dokularından gelir (Doga/ada.gdshader). Modelin köşe normalleri içe aktarırken yumuşatılır (Harita/yumusat.gd).
 //   - şehrin surlarının içi taş döşeme: halka halka meydan, caddeler, sur dibinde çimen (Doga/sehir.gdshader),
 //   - adanın altında bulut denizi (boşluğa bakınca gri gökyüzü değil bulutlar görünsün).
 using System.Collections.Generic;
@@ -26,7 +26,6 @@ public static class Island
             parent.AddChild(model);
             var meshes = new List<MeshInstance3D>();
             Collect(model, meshes);
-            SmoothNormals(meshes);
             Material mat = null;
             foreach (var mi in meshes)
             {
@@ -262,6 +261,7 @@ public static class Island
         if (mesh == null) return;
         mesh = (Mesh)mesh.Duplicate();
         Stil.UygulaMesh(mesh, Stil.Tur.Bina);
+        var alevler = new List<Vector3>();
         foreach (var kume in spots.GroupBy(p => (Mathf.FloorToInt(p.X / 90f), Mathf.FloorToInt(p.Y / 90f))))
         {
             var yerler = kume.ToList();
@@ -269,7 +269,9 @@ public static class Island
             for (int i = 0; i < yerler.Count; i++)
             {
                 float x = yerler[i].X, z = yerler[i].Y, yaw = Mathf.DegToRad(yerler[i].Z);
-                mm.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, yaw), new Vector3(x, Terrain.Height(x, z) - 0.05f, z)) * local);
+                var xf = new Transform3D(new Basis(Vector3.Up, yaw), new Vector3(x, Terrain.Height(x, z) - 0.05f, z)) * local;
+                mm.SetInstanceTransform(i, xf);
+                alevler.Add(xf * CityDecor.FenerAlevi);
             }
             parent.AddChild(new MultiMeshInstance3D
             {
@@ -280,69 +282,14 @@ public static class Island
                 LodBias = 0.5f,
             });
         }
+        foreach (var a in alevler) YapayIsik.Fener(parent, a);
+        YapayIsik.Haleler(parent, name + "Hale", alevler);
     }
 
     static void Collect(Node n, List<MeshInstance3D> list)
     {
         if (n is MeshInstance3D mi && mi.Mesh != null) list.Add(mi);
         foreach (var c in n.GetChildren()) Collect(c, list);
-    }
-
-    /// Meshy modeli düz (yüz başına) normallerle geliyor; aynı yerdeki köşelerin normallerini bütün parçalar boyunca ortalar.
-    /// 40 bin üçgen: açılışta birkaç milisaniye.
-    static void SmoothNormals(List<MeshInstance3D> meshes)
-    {
-        var acc = new Dictionary<(int, int, int), Vector3>();
-        var arrays = new List<Godot.Collections.Array>();
-        (int, int, int) Key(Vector3 v) => (Mathf.RoundToInt(v.X * 20), Mathf.RoundToInt(v.Y * 20), Mathf.RoundToInt(v.Z * 20));
-        foreach (var mi in meshes)
-        {
-            var arr = mi.Mesh.GetSurfaceCount() > 0 ? mi.Mesh.SurfaceGetArrays(0) : null;
-            arrays.Add(arr);
-            if (arr == null) continue;
-            var v = (Vector3[])arr[(int)Mesh.ArrayType.Vertex];
-            var idx = (int[])arr[(int)Mesh.ArrayType.Index];
-            var old = arr[(int)Mesh.ArrayType.Normal].VariantType != Variant.Type.Nil ? (Vector3[])arr[(int)Mesh.ArrayType.Normal] : null;
-            var xf = mi.GlobalTransform;
-            for (int i = 0; i + 2 < idx.Length; i += 3)
-            {
-                Vector3 a = xf * v[idx[i]], b = xf * v[idx[i + 1]], c = xf * v[idx[i + 2]];
-                var fn = (b - a).Cross(c - a);      // alanla ağırlıklı
-                // Yüzün yönü modelin kendi normaline göre (sarım yönünden bağımsız).
-                if (old != null && fn.Dot(xf.Basis * old[idx[i]]) < 0) fn = -fn;
-                foreach (var k in new[] { idx[i], idx[i + 1], idx[i + 2] })
-                {
-                    var key = Key(xf * v[k]);
-                    acc[key] = acc.TryGetValue(key, out var s) ? s + fn : fn;
-                }
-            }
-        }
-        for (int m = 0; m < meshes.Count; m++)
-        {
-            var arr = arrays[m];
-            if (arr == null) continue;
-            var mi = meshes[m];
-            var v = (Vector3[])arr[(int)Mesh.ArrayType.Vertex];
-            var old = arr[(int)Mesh.ArrayType.Normal].VariantType != Variant.Type.Nil ? (Vector3[])arr[(int)Mesh.ArrayType.Normal] : null;
-            var xf = mi.GlobalTransform;
-            var inv = xf.Basis.Inverse();
-            var nn = new Vector3[v.Length];
-            for (int i = 0; i < v.Length; i++)
-            {
-                var s = acc[Key(xf * v[i])];
-                var n = s.LengthSquared() > 1e-12f ? (inv * s).Normalized() : Vector3.Up;
-                // Yönü modelin kendi normaliyle aynı tarafta tut (sarım yönü ters olsa da doğru çıksın).
-                if (old != null && old[i].Dot(n) < 0) n = -n;
-                nn[i] = n;
-            }
-            arr[(int)Mesh.ArrayType.Normal] = nn;
-            arr[(int)Mesh.ArrayType.Tangent] = default(Variant);
-            var oldMat = mi.Mesh.SurfaceGetMaterial(0);
-            var mesh = new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
-            mesh.SurfaceSetMaterial(0, oldMat);
-            mi.Mesh = mesh;
-        }
     }
 
     /// Haritanın zemin ayarları: res://Harita/<ad>_zemin.json, ör. {"kar": 0} (Meshy'nin açık gri kayaları kar sanılmasın).

@@ -1,0 +1,144 @@
+# Nöbet Kulesi (26.12.2026 gece çalışması; Yavuz: "beni şaşırt", onay gerekmez). Kod: server/internal/game/kule.go, lutuf.go.
+# Buradaki sayıların hepsi Claude önerisi 26.12.2026, iç testte ayarlanacak. Ölçüm: KULE_SIM=1 go test ./internal/game -run TestKuleSim -v
+#
+# - Tek kişilik, günün her saatinde: Etkinlikler → Nöbet Kulesi. Kimseye ihtiyaç yoktur (parti ve kiralık üye giremez).
+# - Her katta yaratıklar gelir. Kat temizlenince oyuncu üç lütuftan birini seçer; lütuflar o çıkış boyunca birikir.
+#   Her 5 katta bir Güneş Mührü bekçisinin gölgesi vardır; yerde önceden görünen büyük saldırıları (saldirilar.yaml) kullanır.
+# - Yaratıklar oyuncunun seviyesindedir, her katta güçlenir. Kat süresi dolarsa ya da oyuncu ölürse çıkış biter; ölüm cezası
+#   yoktur, temizlenen katlar sayılır.
+# - Yaratıklar sandık düşürmez: XP hemen, Gold çıkış bitince verilir.
+acik: true
+ad: Nöbet Kulesi
+aciklama: "Güneş Mührü'nün başını bekleyenlerin kulesi. Tek başına çık, her katta bir lütuf seç, nöbeti tutabildiğin kadar tut."
+harita: kule
+min_seviye: 10
+yaricap: 20          # kulenin tepesindeki yürünen dairenin yarıçapı (m); ortası haritanın girişi
+hazirlik_sn: 5       # girince ilk kata kadar
+kat_sn: 75           # katın süresi
+bekci_sn: 120        # bekçi katının süresi
+secim_sn: 25         # lütuf seçme süresi; dolarsa sunucu rastgele seçer
+ara_sn: 2            # seçimden sonra yeni kata kadar
+yenileme: 2          # bir çıkışta üç lütfu yeniden dağıtma hakkı
+kat_sifa: 0.10       # kat temizlenince dolan can ve mana (azamiye oranla)
+# Temizlenen katın kazancı, oyuncunun seviyesindeki normal yaratığın XP'sinin ve Gold'unun katı (yaratıklara bölünür; Gold
+# çıkış bitince verilir). Yaratıkların canına bağlı değildir: güçlenmek kuleyi sahadan kârlı bir yer yapmasın.
+kat_xp: 4
+bekci_xp: 10
+kat_gold: 3
+bekci_gold: 8
+# Bugün zaten temizlenmiş katlar (günün en yükseğine kadar) XP ve Gold'un bu kadarını verir: aynı ilk katları dönüp durmak
+# sahadan kârlı olmasın, yükselmek olsun. Sandıklar, rekor ve sıralama etkilenmez.
+tekrar_pay: 0.4
+kopma_sn: 90         # bağlantı kopunca kulenin beklediği toplam süre; bitince zaman işlemeyi sürdürür
+# Yaratık saldırısının sınıfa göre katı: sıralama tek listedir, zırhı ince sınıflar da aynı katlara çıkabilsin (ölçüm: TestKuleSim).
+sinif_saldiri: { savasci: 1.12, cevik: 0.91, buyucu: 0.82, saglikci: 0.98 }
+# Kat başına yaratık canı ve saldırısı bu oranda artar (bileşik).
+can_artis: 0.105
+saldiri_artis: 0.07
+# Seviyeye göre yaratık canı ve saldırısı çarpanı (1. katta); aradaki seviyeler oranlanır.
+seviye_pay:
+  - { seviye: 10, can: 1.40, saldiri: 0.85 }
+  - { seviye: 20, can: 0.80, saldiri: 0.62 }
+  - { seviye: 30, can: 0.70, saldiri: 0.60 }
+  - { seviye: 45, can: 0.55, saldiri: 0.58 }
+  - { seviye: 60, can: 0.42, saldiri: 0.50 }
+# Bekçinin canı ve saldırısı: aynı seviyedeki normal yaratığın katı (bekçiler farklı seviyelerden olduğu için kendi değerleri kullanılmaz).
+bekci_can: 7
+bekci_saldiri: 1.35
+# Katta kaç yaratık: taban + her "kat_basina" katta bir fazla, en çok en_cok.
+adet: { taban: 4, kat_basina: 4, en_cok: 9 }
+
+# Kuşaklar: beş kat bir kuşaktır, son katında bekçisi vardır. Sekiz parçanın sekiz bekçisi, sonra Mahzen'in kralı ve Ejder'in
+# gölgesi. Hepsi bitince baştan döner (yaratıklar güçlenmeyi sürdürür). gok: istemcideki gökyüzü (KuleSahnesi.cs).
+kusaklar:
+  - { ad: "Kırların Anısı", gok: safak, canavarlar: [boz_kurt, haydut_ciragi, sinsi_tilki, boz_ayi], bekci: haydut_reisi }
+  - { ad: "Ormanın Anısı", gok: orman, canavarlar: [orman_goblini, goblin_okcusu, dev_esekarisi, goblin_samani], bekci: goblin_krali }
+  - { ad: "Sisin Anısı", gok: sis, canavarlar: [kertenkele_adam, curuk_zombi, bataklik_cadisi, bataklik_kurbagasi], bekci: sis_cadisi }
+  - { ad: "Kızıl Kumun Anısı", gok: kizil, canavarlar: [ork_savascisi, ork_okcusu, kum_akrebi, harpi], bekci: ork_savas_beyi }
+  - { ad: "Sönmüş Ocağın Anısı", gok: alaca, canavarlar: [kul_kurdu, kukurt_bocegi, ocak_hortlagi, ates_semenderi], bekci: lanetli_ustabasi }
+  - { ad: "Kara Camın Anısı", gok: gece, canavarlar: [kara_cam_akrebi, cehennem_tazisi, ates_elementali, kul_cadisi], bekci: kor_lordu }
+  - { ad: "Fısıltının Anısı", gok: kor, canavarlar: [iblis_okcusu, alev_cini, kanatli_iblis, karabasan], bekci: lav_devi }
+  - { ad: "Son Nöbetin Anısı", gok: yildiz, canavarlar: [kor_sovalyesi, ruh_yakan, alev_kartali, ejder_yavrusu], bekci: kor_bekcisi }
+  - { ad: "Mezarın Anısı", gok: golge, canavarlar: [mahzen_hortlagi, mezar_orumcegi, mezar_cadisi, mezar_sovalyesi], bekci: mezar_krali }
+  - { ad: "Ejder'in Gölgesi", gok: ejder, canavarlar: [kor_sovalyesi, ruh_yakan, ejder_yavrusu, volkan_devi], bekci: kul_ejderi }
+
+# Haftanın laneti: her hafta (pazartesi 00.00, Türkiye saati) sırayla biri. Herkes aynı lanetle yarışır.
+#   tur: yagmur (deger: vurunca azami canın payı, ara: saniye) | hiz (yaratık hızı) | zirh (yaratık canı) | iksir (iksirin gücü)
+lanetler:
+  - { ad: "Kor Yağmuru", aciklama: "Ara sıra ayağının altına kor düşer. Kırmızı alandan çık.", tur: yagmur, deger: 0.16, ara: 7 }
+  - { ad: "Huzursuz Ruhlar", aciklama: "Yaratıklar %25 daha hızlı koşar.", tur: hiz, deger: 0.25 }
+  - { ad: "Taş Kabuk", aciklama: "Yaratıkların canı %20 fazladır.", tur: zirh, deger: 0.20 }
+  - { ad: "Kurak Hafta", aciklama: "Can iksirleri yarı güçtedir.", tur: iksir, deger: 0.5 }
+
+# Lütuflar. nadirlik: siradan | nadir | efsane. en_cok: bir çıkışta en fazla kaç kez alınır. deger: her alışta eklenen.
+# tur kodda tanımlıdır (lutuf.go). {d}: birikmiş değer, istemcide yüzde olarak yazılır. simge: Simgeler/arayuz/<ad>.svg
+nadirlik_sans: { siradan: 70, nadir: 25, efsane: 5 }
+# Bekçi katından sonra sıradan lütuf çıkmaz.
+lutuflar:
+  # Aurelian'ın lütufları: saldırı
+  - { kod: keskin, ad: "Keskin Çelik", aciklama: "Verdiğin hasar %{d} artar.", tur: hasar, deger: 18, en_cok: 5, nadirlik: siradan, aile: aurelian }
+  - { kod: kritik, ad: "Şahin Gözü", aciklama: "Kritik vuruş şansın %{d} artar.", tur: kritik, deger: 9, en_cok: 4, nadirlik: siradan, aile: aurelian }
+  - { kod: avci, ad: "Bekçi Avcısı", aciklama: "Bekçilere %{d} fazla hasar verirsin.", tur: bekci, deger: 70, en_cok: 3, nadirlik: siradan, aile: aurelian }
+  - { kod: infaz, ad: "Son Söz", aciklama: "Canı %35'in altındaki yaratığa %{d} fazla hasar verirsin.", tur: infaz, deger: 50, en_cok: 3, nadirlik: siradan, aile: aurelian }
+  - { kod: ofke, ad: "Yaralı Aslan", aciklama: "Canın yarının altındayken %{d} fazla hasar verirsin.", tur: ofke, deger: 60, en_cok: 2, nadirlik: nadir, aile: aurelian }
+  - { kod: cam, ad: "Cam Kılıç", aciklama: "Hasarın %{d} artar, ama azami canın %15 azalır.", tur: cam, deger: 75, en_cok: 2, nadirlik: nadir, aile: aurelian }
+  # Sylvara'nın lütufları: dayanma
+  - { kod: govde, ad: "Meşe Gövdesi", aciklama: "Azami canın %{d} artar.", tur: can, deger: 18, en_cok: 4, nadirlik: siradan, aile: sylvara }
+  - { kod: kabuk, ad: "Ağaç Kabuğu", aciklama: "Aldığın hasar %{d} azalır.", tur: koruma, deger: 8, en_cok: 4, nadirlik: siradan, aile: sylvara }
+  - { kod: ozsu, ad: "Özsu", aciklama: "Verdiğin hasarın %{d}'i can olarak döner.", tur: can_cal, deger: 4, en_cok: 3, nadirlik: siradan, aile: sylvara }
+  - { kod: pinar, ad: "Gizli Pınar", aciklama: "Kat bitince canının ve mananın %{d}'i fazladan dolar.", tur: pinar, deger: 40, en_cok: 3, nadirlik: siradan, aile: sylvara }
+  - { kod: isik, ad: "Şafak Kalkanı", aciklama: "Her kata azami canının %{d}'i kadar kalkanla başlarsın.", tur: kalkan, deger: 35, en_cok: 3, nadirlik: nadir, aile: sylvara }
+  - { kod: diken, ad: "Dikenli Dal", aciklama: "Sana vuran yaratık, verdiği hasarın %{d}'ini geri yer.", tur: diken, deger: 120, en_cok: 3, nadirlik: nadir, aile: sylvara }
+  - { kod: son_nefes, ad: "Son Nefes", aciklama: "Bir kez, ölmek üzereyken canının yarısıyla ayakta kalırsın.", tur: son_nefes, deger: 1, en_cok: 1, nadirlik: efsane, aile: sylvara }
+  # Daidalos'un lütufları: hüner
+  - { kod: carklar, ad: "İnce Çarklar", aciklama: "Skill bekleme sürelerin %{d} kısalır.", tur: bekleme, deger: 12, en_cok: 3, nadirlik: siradan, aile: daidalos }
+  - { kod: ruzgar, ad: "Rüzgâr Çizmesi", aciklama: "%{d} daha hızlı koşarsın.", tur: hiz, deger: 12, en_cok: 2, nadirlik: siradan, aile: daidalos }
+  - { kod: dans, ad: "Kor Dansı", aciklama: "Kırmızı alandan kaçınca 6 saniye %{d} fazla hasar verirsin.", tur: dans, deger: 50, en_cok: 2, nadirlik: nadir, aile: daidalos }
+  - { kod: patlama, ad: "Kor Çekirdeği", aciklama: "Ölen yaratık patlar, çevresindekilere saldırı gücünün %{d}'i kadar vurur.", tur: patlama, deger: 200, en_cok: 3, nadirlik: nadir, aile: daidalos }
+  - { kod: zincir, ad: "Zincir Yıldırım", aciklama: "Her 4. vuruşun 3 yaratığa sıçrar, hasarın %{d}'i kadar.", tur: zincir, deger: 90, en_cok: 2, nadirlik: efsane, aile: daidalos }
+  - { kod: gunes, ad: "Güneş Mührü", aciklama: "Her 8 saniyede bir çevrendeki yaratıklara saldırı gücünün %{d}'i kadar vuran bir ışık halkası yayılır.", tur: gunes, deger: 320, en_cok: 2, nadirlik: efsane, aile: daidalos }
+
+# Günün sandıkları: o gün ulaşılan (temizlenen) en yüksek kata göre, her basamak günde bir kez.
+gunluk:
+  - { kat: 5, odul: [bronz_kutu] }
+  - { kat: 10, odul: [gumus_kutu] }
+  - { kat: 20, odul: [gumus_kutu] }
+  - { kat: 30, odul: [altin_kutu] }
+# İlk kez ulaşılan katlar, ömürde bir kez. Unvanları (Nöbetçi, Kor Nöbetçisi, ...) basarimlar.yaml'daki "kule" başarımı verir.
+# seviye_gold: oyuncunun seviyesindeki normal canavarın Gold'unun katı.
+ilk:
+  - { kat: 5, seviye_gold: 10 }
+  - { kat: 10, seviye_gold: 20, odul: [gumus_kutu] }
+  - { kat: 15, seviye_gold: 30, odul: [gumus_kutu] }
+  - { kat: 20, seviye_gold: 40, odul: [altin_kutu] }
+  - { kat: 25, seviye_gold: 50, odul: [altin_kutu] }
+  - { kat: 30, seviye_gold: 60, odul: [altin_kutu] }
+  - { kat: 35, seviye_gold: 70, odul: [altin_kutu] }
+  - { kat: 40, seviye_gold: 80, odul: ["altin_kutu x2"] }
+  - { kat: 45, seviye_gold: 90, odul: ["altin_kutu x2"] }
+  - { kat: 50, seviye_gold: 100, odul: ["altin_kutu x3"] }
+# Haftalık sıralama: en yüksek kat, eşitse kısa süre. Pazartesi 00.00'da biter. Ödül için en az en_az_kat.
+haftalik:
+  en_az_kat: 10
+  unvan: "Kulenin Efendisi"     # yalnız 1., bir hafta
+  odul:
+    - ["altin_kutu x3"]
+    - ["altin_kutu x2"]
+    - [altin_kutu]
+  gosterilen: 20                # sıralama listesinde en çok
+
+# Nöbetçinin Günlüğü: ilk kez temizlenen katlarda bulunan sayfalar (hikaye.yaml'daki "Dünyanın aslı"na uygun). Yazanın kim
+# olduğunu 8. bölümden önce söylemez.
+gunluk_sayfalari:
+  - { kat: 1, yazi: "Birinci gece. Kapıyı arkamdan kapattım. Adımı yazmayacağım; bu defteri bulan beni aramasın, işi sürdürsün." }
+  - { kat: 3, yazi: "Dağ konuşuyor. Rüzgâr sandım. Rüzgâr insanın adını bilmez." }
+  - { kat: 5, yazi: "Kuralım basit: güneş batınca lambayı yak, fısıltıya cevap verme. İkincisi daha zor." }
+  - { kat: 8, yazi: "Bugün eski günlerden birini düşündüm. İki ordu yan yanaydı. Kimse kimin insan, kimin elf olduğuna bakmıyordu." }
+  - { kat: 10, yazi: "Bir mektup yazdım, sonra yaktım. Nerede olduğumu bilirse gelir. Gelirse o da duyar." }
+  - { kat: 13, yazi: "Kaç yıl oldu bilmiyorum. Sakalım uzamıyor. Mühür beni de tutuyor galiba." }
+  - { kat: 16, yazi: "Fısıltı bu gece kibardı. Yalnızca dinlenmemi istedi. En korktuğum gece buydu." }
+  - { kat: 20, yazi: "Usta'nın döktüğü altın hâlâ ılık. Kötü dökülmüş diyenler olacak. Hayır. Yalnızca çok ağır bir yük taşıyor." }
+  - { kat: 25, yazi: "Dağın eteğinde bir ışık gördüm. Biri beni arıyor. Lambayı söndürdüm. Affetsin." }
+  - { kat: 30, yazi: "Ellerim bazen benim değil. Uyanıyorum, parmaklarım mührün üstünde. Sekiz ayrı yer düşünüyorum, birbirinden uzak." }
+  - { kat: 35, yazi: "Eğer bir gün başaramazsam parçaları ondan uzağa göndereceğim. Bulan onları sevmesin. Kor sevgiyi de yakar." }
+  - { kat: 40, yazi: "Bu satırı okuyorsan nöbet sende. Lambanın yağı dolabın altında. Teşekkür ederim. Artık uyuyabilirim." }

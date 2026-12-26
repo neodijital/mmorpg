@@ -337,6 +337,7 @@ type Genel struct {
 	Sifa      SifaKurali  `yaml:"sifa"`
 	Yay       YayKurali   `yaml:"yay"`
 	Tamir     TamirKurali `yaml:"tamir"`
+	Dinlenme  Dinlenme    `yaml:"dinlenme"`
 }
 
 // YayKurali: Çevik'in Okçu yolu (kurgu 4.1). Yay takılıyken normal saldırının menzili ve aralığı; bir okun gövdesinin
@@ -981,6 +982,8 @@ type Monster struct {
 	Dusenler    []Drop       `yaml:"dusenler"`
 	Kesin       []KesinDrop  `yaml:"kesin"`
 	ListedenBir *ListedenBir `yaml:"listeden_bir"`
+
+	Saldirilar *SaldiriKitabi `yaml:"-"` // önceden görünen büyük saldırılar (saldirilar.yaml); çoğunda nil
 }
 
 // ---------------- havuzlar.yaml ----------------
@@ -1630,6 +1633,9 @@ type Data struct {
 	Binek   MountData // binekler.yaml (binek.go)
 	Duel    *Duel     // duello.yaml (duello.go)
 	Zindan  *Zindan   // zindan.yaml (zindan.go)
+	Kule    *Kule     // kule.yaml (kule.go); kapalıysa nil
+	Hazine  *Hazine   // hazine.yaml (hazine.go); kapalıysa nil
+	Hedef   *Hedefler // hedefler.yaml (hedef.go)
 	Wheel   *Wheel    // cark.yaml: Şans Çarkı (cark.go)
 	Costume Costumes  // kostumler.yaml: süreli kostüm seti (kostum.go)
 	Klan    Clan      // klanlar.yaml (klan.go)
@@ -2577,6 +2583,9 @@ func Load(dir string) (*Data, error) {
 		}
 	}
 	d.loadIsaretYapilari(hf.IsaretYapilari, bad)
+	d.loadSaldirilar(bad)
+	d.loadKule(bad)
+	d.loadHazine(bad)
 	d.loadZindan(bad) // araziden önce: mahzenin duvarları haritanın engellerine girer
 	if len(errs) == 0 {
 		d.buildTerrain(bad)
@@ -2594,6 +2603,7 @@ func Load(dir string) (*Data, error) {
 	d.loadMergeAndSets(bad)
 	d.loadClans(bad)
 	d.loadMapQuests(qf.HaritaGorevleri, bad)
+	d.loadHedefler(bad)
 	d.loadStory(&stf, bad)
 	d.loadBasarimlar(&bsf, &mvf, bad)
 
@@ -2843,6 +2853,9 @@ func (d *Data) IsEventMap(h *Harita) bool {
 	}
 	if h != nil && d.Zindan != nil && d.Zindan.Map == h {
 		return true // süreli zindan (zindan.yaml)
+	}
+	if h != nil && d.Kule != nil && d.Kule.Map == h {
+		return true // Nöbet Kulesi (kule.yaml)
 	}
 	for _, e := range d.Events {
 		if e.Map == h {

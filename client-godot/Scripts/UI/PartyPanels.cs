@@ -263,7 +263,7 @@ public partial class PartyWindow : GameWindow
         float range = st?.ShareRange > 0 ? st.ShareRange : 60;
         bool inParty = Client.InParty;
         _rules.Text = !inParty
-            ? $"Yalnız kendi ırkından ({race}) oyuncularla, en fazla {PartyFrame.MaxMembers} kişi."
+            ? $"Partide değilsin. Adını yaz ya da oyuncuyu seçip \"Partiye davet\" de; yalnız kendi ırkından ({race}), en fazla {PartyFrame.MaxMembers} kişi."
             : $"Eşyalar {range:0} m içindeki üyelerin çantasına sırayla girer (◆ sıradaki), çantası dolu olan atlanır. " +
               "XP ve Gold yakındakilere bölünür; kalabalık parti biraz fazla XP alır.";
         ClearChildren(_list);
@@ -271,12 +271,12 @@ public partial class PartyWindow : GameWindow
         if (!inParty)
         {
             bool hired = Client.Hire?.Bots.Count > 0;
-            _head.Text = hired ? "Partinde kiralık üyelerin var" : "Partide değilsin";
-            if (!hired) UiKit.Label(_list, "Adını yaz, oyuncuyu seçip üstteki ad kutusundan \"Partiye davet\" de ya da \"Parti Ara\" sayfasına bak.",
-                UiTheme.FontSmall, UiTheme.TextDim);
+            _head.Text = hired ? "Partinde kiralık üyelerin var" : "";
+            _head.Visible = hired;
             HireSection(Client.Hire);
             return;
         }
+        _head.Visible = true;
         long myChar = c?.Id ?? 0;
         bool iLead = false;
         foreach (var m in st.Members) if (m.Leader && m.CharacterId == myChar) iLead = true;
@@ -344,22 +344,26 @@ public partial class PartyWindow : GameWindow
         bool enough = (Client.Me?.Gold ?? 0) >= hi.Price;
         UiKit.Label(_list, $"Bir üye {hi.Hours} saatliğine {Gold(hi.Price)}" + (enough ? "" : " (Gold yetmiyor)"),
             UiTheme.FontSmall, enough ? UiTheme.Text : UiTheme.Error);
+        // Teklifler yan yana ikişer: hepsi kaydırmadan görünsün.
+        var teklif = UiKit.Add(_list, new GridContainer { Columns = 2, SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Pass });
+        teklif.AddThemeConstantOverride("h_separation", 12);
+        teklif.AddThemeConstantOverride("v_separation", 12);
         foreach (var o in hi.Offers)
         {
             string kind = o.Kind;
-            var h = HireCard(o.Class, o.Name, o.Description, false);
-            Confirm(h, "kirala:" + kind, "Kirala", () => Client.HireMember(kind), new Color(0.5f, 0.38f, 0.12f), 230).Disabled = !enough;
+            var h = HireCard(o.Class, o.Name, o.Description, false, teklif);
+            Confirm(h, "kirala:" + kind, "Kirala", () => Client.HireMember(kind), new Color(0.5f, 0.38f, 0.12f), 180).Disabled = !enough;
         }
     }
 
     /// Kiralık üye satırı: sınıf simgesi, ad, açıklama; düğme sağa eklenir.
-    HBoxContainer HireCard(CharacterClass cls, string title, string text, bool mine)
+    HBoxContainer HireCard(CharacterClass cls, string title, string text, bool mine, Container liste = null)
     {
         var card = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Pass };
         var sb = UiTheme.Box(mine ? new Color(0.22f, 0.19f, 0.10f, 0.97f) : UiTheme.PanelLight, 12);
         sb.SetCornerRadiusAll(10);
         card.AddThemeStyleboxOverride("panel", sb);
-        _list.AddChild(card);
+        (liste ?? _list).AddChild(card);
         var h = new HBoxContainer();
         h.AddThemeConstantOverride("separation", 14);
         card.AddChild(h);

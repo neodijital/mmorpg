@@ -71,11 +71,14 @@ const gmHelp = `GM komutları:
 /temizle — çantayı boşaltır (takılı eşyalar kalır)
 /gold 1000000 — Gold'u ayarlar
 /full — can ve manayı doldurur
+/olmez — ölümsüzlüğü açar, kapatır (canın bitince dolar; oyundan çıkınca kapanır)
+/hazine — hazine haritası verir; /hazine kadim, /hazine git (yerine ışınlar), /hazine yen (nöbetçileri düşürür)
 /sandik — önüne senin bir sandık düşürür (peri toplamasını denemek için)
 /bot — PvP haritasında 60. seviye test botları (/bot yardim)
 /etkinlik jungle 20 — etkinliği (kodu: etkinlikler.yaml) 20 sn sonra başlatır; duyuru hemen gider
 /kale 30 — 30 sn sonra botlarla Kale Savaşı denemesi (/kale: ayrıntı)
 /zindan — zindandaysan açık odanın yaratıklarını öldürür (boss odasında boss'u)
+/kule — Nöbet Kulesi'ndeysen açık katı temizler; /kule 15 — 15. kata atlar
 /klanxp 5000 — klanına XP ekler (eksi sayı düşürür); /klanpara 1000 — klan paranı ayarlar`
 
 // handleGMCommand, GM'in sohbet komutunu işler. Komut değilse ya da oyuncu GM değilse false döner.
@@ -102,6 +105,10 @@ func (w *World) handleGMCommand(p *Player, text string) bool {
 		w.gmCastle(p, args)
 	case "/zindan":
 		w.gmZindan(p)
+	case "/kule":
+		w.gmKule(p, args)
+	case "/hazine":
+		w.gmHazine(p, args)
 	case "/botsil":
 		w.handleBotCommand(p, []string{"sil"})
 	case "/temizle":
@@ -138,6 +145,12 @@ func (w *World) handleGMCommand(p *Player, text string) bool {
 		p.gold = min(g, 2_000_000_000)
 		p.stateDirty = true
 		w.sendSystem(p, fmt.Sprintf("Gold: %d", p.gold))
+	case "/olmez":
+		if p.olmez = !p.olmez; p.olmez {
+			w.sendSystem(p, "Ölümsüzlük açık.")
+		} else {
+			w.sendSystem(p, "Ölümsüzlük kapalı.")
+		}
 	case "/full":
 		p.HP, p.MP = p.MaxHP, p.dv.MaxMP
 		p.hpDirty, p.stateDirty = true, true

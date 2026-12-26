@@ -48,12 +48,15 @@ type Monster struct {
 
 	dmg     map[uint32]int64 // oyuncu → verdiği hasar (ödül için)
 	lastHit uint32
-	fx      effects   // süreli etkiler (effects.go)
-	isBoss  bool      // zamanlamayı boss.go yapar; kendiliğinden yeniden doğmaz
-	reachAt time.Time // boss: dövüşte hedefine en son yetiştiği an (sıfır = dövüşmüyor)
-	fightAt time.Time // boss: bu dövüşte ilk vurulduğu an (öfke süresi buradan sayılır; sıfır = dövüşmüyor)
-	ofkeli  bool      // öfkelendiği duyuruldu
-	event   *eventRun // etkinlik canavarı: yeniden doğmaz, ölünce dünyadan silinir
+	fx      effects    // süreli etkiler (effects.go)
+	isBoss  bool       // zamanlamayı boss.go yapar; kendiliğinden yeniden doğmaz
+	reachAt time.Time  // boss: dövüşte hedefine en son yetiştiği an (sıfır = dövüşmüyor)
+	fightAt time.Time  // boss: bu dövüşte ilk vurulduğu an (öfke süresi buradan sayılır; sıfır = dövüşmüyor)
+	ofkeli  bool       // öfkelendiği duyuruldu
+	buyuk   buyukDurum // önceden görünen büyük saldırı (uyari.go)
+	hazine  *hazineIs  // hazine nöbetçisi (hazine.go): ödülü yoktur, sahibi bırakınca toprağa döner
+	hizMul  float32    // yürüme hızının katı (0: 1)
+	event   *eventRun  // etkinlik canavarı: yeniden doğmaz, ölünce dünyadan silinir
 }
 
 func (m *Monster) fighter() fighter {
@@ -257,6 +260,7 @@ func (w *World) respawnMonster(m *Monster, now time.Time) {
 	m.reachAt = time.Time{}
 	m.fightAt, m.ofkeli = time.Time{}, false
 	m.lastHit = 0
+	m.buyuk = buyukDurum{}
 	m.X, m.Z = w.randomPointIn(m.area, m)
 	m.homeX, m.homeZ = m.X, m.Z
 	m.Yaw = float32(w.rng.Float64() * 360) // yön derece: 0 = +Z, 90 = +X
@@ -324,12 +328,31 @@ func (w *World) faceToward(m *Monster, tx, tz float32) {
 	}
 }
 
+// kovalama: canavarın evinden en çok ne kadar uzağa gittiği. Kırmızı alandan kaçılan dövüş yer değiştirir: büyük saldırısı
+// olanın payı daha geniştir ki dövüşün ortasında evine dönüp canını doldurmasın.
+func (w *World) kovalama(m *Monster) float32 {
+	r := w.data.KovalamaMesafesi + m.area.Yaricap
+	if m.def.Saldirilar != nil {
+		r += 12
+		if m.event != nil && m.event.zindan != nil {
+			r += 20 // boss odasının her yeri
+		}
+	}
+	return r
+}
+
 func (w *World) validMonsterTarget(m *Monster, p *Player) bool {
 	return p != nil && p.inst == m.inst && !p.Dead && !p.loading(time.Now()) && !w.inSafeZone(p.X, p.Z) && !p.fx.has(gamedata.FxInvisible, time.Now()) &&
-		within(p.X, p.Z, m.homeX, m.homeZ, w.data.KovalamaMesafesi+m.area.Yaricap+m.def.Menzil+5)
+		within(p.X, p.Z, m.homeX, m.homeZ, w.kovalama(m)+m.def.Menzil+5)
 }
 
 func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
+	if m.event != nil && m.event.kule != nil && m.state != mDead && m.event.kule.durdu(now) {
+		return // oyuncunun bağlantısı koptu: kule bekler
+	}
+	if m.hizMul > 0 {
+		dt *= m.hizMul
+	}
 	if len(m.fx.list) > 0 {
 		w.updateMonsterEffects(m, now)
 		if !m.Dead && m.fx.stunned(now) {
@@ -345,7 +368,7 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 			w.grid.Remove(&m.Entity)
 			m.inGrid = false
 		}
-		if m.event != nil {
+		if m.event != nil || m.hazine != nil {
 			if !m.inGrid {
 				delete(w.monsters, m.ID)
 			}
@@ -395,7 +418,7 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 
 	case mChase:
 		p := w.players[m.target]
-		leash := w.data.KovalamaMesafesi + m.area.Yaricap
+		leash := w.kovalama(m)
 		if !w.validMonsterTarget(m, p) || !within(m.X, m.Z, m.homeX, m.homeZ, leash) {
 			// Başka biri vurduysa ona dön; yoksa evine.
 			if next := w.nextAttacker(m); next != nil && within(m.X, m.Z, m.homeX, m.homeZ, leash) {
@@ -407,6 +430,9 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 		}
 		if m.def.Boss && m.bossStuck(now) {
 			m.state, m.target = mReturn, 0
+			return
+		}
+		if w.buyukSaldiri(m, p, now) {
 			return
 		}
 		reach := m.def.Menzil + 0.4
@@ -428,10 +454,12 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 			if kind != pb.CombatKind_MISS {
 				p.hasarYaz(&m.Entity, "", amount, now)
 				w.damagePlayer(p, amount, now)
+				w.lutufDiken(p, m, amount, now)
 			}
 		}
 
 	case mReturn:
+		m.buyuk = buyukDurum{}
 		m.reachAt = time.Time{}
 		m.fightAt, m.ofkeli = time.Time{}, false
 		ox, oz := m.X, m.Z
@@ -508,6 +536,15 @@ func (w *World) killMonster(m *Monster, now time.Time) {
 		m.respawnAt = w.guardianSpawnTime(now, 1)
 	}
 
+	if m.hazine != nil {
+		clear(m.dmg)
+		return // ödül sandıktadır
+	}
+	if m.event != nil && m.event.kule != nil {
+		clear(m.dmg)
+		w.kuleKill(m, now)
+		return
+	}
 	// Ödül kime: partideki oyuncuların hasarı partide toplanır (parti tek kişi gibi sayılır).
 	var winner *Player
 	var winParty *Party

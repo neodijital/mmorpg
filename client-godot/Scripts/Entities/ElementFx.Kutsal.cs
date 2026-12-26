@@ -75,6 +75,7 @@ public static partial class ElementFx
             return;
         }
         IsikSutunu(hedef, 0.55f, boy + 0.5f, SifaKoyu, 0.75f);
+        Aydinlat(hedef.GlobalPosition + Vector3.Up * 1.2f, SifaKoyu, 5f, 0.8f, 3f);
         Simge(hedef, boy + 0.4f, 0.5f, 1, SifaKoyu, 0.8f);
     }
 
@@ -118,6 +119,7 @@ public static partial class ElementFx
         Kesik(parent, gogus, AltinRenk, 1.9f * k, arindiran ? 0.15f : 1.4f);
         var o = Kok(parent, Onu(parent, gogus), 0.6f, "KutsalVurus");
         Parla(o, Vector3.Zero, AltinRenk, 1.5f * k, 0.18f);
+        Aydinlat(gogus, AltinRenk, 5f, 0.4f, 4f);
         Kivilcim(o, 14, AltinRenk, 6f * k, 0.11f, 0.45f);
         if (!arindiran) Dalga(parent, ayak, 1.7f * k, KutsalRenk, 0.42f);
     }
@@ -131,6 +133,7 @@ public static partial class ElementFx
         Dalga(kisi.GetParent(), kisi.GlobalPosition, 3.5f, new Color(1f, 0.85f, 0.5f), 0.7f);
         var o = Kok(kisi, Vector3.Zero, 2.4f, "SeviyeAtladi", topLevel: false);
         Parla(o, new Vector3(0, boy * 0.6f, 0), AltinRenk, 3f, 0.45f);
+        Aydinlat(kisi.GlobalPosition + Vector3.Up * 1.8f, AltinRenk, 11f, 1.8f, 6f);
         Yukselen(o, 26, AltinRenk, 1.1f, 2.4f, 1.8f, 0.12f);
     }
 }

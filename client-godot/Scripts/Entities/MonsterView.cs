@@ -38,42 +38,42 @@ public partial class MonsterView : Node3D
     {
         ["yaban_domuzu"] = new("yaban_domuzu", 1.0f, "dort"),
         ["boz_kurt"] = new("boz_kurt", 0.8f, "dort"),
-        ["suru_lideri_kurt"] = new("boz_kurt", 0.8f, "dort", new Color(0.52f, 0.47f, 0.45f)),
+        ["suru_lideri_kurt"] = new("suru_lideri_kurt", 0.8f, "dort"),
         ["dev_orumcek"] = new("dev_orumcek", 1.0f, "bocek"),
         ["boz_ayi"] = new("boz_ayi", 0.8f, "dort"),
-        ["kara_ayi"] = new("boz_ayi", 0.8f, "dort", new Color(0.38f, 0.33f, 0.32f)),
+        ["kara_ayi"] = new("kara_ayi", 0.8f, "dort"),
         // Orman Goblini 0.61.0'dan beri Tripo modeli (çekiçli, 1,2 m); goblin okçusu, şamanı ve kralı eski Meshy goblinini kullanır.
         ["orman_goblini"] = new("goblin", 1f, "iki", Silah: "topuz_dal"),
-        ["goblin_okcusu"] = new("goblin", 1f, "iki", new Color(0.88f, 1f, 0.82f), Silah: "yay_egitim", Atak: "attack_yay"),
-        ["goblin_samani"] = new("goblin", 1f, "iki", new Color(0.9f, 0.82f, 1f), Silah: "asa_totem", Atak: "attack_asa"),
-        ["goblin_krali"] = new("goblin", 1f, "iki", new Color(1.12f, 1.0f, 0.8f), 1.1f, Silah: "balta_demir"),
+        ["goblin_okcusu"] = new("goblin_okcusu", 1f, "iki", Silah: "yay_egitim", Atak: "attack_yay"),
+        ["goblin_samani"] = new("goblin_samani", 1f, "iki", Silah: "asa_totem", Atak: "attack_asa"),
+        ["goblin_krali"] = new("goblin_krali", 1f, "iki", Silah: "balta_demir"),
         // Taş Dev 0.147.0'dan beri Tripo modeli (kızıl kanyon taşı); hareketleri Mixamo Creature Pack'ten (olum_aktar.py).
         ["tas_dev"] = new("tas_dev", 0.8f, "iki", Yuru: 1.79f, Kos: 3.2f),
         // Aralık 2026'nın ikinci model paketi (modeller dosyada son boylarında, K = 1):
         ["alev_kartali"] = new("alev_kartali", 1.0f, "iki"),
         ["kara_cam_akrebi"] = new("kara_cam_akrebi", 1.0f, "bocek"),
-        ["kum_akrebi"] = new("kara_cam_akrebi", 1.0f, "bocek", new Color(0.95f, 0.8f, 0.6f)),
-        ["dev_akrep"] = new("kara_cam_akrebi", 1.0f, "bocek", new Color(1.3f, 0.9f, 0.65f)),
+        ["kum_akrebi"] = new("kum_akrebi", 1.0f, "bocek"),
+        ["dev_akrep"] = new("dev_akrep", 1.0f, "bocek"),
         ["harpi"] = new("harpya", 1f, "iki"),
         ["kanyon_akbabasi"] = new("akbaba", 1f, "iki"),
         ["ates_semenderi"] = new("ates_semenderi", 1.0f, "dort", new Color(1.35f, 0.75f, 0.45f)),
-        ["yasli_semender"] = new("ates_semenderi", 1.0f, "dort", new Color(1.2f, 0.55f, 0.35f)),
+        ["yasli_semender"] = new("yasli_semender", 1.0f, "dort"),
         ["bataklik_trolu"] = new("bataklik_trolu", 1.0f, "iki", new Color(0.85f, 1.0f, 0.8f)),
-        ["trol_sefi"] = new("bataklik_trolu", 1.0f, "iki", new Color(0.7f, 0.78f, 0.62f)),
+        ["trol_sefi"] = new("trol_sefi", 1.0f, "iki"),
         ["ork_savascisi"] = new("ork_savascisi", 1.0f, "iki"),
-        ["ork_savas_beyi"] = new("ork_savascisi", 1.0f, "iki", new Color(1.15f, 1.0f, 0.75f)),
+        ["ork_savas_beyi"] = new("ork_savas_beyi", 1.0f, "iki"),
         ["ork_okcusu"] = new("ork_okcusu", 1.0f, "iki"),
         // Aralık 2026 üçüncü paket (Yavuz'un yüklediği modeller, istemci 0.61.0):
         // Çürük Zombi: Meshy "Corpulent Fiend" (dosyada 2,0 m); Kara Cam Muhafız ve Kolosu: Mixamo "Mutant" (1,9 m, camgöbeği kristal pençeler).
         ["curuk_zombi"] = new("curuk_zombi", 0.95f, "iki"),
         ["kara_cam_muhafiz"] = new("kara_cam_muhafiz", 0.85f, "iki"),
-        ["kara_cam_kolosu"] = new("kara_cam_muhafiz", 0.85f, "iki", new Color(0.8f, 0.75f, 0.95f)),
+        ["kara_cam_kolosu"] = new("kara_cam_kolosu", 0.85f, "iki"),
         // Aralık 2026 dördüncü paket (Yavuz'un Tripo modelleri, istemci 0.69.0): taş golem (dosyada 2,0 m),
         // ogre (2,0 m), kobra (başı kalkık, 0,9 m). Kül Dağları'nın golem/devleri taş golemin renk tonlarıdır.
         ["komur_golemi"] = new("tas_golem", 1.0f, "iki", new Color(0.62f, 0.6f, 0.58f)),
         ["lav_golemi"] = new("lav_golemi", 1.0f, "iki"),   // kendi modeli (26.12.2026)
-        ["lav_devi"] = new("tas_golem", 1.0f, "iki", new Color(1.35f, 0.74f, 0.52f)),
-        ["volkan_devi"] = new("tas_golem", 1.0f, "iki", new Color(0.82f, 0.62f, 0.55f)),
+        ["lav_devi"] = new("lav_devi", 1.0f, "iki"),
+        ["volkan_devi"] = new("volkan_devi", 1.0f, "iki"),
         ["kul_devi"] = new("ogre", 1.0f, "iki", new Color(0.78f, 0.77f, 0.76f)),
         ["su_yilani"] = new("kobra", 1.4f, "bocek", new Color(0.62f, 0.95f, 1.05f)),
         // Aralık 2026 beşinci paket (Tripo Studio, istemci 0.99.0): modeli olmayan 34 canavar 20 yeni modelle kapandı.
@@ -83,33 +83,33 @@ public partial class MonsterView : Node3D
         ["cayir_tavsani"] = new("tavsan", 1f, "dort"),
         ["zehirli_sarmasik"] = new("zehirli_sarmasik", 1.0f, "bocek"),
         ["agac_ruhu"] = new("agac_ruhu", 1.0f, "iki"),
-        ["yasli_agac_ruhu"] = new("agac_ruhu", 1.0f, "iki", new Color(0.82f, 0.78f, 0.7f)),
+        ["yasli_agac_ruhu"] = new("yasli_agac_ruhu", 1.0f, "iki"),
         ["dev_esekarisi"] = new("dev_esekarisi", 1.0f, "bocek"),
         ["bataklik_kurbagasi"] = new("bataklik_kurbagasi", 1.0f, "dort"),
         ["suluk_yigini"] = new("suluk_yigini", 1.0f, "bocek"),
         ["kertenkele_adam"] = new("kertenkele", 1f, "iki"),
-        ["kertenkele_savascisi"] = new("kertenkele", 1f, "iki", new Color(0.75f, 0.92f, 1.05f), Silah: "kilic_kertenkele"),
+        ["kertenkele_savascisi"] = new("kertenkele_savascisi", 1f, "iki", Silah: "kilic_kertenkele"),
         ["bataklik_cadisi"] = new("cadi", 1.0f, "iki"),
-        ["sis_cadisi"] = new("cadi", 1.0f, "iki", new Color(0.8f, 0.95f, 1.15f)),
-        ["kul_cadisi"] = new("cadi", 1.0f, "iki", new Color(1.15f, 0.8f, 0.68f)),
+        ["sis_cadisi"] = new("sis_cadisi", 1.0f, "iki"),
+        ["kul_cadisi"] = new("kul_cadisi", 1.0f, "iki"),
         ["kum_solucani"] = new("solucan", 0.75f, "bocek"),
-        ["magma_solucani"] = new("solucan", 0.75f, "bocek", new Color(1.4f, 0.68f, 0.45f)),
+        ["magma_solucani"] = new("magma_solucani", 0.75f, "bocek"),
         ["ork_buyucusu"] = new("ork_buyucusu", 1.0f, "iki"),
         ["kukurt_bocegi"] = new("kukurt_bocegi", 1.0f, "bocek"),
         ["ates_elementali"] = new("ates_elementali", 1.0f, "iki"),
-        ["alev_cini"] = new("ates_elementali", 1.0f, "iki", new Color(1.2f, 1.05f, 0.6f)),
-        ["ruh_yakan"] = new("ates_elementali", 1.0f, "iki", new Color(0.7f, 0.85f, 1.45f)),
-        ["kor_lordu"] = new("ates_elementali", 1.0f, "iki", new Color(1.3f, 0.75f, 0.55f)),
-        ["kor_bekcisi"] = new("ates_elementali", 1.0f, "iki", new Color(0.85f, 0.78f, 0.78f)),
+        ["alev_cini"] = new("alev_cini", 1.0f, "iki"),
+        ["ruh_yakan"] = new("ruh_yakan", 1.0f, "iki"),
+        ["kor_lordu"] = new("kor_lordu", 1.0f, "iki"),
+        ["kor_bekcisi"] = new("kor_bekcisi", 1.0f, "iki"),
         ["karabasan"] = new("iblis", 1.0f, "iki"),
-        ["iblis_okcusu"] = new("iblis", 1.0f, "iki", new Color(0.85f, 0.8f, 1.05f)),
-        ["iblis_komutani"] = new("iblis", 1.0f, "iki", new Color(1.15f, 1.0f, 0.8f)),
+        ["iblis_okcusu"] = new("iblis_okcusu", 1.0f, "iki"),
+        ["iblis_komutani"] = new("iblis_komutani", 1.0f, "iki"),
         ["kanatli_iblis"] = new("kanatli_iblis", 1.0f, "iki"),
         ["kor_sovalyesi"] = new("kor_sovalyesi", 1.0f, "iki"),
-        ["kor_generali"] = new("kor_sovalyesi", 1.0f, "iki", new Color(1.15f, 1.0f, 0.75f)),
+        ["kor_generali"] = new("kor_generali", 1.0f, "iki"),
         // Kül Kurdu ve Cehennem Tazısı yeni model istemedi: boz kurdun külrengi ve kor tonları.
-        ["kul_kurdu"] = new("boz_kurt", 0.8f, "dort", new Color(0.70f, 0.69f, 0.72f)),
-        ["cehennem_tazisi"] = new("boz_kurt", 0.8f, "dort", new Color(0.88f, 0.38f, 0.28f)),
+        ["kul_kurdu"] = new("kul_kurdu", 0.8f, "dort"),
+        ["cehennem_tazisi"] = new("cehennem_tazisi", 0.8f, "dort"),
         // Bosslar (Tripo HD v3.5, 10 bin üçgen): Kiklop 2,4 m; Demir Aygır 1,9; Yılan Kraliçesi 2,4; Lav Titanı 2,6; Kül Ejderi 2,6.
         ["tepegoz"] = new("tepegoz", 0.75f, "iki"),
         ["demir_tulpar"] = new("demir_tulpar", 1.0f, "dort"),
@@ -118,25 +118,25 @@ public partial class MonsterView : Node3D
         ["kul_ejderi"] = new("kul_ejderi", 0.7f, "dort"),
         // Jungle etkinliğinin yaratıkları (istemci 0.47.0): var olan modeller orman/çamur tonlarında.
         ["jungle_kertenkele"] = new("zehirli_kertenkele", 1.0f, "iki"),   // kendi modeli (boynuzlu, iki ayaklı; 26.12.2026)
-        ["jungle_orumcek"] = new("dev_orumcek", 1.0f, "bocek", new Color(0.6f, 1.1f, 0.55f)),
-        ["jungle_trol"] = new("bataklik_trolu", 1.0f, "iki", new Color(0.85f, 0.75f, 0.5f)),
-        ["jungle_akrep"] = new("kara_cam_akrebi", 1.0f, "bocek", new Color(1.6f, 1.9f, 0.7f)),
-        ["jungle_tas_muhafiz"] = new("tas_dev", 0.8f, "iki", new Color(0.55f, 0.72f, 0.48f), Yuru: 1.79f, Kos: 3.2f),
-        ["jungle_harpi"] = new("harpya", 1f, "iki", new Color(0.75f, 1.0f, 0.88f)),
-        ["kabile_savascisi"] = new("ork_savascisi", 1.0f, "iki", new Color(0.9f, 0.75f, 0.6f)),
-        ["kabile_okcusu"] = new("ork_okcusu", 1.0f, "iki", new Color(0.9f, 0.8f, 0.65f)),
-        ["kabile_sefi"] = new("ork_savascisi", 1.0f, "iki", new Color(1.25f, 0.7f, 0.5f)),
+        ["jungle_orumcek"] = new("jungle_orumcek", 1.0f, "bocek"),
+        ["jungle_trol"] = new("jungle_trol", 1.0f, "iki"),
+        ["jungle_akrep"] = new("jungle_akrep", 1.0f, "bocek"),
+        ["jungle_tas_muhafiz"] = new("jungle_tas_muhafiz", 0.8f, "iki", Yuru: 1.79f, Kos: 3.2f),
+        ["jungle_harpi"] = new("jungle_harpi", 1f, "iki"),
+        ["kabile_savascisi"] = new("kabile_savascisi", 1.0f, "iki"),
+        ["kabile_okcusu"] = new("kabile_okcusu", 1.0f, "iki"),
+        ["kabile_sefi"] = new("kabile_sefi", 1.0f, "iki"),
         // Jungle Fat Warrior: kendi modeli (Tripo HD v3.5, iskeletli; 21.12.2026), yana biraz geniş (göbekli), boyut 3,2 ile ~6,4 m.
         ["jungle_fat_warrior"] = new("jungle_fat_warrior", 1.0f, "iki", Wide: 1.12f),
         // Animasyonlu hazır modeller (Adım 3, CC0; Canavarlar/KAYNAKLAR.md). Boyları yaml'daki "boyut" ile çarpılır.
         ["gulyabani"] = new("gulyabani", 1f, "iki"),
-        ["ocak_hortlagi"] = new("gulyabani", 1f, "iki", new Color(0.92f, 0.68f, 0.56f)),
+        ["ocak_hortlagi"] = new("ocak_hortlagi", 1f, "iki"),
         // Unutulmuş Mahzen (süreli zindan): var olan modeller soğuk, solgun tonlarda; kral kendi modeliyle.
-        ["mahzen_zombisi"] = new("curuk_zombi", 0.95f, "iki", new Color(0.82f, 0.92f, 1.02f)),
-        ["mahzen_hortlagi"] = new("gulyabani", 1f, "iki", new Color(0.66f, 0.80f, 0.98f)),
-        ["mezar_orumcegi"] = new("dev_orumcek", 1.0f, "bocek", new Color(1.25f, 1.25f, 1.3f)),
-        ["mezar_cadisi"] = new("cadi", 1.0f, "iki", new Color(0.62f, 0.82f, 1.2f)),
-        ["mezar_sovalyesi"] = new("kor_sovalyesi", 1.0f, "iki", new Color(0.62f, 0.78f, 1.05f)),
+        ["mahzen_zombisi"] = new("mahzen_zombisi", 0.95f, "iki"),
+        ["mahzen_hortlagi"] = new("mahzen_hortlagi", 1f, "iki"),
+        ["mezar_orumcegi"] = new("mezar_orumcegi", 1.0f, "bocek"),
+        ["mezar_cadisi"] = new("mezar_cadisi", 1.0f, "iki"),
+        ["mezar_sovalyesi"] = new("mezar_sovalyesi", 1.0f, "iki"),
         ["mezar_krali"] = new("mezar_krali", 0.9f, "iki", new Color(1.35f, 1.3f, 1.3f), Silah: "kilic_mahzen"),   // elindeki, ödülünden çıkan Gravelord Blade
         ["lanetli_ustabasi"] = new("ustabasi", 1f, "iki", Silah: "gurz_demir"),
         // Sinsi Tilki: Quaternius'un animasyonlu kurdu, küçük ve turuncuya boyalı (paketteki tilki animasyonsuz ve yan yatık).
@@ -164,6 +164,17 @@ public partial class MonsterView : Node3D
         ["ork_okcusu"] = (1.06f, 3.84f), ["ork_savascisi"] = (1.21f, 4.37f), ["tas_golem"] = (1.08f, 3.91f),
         ["tavsan"] = (1.57f, 0.00f), ["tepegoz"] = (1.33f, 4.82f), ["tilki"] = (0.53f, 3.20f), ["ustabasi"] = (1.26f, 4.55f),
         ["yaban_domuzu"] = (0.85f, 5.73f), ["zehirli_kertenkele"] = (1.05f, 1.88f),
+        // varyant.py modelleri: iskeleti ve klipleri kaynak modelinkiyle aynı.
+        ["cehennem_tazisi"] = (0.61f, 6.74f), ["goblin_krali"] = (0.80f, 2.88f), ["kara_cam_kolosu"] = (1.20f, 4.34f), ["volkan_devi"] = (1.08f, 3.91f),
+        ["lav_devi"] = (1.08f, 3.91f), ["kabile_savascisi"] = (1.21f, 4.37f), ["kabile_sefi"] = (1.21f, 4.37f), ["kabile_okcusu"] = (1.06f, 3.84f),
+        ["ork_savas_beyi"] = (1.21f, 4.37f), ["mezar_sovalyesi"] = (1.26f, 4.54f), ["kor_generali"] = (1.26f, 4.54f), ["mahzen_hortlagi"] = (1.17f, 4.32f),
+        ["ocak_hortlagi"] = (1.17f, 4.32f), ["mezar_cadisi"] = (0.90f, 3.20f), ["kul_cadisi"] = (0.90f, 3.20f), ["sis_cadisi"] = (0.90f, 3.20f),
+        ["alev_cini"] = (1.11f, 4.02f), ["ruh_yakan"] = (1.11f, 4.02f), ["kor_bekcisi"] = (1.11f, 4.02f), ["kor_lordu"] = (1.11f, 4.02f),
+        ["iblis_komutani"] = (0.98f, 3.53f), ["iblis_okcusu"] = (0.98f, 3.53f), ["suru_lideri_kurt"] = (0.61f, 6.74f), ["kul_kurdu"] = (0.61f, 6.74f),
+        ["kara_ayi"] = (1.57f, 5.04f), ["jungle_orumcek"] = (1.25f, 0.00f), ["mezar_orumcegi"] = (1.25f, 0.00f), ["kum_akrebi"] = (1.14f, 0.00f),
+        ["dev_akrep"] = (1.14f, 0.00f), ["jungle_akrep"] = (1.14f, 0.00f), ["yasli_agac_ruhu"] = (1.09f, 3.92f), ["yasli_semender"] = (0.91f, 0.00f),
+        ["kertenkele_savascisi"] = (1.17f, 4.17f), ["mahzen_zombisi"] = (0.77f, 2.77f), ["trol_sefi"] = (1.43f, 5.18f), ["jungle_trol"] = (1.43f, 5.18f),
+        ["goblin_samani"] = (0.80f, 2.88f), ["goblin_okcusu"] = (0.80f, 2.88f),
     };
 
     /// Animasyon adı eşleme tablosu: hangi paketin hangi adı hangi harekete karşılık gelir. "Armature|Idle" gibi
@@ -757,7 +768,7 @@ public partial class MonsterView : Node3D
     bool _donuk, _ikinciVurus;
 
     Vector3 ItkiYerel() =>
-        _itki.LengthSquared() < 1e-6f || _pose.GetParent() is not Node3D ust ? Vector3.Zero : ust.GlobalBasis.Inverse() * _itki;
+        _itki.LengthSquared() + _savrul.LengthSquared() < 1e-6f || _pose.GetParent() is not Node3D ust ? Vector3.Zero : ust.GlobalBasis.Inverse() * (_itki + _savrul);
 
     float _vurusSuresi;
     static readonly System.Collections.Generic.Dictionary<ulong, float> _tepeler = new();
@@ -831,13 +842,16 @@ public partial class MonsterView : Node3D
     }
 
     Vector3 _itki;           // darbede geriye itilme (dünya yönü × m), kendiliğinden söner; yalnız görüntü
+    Vector3 _savrul, _savrulHedef;   // öldüren vuruş gövdeyi geri savurur, yattığı yerde kalır (yalnız görüntü)
+    double _oluT = 9;
     double _durT;            // vuruş duraksaması: animasyon bu kadar daha donuk (sn)
 
     /// Darbe alınca kısa sarsılma. yon: darbenin gittiği yön (dünya; sıfırsa itilme yok), guc 0..1, dur: duraksama (sn).
     public void PlayHit(Vector3 yon = default, float guc = 0.45f, float dur = 0f)
     {
-        if (_dead || _kind == "") return;
         yon.Y = 0;
+        if (_dead && _oluT < 0.25 && _savrulHedef == Vector3.Zero && yon.LengthSquared() > 1e-6f) Savur(yon);   // ölüm haberi vuruştan bir an önce işlendi
+        if (_dead || _kind == "") return;
         // Küçük yaratık çok, dev yaratık az savrulur.
         if (yon.LengthSquared() > 1e-6f) _itki = yon.Normalized() * (0.1f + 0.2f * guc) / Mathf.Max(1f, Height * 0.6f);
         if (dur > 0f && _durT <= 0) _durT = dur;
@@ -846,10 +860,18 @@ public partial class MonsterView : Node3D
         _hitT = 0;
     }
 
+    void Savur(Vector3 yon) => _savrulHedef = yon.Normalized() * Mathf.Clamp(1.5f / Mathf.Max(1f, Height * 0.8f), 0.25f, 1.1f);
+
     /// Ölünce yan yatar (modelli canavarda yavaşça devrilir).
     public void SetDead(bool dead)
     {
         if (_body == null) return;
+        if (dead && !_dead)
+        {
+            _oluT = 0;
+            if (_itki.LengthSquared() > 1e-4f) Savur(_itki);
+        }
+        if (!dead) _savrul = _savrulHedef = Vector3.Zero;
         if (dead != _dead) SilahBirak(dead);
         if (_kind == "")
         {
@@ -911,6 +933,8 @@ public partial class MonsterView : Node3D
         }
         if (_donuk) { _donuk = false; if (_anim != null && !_dead) _anim.Play(); }
         _itki *= Mathf.Exp(-11f * dt);
+        _oluT += dt;
+        if (_dead) _savrul = _savrul.Lerp(_savrulHedef, 1f - Mathf.Exp(-7f * dt));
         _t += dt;
         bool moving = (DemoWalk || GetParent() is RemoteEntity re && (re.Moving || re.Kayiyor)) && !_dead;
         _walk = Mathf.MoveToward(_walk, moving ? 1f : 0f, dt * 5f);

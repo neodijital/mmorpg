@@ -14,8 +14,7 @@ public partial class HudMenu : Control
     public Action OnInventory, OnStats, OnMarket, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests, OnParty, OnMounts, OnEvents, OnPhoto, OnClan, OnFriends, OnMail, OnMessages, OnWheel, OnGuide;
 
     CharacterCard _card;
-    MenuTile _quests, _friends, _mail, _messages, _settingsTile;
-    IconButton _close;
+    MenuTile _wheel, _quests, _friends, _mail, _messages, _settingsTile;
 
     public override void _Ready()
     {
@@ -66,14 +65,12 @@ public partial class HudMenu : Control
 
         var head = new HBoxContainer();
         rv.AddChild(head);
-        var title = UiKit.Baslik(UiKit.Label(head, "MENÜ", UiTheme.FontLarge, HudArt.Gold));
+        var title = UiKit.Baslik(UiKit.Label(head, "Menü", UiTheme.FontLarge, HudArt.Gold));
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.VerticalAlignment = VerticalAlignment.Center;
         title.AddThemeConstantOverride("outline_size", 6);
         title.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
-        _close = new IconButton("kapat", "", 86);
-        _close.Pressed += Close;
-        head.AddChild(_close);
+        head.AddChild(new KapatDugmesi(Close));
 
         var sep = new ColorRect { Color = new Color(HudArt.Gold, 0.3f), CustomMinimumSize = new Vector2(0, 2), MouseFilter = MouseFilterEnum.Ignore };
         rv.AddChild(sep);
@@ -93,7 +90,7 @@ public partial class HudMenu : Control
         _messages = GridTile(grid, "mesaj", "Mesajlar", sz, () => Run(OnMessages));
         GridTile(grid, "harita", "Harita", sz, () => Run(OnMap));
         GridTile(grid, "binek", "Binek", sz, () => Run(OnMounts));
-        GridTile(grid, "cark", "Şans Çarkı", sz, () => Run(OnWheel));
+        _wheel = GridTile(grid, "cark", "Şans Çarkı", sz, () => Run(OnWheel));
         // Store: gerçek parayla alınacak eşyalar (Google Play / App Store). Şimdilik "YAKINDA".
         GridTile(grid, "store", "Store", sz, null);
         _settingsTile = GridTile(grid, "ayarlar", "Ayarlar", sz, () => Run(OnSettings));
@@ -166,6 +163,8 @@ public partial class HudMenu : Control
         int mesaj = GameUI.Instance?.Hud?.Ozel?.Okunmamis ?? 0;
         _messages.SetBadge(mesaj > 0 ? $"{mesaj} yeni" : "", mesaj > 0);
         _settingsTile.SetBadge(client.UnreadTickets > 0 ? $"{client.UnreadTickets} cevap" : "", client.UnreadTickets > 0);
+        WheelWindow.DurumSor();
+        _wheel.SetBadge(WheelWindow.BedavaHak > 0 ? "Bedava" : "", WheelWindow.BedavaHak > 0);
         int req = client.Friends?.Requests.Count ?? 0;
         _friends.SetBadge(req > 0 ? $"{req} istek" : "", req > 0);
     }
@@ -190,6 +189,9 @@ public partial class CharacterCard : Button
             AddThemeStyleboxOverride(s, new StyleBoxEmpty());
     }
 
+    public override void _EnterTree() => YuzPortre.Degisti += QueueRedraw;
+    public override void _ExitTree() => YuzPortre.Degisti -= QueueRedraw;
+
     public void Set(string name, CharacterClass cls, Faction faction, int level, float exp, int points, bool enUst)
     {
         _name = name; _class = cls; _faction = faction; _level = level; _exp = Mathf.Clamp(exp, 0, 1); _points = points; _enUst = enUst;
@@ -207,7 +209,7 @@ public partial class CharacterCard : Button
             DrawRect(new Rect2(Size.X * (0.3f + i * 0.0875f), 2, Size.X * 0.0875f + 1, Size.Y - 4), new Color(0, 0, 0, 0.06f * i));
 
         float pr = 84;
-        HudArt.Portrait(this, new Vector2(24 + pr, 30 + pr), pr, _class, _level);
+        HudArt.Portrait(this, new Vector2(24 + pr, 30 + pr), pr, _class, _level, YuzPortre.Resim);
 
         var font = UiYazi.Kalin;
         float x = 24 + pr * 2 + 28;

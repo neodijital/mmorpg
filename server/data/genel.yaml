@@ -434,6 +434,16 @@ yay:
   # kaçarak vurup yakın dövüşçülere hiç yakalanmıyordu (Savaşçı'ya 12-0, Hançer Çevik'e 13-0). 0: kural yok.
   durma_suresi: 0.3
 
+# Dinlenme (26.12.2026, Claude önerisi): oyun dışında geçen her saat, o seviyenin gereken XP'sinin saat_orani kadarı
+# "dinlenme payı" biriktirir (en çok en_cok). Pay bitene dek yaratık XP'si ek kadar fazla gelir (1.0: iki katı).
+# Ara veren arkadaşlarına yetişsin diye; sürekli oynayan bir şey kaybetmez. acik: false → yok.
+dinlenme:
+  acik: true
+  saat_orani: 0.006   # 8 saat uyku: seviyenin %5'i
+  en_cok: 0.30        # iki güne yakın ara
+  ek: 1.0
+  en_az_dk: 30        # bundan kısa ayrılık sayılmaz
+
 # Oyun yöneticisi (GM) karakterleri: test için. Girişte en üst seviyeye çıkar, bütün binekleri öğrenir,
 # her eşyayı sınıf/seviye sınırı olmadan takar. Sohbete /gm yazınca komutlar çıkar (/ver silah, /temizle...).
 gm:

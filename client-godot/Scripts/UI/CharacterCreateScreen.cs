@@ -18,7 +18,8 @@ public partial class CharacterCreateScreen : UiScreen
     KarakterVitrin _vitrin;
     CharacterClass _class = CharacterClass.ClassWarrior;
     Faction _faction = Faction.First;
-    readonly Dictionary<CharacterClass, Button> _classButtons = new Dictionary<CharacterClass, Button>();
+    readonly Dictionary<CharacterClass, SinifKarti> _classButtons = new();
+    SinifOlcer _olcer;
     readonly Dictionary<Faction, Button> _factionButtons = new Dictionary<Faction, Button>();
 
     protected override void Build()
@@ -39,18 +40,18 @@ public partial class CharacterCreateScreen : UiScreen
         left.AddChild(lv);
         UiKit.Label(lv, "Sınıf", UiTheme.FontSmall, UiTheme.TextDim);
         var grid = new GridContainer { Columns = 2 };
-        grid.AddThemeConstantOverride("h_separation", 20);
-        grid.AddThemeConstantOverride("v_separation", 14);
+        grid.AddThemeConstantOverride("h_separation", 12);
+        grid.AddThemeConstantOverride("v_separation", 12);
         lv.AddChild(grid);
         foreach (var c in Classes)
         {
             var cls = c;
-            var b = UiKit.Button(grid, GameTexts.ClassName(c), () => SelectClass(cls), null, UiTheme.FontLarge, 105);
-            b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            b.AddThemeColorOverride("font_color", GameTexts.ClassColor(c).Lightened(0.35f));
+            var b = UiKit.Add(grid, new SinifKarti(c));
+            b.Pressed += () => SelectClass(cls);
             _classButtons[c] = b;
         }
         _classDesc = UiKit.Label(lv, "", UiTheme.FontSmall + 2, UiTheme.Text);
+        _olcer = UiKit.Add(lv, new SinifOlcer());
         _yetenekBaslik = UiKit.Label(lv, "Yetenekleri (dokun: ne işe yarar)", UiTheme.FontSmall, UiTheme.Accent);
         _yetenekler = new GridContainer { Columns = 5 };
         _yetenekler.AddThemeConstantOverride("h_separation", 8);
@@ -127,11 +128,7 @@ public partial class CharacterCreateScreen : UiScreen
         {
             _vitrin = new KarakterVitrin(kaide: true);
             _orta.AddChild(UiKit.Fill(_vitrin));
-            var v = _vitrin;
-            // Dar ekranda (16:9, tablet) orta sütun incelir: kaidenin iki yanı kesilmesin diye kamera geri çekilir.
-            void Sigdir() => v.Kadraj(5.5f * Mathf.Max(1f, 0.88f * v.Size.Y / Mathf.Max(1f, v.Size.X)), 0.84f);
-            v.Resized += Sigdir;
-            Sigdir();
+            _vitrin.KaideyiSigdir();
             _vitrin.Duzelt(-12);
         }
         var e = Baslangic[_class];
@@ -146,8 +143,9 @@ public partial class CharacterCreateScreen : UiScreen
     void SelectClass(CharacterClass c)
     {
         _class = c;
-        foreach (var kv in _classButtons) UiKit.SetButtonColor(kv.Value, kv.Key == c ? UiTheme.AccentDark : UiTheme.Button);
+        foreach (var kv in _classButtons) kv.Value.Secili = kv.Key == c;
         _classDesc.Text = GameTexts.ClassDescription(c);
+        _olcer.Goster(c);
         Yetenekler();
         Goster(true);
     }

@@ -42,6 +42,29 @@ vec3 zn_ust(sampler2D s, vec2 uv, float ang) {
 	return vec3(g, t.b);
 }
 
+global uniform vec4 stil_adim;   // suda yürüyen karakterin halkaları (YapayIsik.cs): xy yeri, z gücü, w dalganın evresi
+
+// Nilüfer yaprakları: hücre başına bir yaprak, bir yanı yarık yuvarlak; altıda birinin ortasında çiçek. Dönen: rgb renk, a örtü.
+vec4 nilufer(vec2 p) {
+	vec2 g = floor(p / 0.95), f = p / 0.95 - g;
+	vec2 c = mod(g, 289.0);
+	float h1 = hash12(c), h2 = hash12(c + 31.0), h3 = hash12(c + 73.0);
+	float r = mix(0.20, 0.40, h3);
+	vec2 d = f - mix(vec2(r), vec2(1.0 - r), vec2(h1, h2));
+	float u = length(d) / r, a = atan(d.y, d.x) + h1 * 6.2832;
+	a = abs(mod(a, 6.2832) - 3.14159);                      // 0: yarık
+	float k = (1.0 - smoothstep(0.93, 1.0, u)) * smoothstep(0.10, 0.16, a + (1.0 - u) * 0.06);
+	vec3 renk = mix(vec3(0.075, 0.135, 0.040), vec3(0.15, 0.19, 0.055), h2);
+	renk *= 0.80 + 0.35 * u + 0.16 * smoothstep(0.6, 1.0, cos(a * 11.0)) * u;   // damarlar, kenara doğru açılan yeşil
+	renk = mix(renk, vec3(0.16, 0.085, 0.045), 0.6 * smoothstep(0.86, 0.95, u));  // kızıl kenar
+	float cic = step(0.84, h1) * (1.0 - smoothstep(0.30, 0.36, u + 0.07 * cos(a * 8.0)));
+	renk = mix(renk, mix(vec3(0.75, 0.55, 0.12), vec3(0.72, 0.42, 0.52), smoothstep(0.08, 0.16, u)), cic);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	renk = pow(renk, vec3(1.0 / 2.2));   // OpenGL'de renk sRGB yazılır
+#endif
+	return vec4(renk, max(k, cic) * step(0.35, fract(h1 * 7.3 + h3)));
+}
+
 // Eğimden dünya normali (taban: yüzeyin kendi normali).
 vec3 zn_dunya(vec2 g, vec3 base, float k) {
 	return normalize(base + vec3(g.x, 0.0, g.y) * k);
@@ -63,9 +86,9 @@ void vertex() {
 
 void fragment() {
 	float uzak = distance(vec3(wpos.x, wy, wpos.y), CAMERA_POSITION_WORLD);
-	ZeminOrnek z = zemin_ornek(wpos, wy, wnorm, uzak);
+	ZeminOrnek z = zemin_ornek(wpos, wy, wnorm, uzak, COLOR.gb);
 	ALBEDO = stil_renk(z.col) * mix(1.0, 0.45 + 0.55 * COLOR.r, z.m_kaya);   // oluk dibi koyu (DagBicimi.cs)
-	ALBEDO = cimen_boya(ALBEDO, (1.0 - 0.6 * z.m_b) * (1.0 - z.m_kaya) * (1.0 - z.m_su) * (1.0 - z.m_yol) * (1.0 - z.m_meydan),
+	ALBEDO = cimen_boya(ALBEDO, (1.0 - z.yanik) * (1.0 - 0.6 * z.m_b) * (1.0 - z.m_kaya) * (1.0 - z.m_su) * (1.0 - z.m_yol) * (1.0 - z.m_meydan),
 		z.n_mid, z.n_small, uzak);
 	ROUGHNESS = z.rough;
 	SPECULAR = z.spec;
@@ -146,7 +169,15 @@ void fragment() {
 	}
 	if (z.m_su > 0.0 && water_glow <= 0.0) {
 #ifdef ZEMIN_SADE
-		EMISSION += water_sky * 0.14 * z.m_su;
+		// Sade su: alçak bakışta göğün rengi ve iri bulut lekeleri, kıyıda su mercimeği; nilüfer ve kıpırtı yok.
+		vec3 bak = normalize(vec3(wpos.x, wy, wpos.y) - CAMERA_POSITION_WORLD);
+		float fres = 0.12 + 0.70 * pow(1.0 - clamp(-bak.y, 0.0, 1.0), 3.0);
+		float tane = vnoise(wpos * 24.0) * 0.6 + vnoise(wpos * 11.0) * 0.4;
+		float mer = smoothstep(0.60, 0.625, vnoise(wpos * 0.28 + 4.0) * 0.62 + vnoise(wpos * 1.1 + 9.0) * 0.26 + tane * 0.12 + (1.0 - z.su_ic) * 0.12) * z.m_su;
+		float ayna = z.m_su * (1.0 - mer);
+		ALBEDO = mix(ALBEDO, stil_renk(water_algae) * (0.55 + 0.75 * tane), mer * 0.92);
+		ALBEDO *= 1.0 - fres * ayna;
+		EMISSION += water_sky * (0.62 + 0.6 * vnoise(wpos * vec2(0.16, 0.10) + TIME * 0.05)) * fres * ayna * gok_yansi();
 		ROUGHNESS = mix(ROUGHNESS, 0.5, z.m_su);
 		SPECULAR = mix(SPECULAR, 0.13, z.m_su);
 #else
@@ -157,6 +188,15 @@ void fragment() {
 		float o = vnoise(q1) + vnoise(q2) * 0.5;
 		vec2 e = vec2(vnoise(q1 + vec2(0.15, 0.0)) + vnoise(q2 + vec2(0.35, 0.0)) * 0.5 - o,
 		              vnoise(q1 + vec2(0.0, 0.15)) + vnoise(q2 + vec2(0.0, 0.35)) * 0.5 - o);
+		float halka = 0.0;
+		if (stil_adim.z > 0.0) {
+			vec2 ay = wpos - stil_adim.xy;
+			float u = length(ay);
+			if (u < 4.5) {
+				halka = cos(u * 8.5 - stil_adim.w) * stil_adim.z * smoothstep(0.05, 0.35, u) * (1.0 - smoothstep(0.6, 4.5, u));
+				e += ay / max(u, 0.01) * halka * 0.9;
+			}
+		}
 		vec3 sW = normalize(vec3(-e.x * 0.22, 1.0, -e.y * 0.22));
 		vec3 bak = normalize(vec3(wpos.x, wy, wpos.y) - CAMERA_POSITION_WORLD);
 		vec3 yan = reflect(bak, sW);
@@ -167,15 +207,27 @@ void fragment() {
 		float ada = vnoise(wpos * 0.28 + 4.0) * 0.62 + vnoise(wpos * 1.1 + 9.0) * 0.26 + tane * 0.12;
 		float mer = smoothstep(0.60, 0.625, ada + (1.0 - z.su_ic) * 0.12) * z.m_su;
 		float ayna = z.m_su * (1.0 - mer);
-		ALBEDO = mix(ALBEDO, stil_renk(water_algae) * (0.45 + 1.0 * tane), mer * 0.92);
+		ALBEDO = mix(ALBEDO, stil_renk(water_algae) * (0.55 + 0.75 * tane), mer * 0.92);
 		ALBEDO *= 1.0 - fres * ayna;
-		EMISSION += water_sky * (0.72 + 0.42 * bulut) * fres * ayna;
+		// Nilüferler: suyun öbek öbek yerlerinde, yalnız yakında (uzakta bir pikselden küçük).
+		if (su_sig > 0.0 && uzak < 34.0) {
+			float ob = smoothstep(0.52, 0.60, vnoise(wpos * 0.16 + 21.0)) * smoothstep(0.8, 1.0, z.m_su) * (1.0 - smoothstep(24.0, 34.0, uzak));
+			if (ob > 0.0) {
+				vec4 nl = nilufer(wpos + sW.xz * 0.15);
+				ALBEDO = mix(ALBEDO, stil_renk(nl.rgb), nl.a * ob);
+				ayna *= 1.0 - nl.a * ob * 0.92;
+			}
+		}
+		EMISSION += water_sky * ((0.72 + 0.42 * bulut) * fres + 0.28 * max(halka, 0.0) * max(halka, 0.0)) * ayna * gok_yansi();
 		vec3 sN = normalize((VIEW_MATRIX * vec4(sW, 0.0)).xyz);
 		NORMAL = normalize(mix(NORMAL, sN, z.m_su));
 		ROUGHNESS = mix(ROUGHNESS, mix(0.42, 0.9, mer), z.m_su);
 		SPECULAR = mix(SPECULAR, 0.13, z.m_su);   // daha parlağı alçak güneşte gölü bembeyaz yakıyor
 #endif
 	}
+	float birikinti = islat(ALBEDO, ROUGHNESS, SPECULAR, z.n_mid * 0.6 + z.n_small * 0.4 + 0.10 * (z.m_yol + z.m_meydan), wnorm.y * (1.0 - z.m_su) * (1.0 - z.lava));
+	birikinti = max(birikinti, 0.8 * kar_yer(ALBEDO, ROUGHNESS, SPECULAR, z.n_mid * 0.55 + z.n_small * 0.45, 0.72 - 0.22 * (z.m_yol + z.m_meydan), wnorm.y * (1.0 - z.m_su) * (1.0 - z.lava)));
+	if (birikinti > 0.0) NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(wnorm, 0.0)).xyz, birikinti * 0.92));
 	if (z.lava > 0.0) {
 		// Lav (21.12.2026, Yavuz: "çok parlak ve yapay"): yüzeyin çoğu soğumuş kara bazalt kabuk. Kabuk plakalara
 		// bölünmüş (hücre gürültüsü, ~2 m), plakaların arasındaki çatlaklardan kızıl-turuncu akkor sızar; gölün ortasında
@@ -225,6 +277,13 @@ void fragment() {
 		ALBEDO = mix(ALBEDO, mix(kabuk, hot * 0.35, sicak), z.lava);
 		EMISSION = hot * (catlak * 0.55 + erimis * 0.32 + cekirdek * 0.25) * water_glow * pulse * z.lava;
 		ROUGHNESS = mix(ROUGHNESS, mix(0.92, 0.55, sicak), z.lava);
+	}
+	// Yontulan külde lav kıyısının toprağı çatlak çatlak kızarır (Yontu.cs; doku okumaz).
+	if (yol_kose > 0.5 && z.lava_kiyi > 0.02) {
+		vec2 cp = wpos * 0.55 + (vec2(vnoise(wpos * 0.9), vnoise(wpos * 0.9 + 31.0)) - 0.5) * 1.3;
+		float c1 = abs(vnoise(cp) - 0.5), c2 = abs(vnoise(cp * 2.1 + 9.0) - 0.5);
+		float cat = max(smoothstep(0.026, 0.0, c1), smoothstep(0.022, 0.0, c2) * 0.6) * z.lava_kiyi * (1.0 - z.m_yol);
+		EMISSION += mix(vec3(0.55, 0.07, 0.02), water_color, cat) * cat * (0.55 + 0.15 * sin(TIME * 0.8 + wpos.x * 0.2));
 	}
 	// Lavın hemen çevresindeki toprak çok hafif kızıl (sıcaklık); geniş hale yapmasın diye zayıf.
 	if (z.lava_kiyi > 0.0)

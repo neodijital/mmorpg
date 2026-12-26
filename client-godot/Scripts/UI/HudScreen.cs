@@ -46,6 +46,10 @@ public partial class HudScreen : UiScreen
     public KalePanel KaleSerit { get; private set; }
     public KalePencere KaleWin { get; private set; }
     public ZindanPencere ZindanWin { get; private set; }
+    public KulePencere KuleWin { get; private set; }
+    public KuleSonuc KuleBitis { get; private set; }
+    public LutufSecimi Lutuflar { get; private set; }
+    public KuleGostergesi KuleSerit { get; private set; }
     public KaleSonuc KaleBitti { get; private set; }
     bool _duelBar; // Düello maçında: skill barı turnuvanın ortak skill'leri (kaydedilmez)
     public SmithWindow Smith { get; private set; }
@@ -68,6 +72,10 @@ public partial class HudScreen : UiScreen
     public TalepWindow Talepler { get; private set; }
     public FriendInvitePanel FriendInvite { get; private set; }
 
+    /// Çantaya giren eşya ve Gold'un satırları; eşya takınca değişen statlar.
+    public GanimetAkisi Ganimet { get; private set; }
+    public StatFarki StatFark { get; private set; }
+
     HudTouch _touch;
     RichTextLabel _info;
     Label _ping, _gold, _yakin;
@@ -75,7 +83,7 @@ public partial class HudScreen : UiScreen
     XpStrip _xp;
     PortraitView _portrait;
     Control _playerPanel, _topRight;
-    IconButton _menuBtn;
+    IconButton _menuBtn, _cantaBtn;
     HudMenu _gameMenu;
     SettingsPanel _settings;
     MiniMap _miniMap;
@@ -134,23 +142,24 @@ public partial class HudScreen : UiScreen
 
     GameClient Client => Ui.Client;
 
-    protected override void Build()
+    /// Arayüzün en uzun kurulumu: "yield return 0" olan yerlerde bölünür, giriş ekranı beklemez (UiScreen.cs).
+    protected override IEnumerable<int> Adimlar()
     {
         Joystick = UiKit.Fill(new VirtualJoystick { Name = "Joystick" });
-        AddChild(Joystick);
+        AddChild(Joystick);   yield return 0;
         _touch = UiKit.Fill(new HudTouch { Name = "Dokunma", Joystick = Joystick });
-        AddChild(_touch);
+        AddChild(_touch);   yield return 0;
 
         // Oyuncunun yerini ve boyunu değiştirebildiği bölümler (Ayarlar → Ekran düzeni, EkranDuzeni.cs).
         _gOyuncu = Grup("oyuncu", "Karakter ve görev", 0, 0, () => new Rect2(20, 16, InfoW, InfoH + 10 + 106));
         _gSohbet = Grup("sohbet", "Sohbet", 0, 1, () => new Rect2(20, Size.Y - ChatBottom - ChatH, ChatW, ChatH));
         _gKayit = Grup("kayit", "Dövüş kaydı", 0, 1, () => new Rect2(20 + ChatW + 10, Size.Y - ChatBottom - ChatH, CombatLog.OffsetRight - CombatLog.OffsetLeft, ChatH));
 
-        BuildInfo();
+        BuildInfo();   yield return 0;
 
         // Sol alt: sohbet (XP şeridinin hemen üstünde), sağında dövüş kaydı.
         Chat = new ChatPanel { Name = "Sohbet" };
-        _gSohbet.AddChild(Chat);
+        _gSohbet.AddChild(Chat);   yield return 0;
         UiKit.Corner(Chat, 0f, 1f, new Vector2(20, ChatBottom), new Vector2(ChatW, ChatH));
         CombatLog = new CombatLog { Name = "DovusKaydi" };
         _gKayit.AddChild(CombatLog);
@@ -164,7 +173,7 @@ public partial class HudScreen : UiScreen
         // Joystick'in duruş yeri sohbetin üstüne çıksın (parmak nereye değerse orada belirir).
         Joystick.RestBottom = ChatBottom + ChatH + 40;
 
-        BuildTarget();
+        BuildTarget();   yield return 0;
 
         // Sağ üst: ikonlu yuvarlak butonlar.
         var top = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -174,7 +183,7 @@ public partial class HudScreen : UiScreen
         var homeBtn = new IconButton("sehir", "Dönüş", 108);
         homeBtn.Pressed += ReturnToCity;
         top.AddChild(homeBtn);
-        var invBtn = new IconButton("canta", "Çanta", 108);
+        var invBtn = _cantaBtn = new IconButton("canta", "Çanta", 108);
         invBtn.Pressed += () => Toggle(Inventory);
         top.AddChild(invBtn);
         _statsBtn = new IconButton("kisi", "Karakter", 108);
@@ -190,7 +199,7 @@ public partial class HudScreen : UiScreen
         _xp.AnchorLeft = 0; _xp.AnchorRight = 1; _xp.AnchorTop = _xp.AnchorBottom = 1;
         _xp.OffsetLeft = 0; _xp.OffsetRight = 0; _xp.OffsetTop = -44; _xp.OffsetBottom = 0;
 
-        BuildActions();
+        BuildActions();   yield return 0;
         BuildDeath();
 
         // Sol üst, oyuncu kutusunun altında: sıradaki harita görevi. Dokununca Görevler (Harita Görevleri).
@@ -202,45 +211,49 @@ public partial class HudScreen : UiScreen
 
         // NPC'nin yanına gelince üstünde "Aç" düğmesi (pencerelerin altında kalır).
         NpcPrompt = new NpcPrompt { Name = "NpcDugmesi" };
-        AddChild(NpcPrompt);
+        AddChild(NpcPrompt);   yield return 0;
         NpcPrompt.Hidden = () => _windows.Exists(w => w.Visible) || (Kutlama?.Gorunen ?? "") != "";   // duyurunun üstüne binmesin
 
-        BuildKolaylik();
+        BuildKolaylik();   yield return 0;
 
         // Pencereler.
-        Inventory = AddWindow(new InventoryWindow { Name = "Canta" });
-        Stats = AddWindow(new StatsWindow { Name = "Karakter" });
-        Shop = AddWindow(new ShopWindow { Name = "Tuccar" });
-        Market = AddWindow(new MarketWindow { Name = "Pazar" });
+        Inventory = AddWindow(new InventoryWindow { Name = "Canta" });   yield return 0;
+        Stats = AddWindow(new StatsWindow { Name = "Karakter" });   yield return 0;
+        Shop = AddWindow(new ShopWindow { Name = "Tuccar" });   yield return 0;
+        Market = AddWindow(new MarketWindow { Name = "Pazar" });   yield return 0;
         Treasury = AddWindow(new TreasuryWindow { Name = "Hazinedar" });
-        Smith = AddWindow(new SmithWindow { Name = "Demirci" });
-        Bank = AddWindow(new BankWindow { Name = "Banka" });
-        Kahya = AddWindow(new KahyaWindow { Name = "Kahya" });
-        Quests = AddWindow(new QuestLogWindow { Name = "Gorevler" });
-        Party = AddWindow(new PartyWindow { Name = "Parti" });
-        Clan = AddWindow(new ClanWindow { Name = "Klan" });
+        Smith = AddWindow(new SmithWindow { Name = "Demirci" });   yield return 0;
+        Bank = AddWindow(new BankWindow { Name = "Banka" });   yield return 0;
+        Kahya = AddWindow(new KahyaWindow { Name = "Kahya" });   yield return 0;
+        Quests = AddWindow(new QuestLogWindow { Name = "Gorevler" });   yield return 0;
+        Party = AddWindow(new PartyWindow { Name = "Parti" });   yield return 0;
+        Clan = AddWindow(new ClanWindow { Name = "Klan" });   yield return 0;
         // Parti listesi: sağda, küçük haritanın solunda (skill bölümünün üstü), üst üste en fazla 8 satır.
         _gParti = Grup("parti", "Parti ve başvuru", 1, 0, () => new Rect2(Size.X - 24 - 270 - 12 - PartyRow.Width, 166, PartyRow.Width, 250));
         PartyFrame = new PartyFrame { Name = "PartiListesi" };
         _gParti.AddChild(PartyFrame);
         UiKit.Corner(PartyFrame, 1f, 0f, new Vector2(24 + 270 + 12, 166), new Vector2(PartyRow.Width, 0)); // boyu satır sayısına göre uzar (boş yer dokunmayı engellemesin)
-        Mounts = AddWindow(new MountWindow { Name = "Binek" });
+        Mounts = AddWindow(new MountWindow { Name = "Binek" });   yield return 0;
         Gates = AddWindow(new GateWindow { Name = "Gecit" });
         Events = AddWindow(new EventsWindow { Name = "Etkinlikler" });
-        Wheel = AddWindow(new WheelWindow { Name = "SansCarki" });
+        Wheel = AddWindow(new WheelWindow { Name = "SansCarki" });   yield return 0;
         DuelWin = AddWindow(new DuelWindow { Name = "Duello" });
         Events.OnOpenDuel = () => { Events.Close(); DuelWin.Request(); };
-        KaleWin = AddWindow(new KalePencere { Name = "KalePenceresi" });
+        KaleWin = AddWindow(new KalePencere { Name = "KalePenceresi" });   yield return 0;
         KaleBitti = AddWindow(new KaleSonuc { Name = "KaleSonucu" });
         ZindanWin = AddWindow(new ZindanPencere { Name = "ZindanPenceresi" });
         Events.OnOpenDungeon = () => { Events.Close(); ZindanWin.Request(); };
+        KuleWin = AddWindow(new KulePencere { Name = "KulePenceresi" });   yield return 0;
+        KuleBitis = AddWindow(new KuleSonuc { Name = "KuleSonucu" });
+        Events.OnOpenTower = () => { Events.Close(); KuleWin.Request(); };
+        Quests.OnGit = yer => { Quests.Close(); if (yer == "kule") KuleWin.Request(); else if (yer == "zindan") ZindanWin.Request(); };
         Events.OnOpenCastle = () => { Events.Close(); KaleWin.Request(); };
-        Pvp = AddWindow(new PvpWindow { Name = "PvP" });
-        Trade = AddWindow(new TradeWindow { Name = "Takas" });
-        Friends = AddWindow(new FriendsWindow { Name = "Arkadaslar" });
-        MailWin = AddWindow(new MailWindow { Name = "Posta" });
-        Rehber = AddWindow(new RehberWindow { Name = "Rehber" });
-        Talepler = AddWindow(new TalepWindow { Name = "Talepler" });
+        Pvp = AddWindow(new PvpWindow { Name = "PvP" });   yield return 0;
+        Trade = AddWindow(new TradeWindow { Name = "Takas" });   yield return 0;
+        Friends = AddWindow(new FriendsWindow { Name = "Arkadaslar" });   yield return 0;
+        MailWin = AddWindow(new MailWindow { Name = "Posta" });   yield return 0;
+        Rehber = AddWindow(new RehberWindow { Name = "Rehber" });   yield return 0;
+        Talepler = AddWindow(new TalepWindow { Name = "Talepler" });   yield return 0;
         Friends.OnWhisper = n => Ozel.Ac(n);
         Friends.OnMail = n => { CloseWindows(); MailWin.ComposeTo(n); };
         Chest = new ChestWindow { Name = "Sandik" };
@@ -261,7 +274,13 @@ public partial class HudScreen : UiScreen
         float kaleX = (20 + InfoW - 20 - TopRightW) / 2;
         KaleSerit.OffsetLeft += kaleX; KaleSerit.OffsetRight += kaleX;
         KaleSerit.OnShown = _ => ShiftTopCenter(Ticker?.Visible ?? false);
-        KaleSerit.OnDuyuru = Kutlama.Duyur;
+        KaleSerit.OnDuyuru = (baslik, alt, renk) => Kutlama.Duyur(baslik, alt, renk);
+        // Nöbet Kulesi'nin göstergesi: Kale göstergesiyle aynı yerde (ikisi birden olmaz).
+        KuleSerit = new KuleGostergesi { Name = "KuleGostergesi" };
+        AddChild(KuleSerit);   yield return 0;
+        UiKit.Corner(KuleSerit, 0.5f, 0f, new Vector2(0, 8), new Vector2(KuleGostergesi.W, KuleGostergesi.H));
+        KuleSerit.OffsetLeft += kaleX; KuleSerit.OffsetRight += kaleX;
+        KuleSerit.VisibilityChanged += () => ShiftTopCenter(Ticker?.Visible ?? false);
         // Üst ortada, sol üstteki karakter panelinin sağında.
         EventBanner.AnchorLeft = EventBanner.AnchorRight = 0.5f;
         EventBanner.AnchorTop = EventBanner.AnchorBottom = 0f;
@@ -277,7 +296,7 @@ public partial class HudScreen : UiScreen
         // Başvuru simgesi: sağ kenarda, küçük haritanın hemen solunda (birden çok etkinlik yan yana, sağdan sola).
         // Simge varken parti listesi simgenin altına kayar.
         EventJoin = new EventJoinDock { Name = "EtkinlikBasvuru" };
-        _gParti.AddChild(EventJoin);
+        _gParti.AddChild(EventJoin);   yield return 0;
         UiKit.Corner(EventJoin, 1f, 0f, new Vector2(24 + 270 + 12, 166), new Vector2(700, EventJoinDock.Icon));
         EventJoin.OnCountChanged = n =>
         {
@@ -299,7 +318,7 @@ public partial class HudScreen : UiScreen
         AddChild(FriendInvite);
         UiKit.CenterAt(FriendInvite, 0.5f, 0.3f);
         Popup = new ItemPopup { Name = "EsyaDetay" };
-        AddChild(Popup);
+        AddChild(Popup);   yield return 0;
         UiKit.CenterAt(Popup, 0.5f, 0.5f);
         Inventory.Popup = Popup;
         Bank.Popup = Popup;
@@ -316,15 +335,15 @@ public partial class HudScreen : UiScreen
         // Sağ üst, butonların altında: küçük harita. Dokununca büyük harita.
         _miniMap = new MiniMap { Name = "MiniHarita" };
         _gHarita = Grup("harita", "Küçük harita", 1, 0, () => new Rect2(Size.X - 24 - 270, 166, 270, 300));
-        _gHarita.AddChild(_miniMap);
+        _gHarita.AddChild(_miniMap);   yield return 0;
         UiKit.Corner(_miniMap, 1f, 0f, new Vector2(24, 166), new Vector2(270, 300));
         _worldMap = UiKit.Fill(new WorldMapWindow { Name = "Harita" });
-        AddChild(_worldMap);
+        AddChild(_worldMap);   yield return 0;
         _miniMap.OnOpen = ToggleWorldMap;
 
         // Özel mesaj: _windows'a girmez, başka pencere açılınca kapanmaz ve oyunu karartmaz.
         Ozel = new OzelMesaj { Name = "OzelMesaj" };
-        AddChild(Ozel);
+        AddChild(Ozel);   yield return 0;
         Ozel.Degisti = OzelMesajDegisti;
         Chat.OnOzelMesaj = (ad, yazi) =>
         {
@@ -334,9 +353,13 @@ public partial class HudScreen : UiScreen
             else Ozel.Gonder(ad, yazi);
         };
 
+        // Kuledeki lütuf kartları: oyunun üstünde, menünün altında.
+        Lutuflar = UiKit.Fill(new LutufSecimi { Name = "LutufSecimi" });
+        AddChild(Lutuflar);
+
         // Tam ekran menü en üstte dursun.
         _gameMenu = UiKit.Fill(new HudMenu { Name = "Menu" });
-        AddChild(_gameMenu);
+        AddChild(_gameMenu);   yield return 0;
         _gameMenu.OnInventory = () => Toggle(Inventory);
         _gameMenu.OnStats = () => Toggle(Stats);
         _gameMenu.OnReturnToCity = ReturnToCity;
@@ -349,7 +372,7 @@ public partial class HudScreen : UiScreen
 
         // Yuva düzenleyici: menünün de üstünde (menüden açılır).
         _barEditor = new ActionBarEditor { Name = "YuvaDuzenle" };
-        AddChild(_barEditor);
+        AddChild(_barEditor);   yield return 0;
         _barEditor.Slots = _slots;
         _barEditor.GetBar = () => _bar;
         _barEditor.SetBar = b => { _bar = b; if (_pvpMode) _barPvp = b; else _barNormal = b; SaveBar(); ApplySlots(); };
@@ -369,12 +392,12 @@ public partial class HudScreen : UiScreen
         // Ekran düzeni: bölümler sürüklenir, büyütülüp küçültülür.
         _duzen = UiKit.Fill(new EkranDuzeni());
         _duzen.Kur(Joystick, new[] { _gBeceri, _gSohbet, _gKayit, _gOyuncu, _gHarita, _gParti });
-        AddChild(_duzen);
+        AddChild(_duzen);   yield return 0;
         _duzen.OnClose = () => { DuzenDegisti(); OpenSettings(); };
 
         // Ayarlar (grafik kalitesi): menüden açılır, en üstte durur.
         _settings = UiKit.Fill(new SettingsPanel { Name = "Ayarlar" });
-        AddChild(_settings);
+        AddChild(_settings);   yield return 0;
         _gameMenu.OnSettings = OpenSettings;
         _settings.OnDuzen = OpenDuzen;
         _settings.OnTalepler = () => { _settings.Close(); Talepler.Request(); };
@@ -382,6 +405,7 @@ public partial class HudScreen : UiScreen
 
         _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _targetBtn, _modeSwitch, _settings, _duzen, PartyInvite, TradeInvite, ClanInvite, FriendInvite, _hedefDugme, _oyuncuMenu });
         _touch.Blockers.Add(PartyFrame);
+        _touch.Blockers.Add(Lutuflar);
         _touch.Blockers.Add(Ozel);
         _touch.Blockers.Add(_ozelHaber);
         foreach (var w in _windows) _touch.Blockers.Add(w);
@@ -391,6 +415,14 @@ public partial class HudScreen : UiScreen
         // Skill yuvasına uzun basınca açılan bilgi kutusu.
         ActionButton.Tip = new SkillTip { Name = "SkillBilgi" };
         AddChild(ActionButton.Tip);
+
+        // Çantaya girenler: skill tuşlarının solunda, "Topla" düğmesinin üstünde. Stat farkı: karakterin ayağının altında.
+        Ganimet = new GanimetAkisi { Name = "Ganimet", Hedef = () => _cantaBtn, PencereAcik = () => _windows.Exists(w => w.Visible) };
+        AddChild(Ganimet);
+        UiKit.Corner(Ganimet, 1f, 1f, new Vector2(24 + 520 + 12, 256), new Vector2(430, 280));
+        StatFark = new StatFarki { Name = "StatFarki", Konusan = () => Konusma };
+        AddChild(StatFark);
+        UiKit.Corner(StatFark, 0.5f, 1f, new Vector2(0, 300), new Vector2(1500, 80));
 
         // Eşya sürükle bırak katmanı (her şeyin üstünde çizilir, dokunuşları engellemez).
         AddChild(UiKit.Fill(new SlotDrag { Name = "Surukle" }));
@@ -402,6 +434,11 @@ public partial class HudScreen : UiScreen
         Client.OnBeastBook += b => Quests.OnBeastBook(b);
         Client.OnAchievements += b => Quests.OnAchievements(b);
         Client.OnAchievementUnlocked += Kutlama.Basarim;
+        Client.OnWeekly += b => Quests.OnWeekly(b);
+        Client.OnTowerState += KuleDurumu;
+        Client.OnTreasureState += HazineDurumu;
+        Client.OnTreasureResult += HazineBulundu;
+        Client.OnTowerChoice += c => { CloseWindows(); Lutuflar.Goster(c, Client.Tower); };
         Client.OnDeathRecap += r => _olumOzeti.Goster(r);
         Client.OnBoxOpened += OnBoxOpened;
         Client.OnServerError += OnBoxError;
@@ -451,11 +488,12 @@ public partial class HudScreen : UiScreen
         Client.OnTradeState += st => { if (st != null && st.Open) TradeInvite.Visible = false; };
         Client.OnPartyState += st => PartyFrame.Set(st);
         Client.OnGameData += _ => { _lastLevel = -1; _rewardHinted = false; Oneri.Sifirla(); EventBanner.Visible = false; EventJoin.Clear(); Ticker.Clear(); PartyInvite.Visible = false; TradeInvite.Visible = false; ClanInvite.Visible = false; FriendInvite.Visible = false; };
+        Callable.From(DuzenDegisti).CallDeferred();   // kurulum sürerken gelen boyut değişimi
     }
 
     public override void _Notification(int what)
     {
-        if (what == NotificationResized && _modeSwitch != null) Callable.From(DuzenDegisti).CallDeferred();   // düğmeler yerleşince
+        if (what == NotificationResized && Kuruldu) Callable.From(DuzenDegisti).CallDeferred();   // düğmeler yerleşince
         // Statik olay silinmiş ekranı tutmasın.
         if (what != NotificationPredelete) return;
         PlayerCombat.NpcInteracted -= OnNpcInteracted;
@@ -556,7 +594,7 @@ public partial class HudScreen : UiScreen
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 10);
         info.AddChild(row);
-        _portrait = new PortraitView(104);
+        _portrait = new PortraitView(122);
         row.AddChild(_portrait);
         var iv = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         iv.AddThemeConstantOverride("separation", 3);
@@ -592,7 +630,8 @@ public partial class HudScreen : UiScreen
         float duyuru = tickerOn ? EventTicker.H - 14 : 0;
         // Kale göstergesi duyurunun altına, öbürleri göstergenin de altına iner.
         if (KaleSerit != null) { KaleSerit.OffsetTop = 8 + duyuru; KaleSerit.OffsetBottom = 8 + duyuru + KalePanel.H; }
-        float want = duyuru + (KaleSerit?.Visible ?? false ? KalePanel.H - 8 : 0);
+        if (KuleSerit != null) { KuleSerit.OffsetTop = 8 + duyuru; KuleSerit.OffsetBottom = 8 + duyuru + KuleGostergesi.H; }
+        float want = duyuru + (KaleSerit?.Visible ?? false ? KalePanel.H - 8 : KuleSerit?.Visible ?? false ? KuleGostergesi.H + KuleGostergesi.LutufBoy + 12 : 0);
         float d = want - _topShift;
         if (d == 0) return;
         _topShift = want;
@@ -604,12 +643,36 @@ public partial class HudScreen : UiScreen
         }
     }
 
+    int _kuleKat, _kuleEvre = -1;
+
+    /// Kulenin durumu: gösterge, sahnenin göğü ve ışığı, kat duyuruları.
+    void KuleDurumu(TowerState st)
+    {
+        KuleSerit.Set(st);
+        if (st == null || st.Phase != 2) Lutuflar.Kapat();
+        if (st == null) { (_kuleKat, _kuleEvre) = (0, -1); return; }
+        KuleSahnesi.GokSec(st.Sky);
+        KuleSahnesi.Instance?.Durum(st);
+        if (st.Phase == 2 && _kuleEvre == 1) KuleSahnesi.Instance?.Dalga();
+        if (st.Phase == 1 && (st.Floor != _kuleKat || _kuleEvre != 1))
+        {
+            string bekci = "";
+            if (st.Boss && KuleSahnesi.Tarif is { Belts.Count: > 0 } d) bekci = GameDB.Monster(d.Belts[(st.Floor - 1) / 5 % d.Belts.Count].BossId)?.Name ?? "";
+            Kutlama.Duyur($"{st.Floor}. KAT", bekci != "" ? $"Bekçi: {bekci}. Yerdeki alan dolmadan kaç!" : st.Belt, bekci != "" ? new Color(1f, 0.45f, 0.28f) : HudArt.Gold, 125);
+        }
+        (_kuleKat, _kuleEvre) = (st.Floor, st.Phase);
+    }
+
     float _hedefKayma;
 
     /// Hedef kutusu ve altındaki düğmeler, etkinlik ya da düello şeridi açıkken onun altına iner: rakibin canı
     /// şeridin arkasında kalmasın.
     void HedefYeri()
     {
+        // Dar ekranda (tablet, çentik) kutu sol üstteki bilgi kutusuyla sağ üst düğmelerin arasına sığsın.
+        float sol = 20 + InfoW + 10 - Size.X / 2, sag = _topRight.Position.X - 12 - Size.X / 2;
+        float en = Mathf.Min(520, sag - sol), x = Mathf.Max(sol, Mathf.Min(140 - en / 2, sag - en));
+        if (Size.X > 0 && !Mathf.IsEqualApprox(_target.OffsetLeft, x) | !Mathf.IsEqualApprox(_target.OffsetRight, x + en)) (_target.OffsetLeft, _target.OffsetRight) = (x, x + en);
         Control serit = DuelBanner.Visible ? DuelBanner : EventBanner.Visible ? EventBanner : null;
         float want = _topShift + (serit != null ? serit.Size.Y + 16 : 0);
         float d = want - _hedefKayma;
@@ -638,6 +701,15 @@ public partial class HudScreen : UiScreen
         _dirilBtn = UiKit.Button(v, "Dönüş Noktasında Diril", () => Client.Revive(), UiTheme.AccentDark, UiTheme.FontNormal, 100);
         _death = dim;
         _death.Visible = false;
+    }
+
+    bool _devOlum;
+    /// Oto-test: ölmeden ölüm ekranı; null kapatır.
+    public void DevOlum(DeathRecap r)
+    {
+        _death.Visible = _devOlum = r != null;
+        _deathText.Text = "Seviyene uygun, daha kolay bir yaratık dene.";
+        _olumOzeti.Goster(r);
     }
 
     // ---------------- Kısayollar ----------------
@@ -772,8 +844,8 @@ public partial class HudScreen : UiScreen
         if (Smith.Visible && me != null) Smith.GoldChanged(me.Gold);
         if (Bank.Visible && !(PlayerCombat.Instance?.NearNpc("bankaci") ?? true)) Bank.Close();
         if (Treasury.Visible && !(PlayerCombat.Instance?.NearNpc("hazinedar") ?? true)) Treasury.Close();
-        if (Pvp.Visible && !(PlayerCombat.Instance?.NearNpc("pvp_tuccar") ?? true)) Pvp.Close();
-        if (Gates.Visible && !(PlayerCombat.Instance?.NearNpc(GateView.TypeId) ?? true)) Gates.Close();
+        if (Pvp.Visible && !Pvp.Ornek && !(PlayerCombat.Instance?.NearNpc("pvp_tuccar") ?? true)) Pvp.Close();
+        if (Gates.Visible && !Gates.Ornek && !(PlayerCombat.Instance?.NearNpc(GateView.TypeId) ?? true)) Gates.Close();
         if (Kahya.Visible && !(PlayerCombat.Instance?.NearNpc("kahya") ?? true)) Kahya.Close();
         Quests.CheckNear();
     }

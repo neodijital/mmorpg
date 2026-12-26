@@ -251,8 +251,8 @@ bolgeler:
   - { harita: kanyon, canavar: harpi, x: 568, z: 736, yaricap: 8, adet: 5, aralik: 3.5 }
   # Yol devriyesi
   - { harita: kanyon, canavar: ork_savascisi, x: 439, z: 133, yaricap: 6, adet: 2, aralik: 3.5 }
-  - { harita: kanyon, canavar: ork_savascisi, x: 381, z: 259, yaricap: 6, adet: 2, aralik: 3.5 }
-  - { harita: kanyon, canavar: ork_savascisi, x: 439, z: 386, yaricap: 6, adet: 2, aralik: 3.5 }
+  - { harita: kanyon, canavar: ork_savascisi, x: 408, z: 259, yaricap: 6, adet: 2, aralik: 3.5 }
+  - { harita: kanyon, canavar: ork_savascisi, x: 434, z: 372, yaricap: 6, adet: 2, aralik: 3.5 }
   - { harita: kanyon, canavar: ork_savas_beyi, x: 418, z: 725, yaricap: 4, adet: 1 }
   # kul (Kül Dağları, 34-60): yerlere bağlı spotlar ve sıkı paketler (2026-12-20). Her satır bir paket:
   # 4-5 canavar 7-8 m'lik dairede, araları en az 3,5 m (aralik). karisik: aynı pakette doğan ikinci tür.
@@ -263,9 +263,9 @@ bolgeler:
   # Lav kıyısı semenderleri
   - { harita: kul, canavar: yasli_semender, x: 549, z: 163, yaricap: 8, adet: 1 }
   - { harita: kul, canavar: yasli_semender, x: 603, z: 161, yaricap: 8, adet: 1 }
-  - { harita: kul, canavar: ates_semenderi, x: 602, z: 192, yaricap: 8, adet: 5, aralik: 3.5 }
+  - { harita: kul, canavar: ates_semenderi, x: 611, z: 195, yaricap: 8, adet: 5, aralik: 3.5 }
   - { harita: kul, canavar: ates_semenderi, x: 589, z: 158, yaricap: 8, adet: 5, aralik: 3.5 }
-  - { harita: kul, canavar: ates_semenderi, x: 262, z: 143, yaricap: 8, adet: 5, aralik: 3.5 }
+  - { harita: kul, canavar: ates_semenderi, x: 270, z: 138, yaricap: 8, adet: 5, aralik: 3.5 }
   # Kükürt çatlakları
   - { harita: kul, canavar: kukurt_bocegi, x: 320, z: 196, yaricap: 8, adet: 5, aralik: 3.5 }
   - { harita: kul, canavar: kukurt_bocegi, x: 608, z: 220, yaricap: 8, adet: 5, aralik: 3.5 }
@@ -279,10 +279,10 @@ bolgeler:
   - { harita: kul, canavar: kul_yarasasi, x: 704, z: 275, yaricap: 8, adet: 5, aralik: 3.5 }
   - { harita: kul, canavar: kul_yarasasi, x: 192, z: 271, yaricap: 8, adet: 5, aralik: 3.5 }
   # Lav gölü
-  - { harita: kul, canavar: lav_golemi, x: 591, z: 273, yaricap: 8, adet: 5, aralik: 3.5 }
-  - { harita: kul, canavar: lav_golemi, x: 534, z: 273, yaricap: 8, adet: 5, aralik: 3.5 }
-  - { harita: kul, canavar: magma_solucani, x: 392, z: 476, yaricap: 8, adet: 5, aralik: 3.5 }
-  - { harita: kul, canavar: magma_solucani, x: 240, z: 473, yaricap: 8, adet: 5, aralik: 3.5 }
+  - { harita: kul, canavar: lav_golemi, x: 591, z: 284, yaricap: 8, adet: 5, aralik: 3.5 }
+  - { harita: kul, canavar: lav_golemi, x: 536, z: 289, yaricap: 8, adet: 5, aralik: 3.5 }
+  - { harita: kul, canavar: magma_solucani, x: 384, z: 468, yaricap: 8, adet: 5, aralik: 3.5 }
+  - { harita: kul, canavar: magma_solucani, x: 257, z: 460, yaricap: 8, adet: 5, aralik: 3.5 }
   # Kara Cam Sırtı
   - { harita: kul, canavar: kara_cam_akrebi, x: 224, z: 324, yaricap: 8, adet: 4, aralik: 3.5, karisik: [{ canavar: kara_cam_muhafiz, adet: 1 }] }
   - { harita: kul, canavar: kara_cam_akrebi, x: 197, z: 343, yaricap: 8, adet: 5, aralik: 3.5 }
@@ -348,7 +348,7 @@ bolgeler:
   - { harita: kul, canavar: volkan_devi, x: 212, z: 738, yaricap: 8, adet: 5, aralik: 3.5 }
   # Yol devriyesi
   - { harita: kul, canavar: kul_kurdu, x: 439, z: 133, yaricap: 6, adet: 2, aralik: 3.5 }
-  - { harita: kul, canavar: cehennem_tazisi, x: 380, z: 295, yaricap: 6, adet: 2, aralik: 3.5 }
+  - { harita: kul, canavar: cehennem_tazisi, x: 400, z: 372, yaricap: 6, adet: 2, aralik: 3.5 }
   - { harita: kul, canavar: karabasan, x: 443, z: 456, yaricap: 6, adet: 2, aralik: 3.5 }
   - { harita: kul, canavar: karabasan, x: 381, z: 615, yaricap: 6, adet: 2, aralik: 3.5 }
   - { harita: kul, canavar: lanetli_ustabasi, x: 409, z: 274, yaricap: 4, adet: 1 }

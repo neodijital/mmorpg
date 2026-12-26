@@ -111,15 +111,18 @@ public partial class StatsWindow : GameWindow
         _adimBtn = UiKit.Button(ust, "+1", () => { _adim = _adim == 1 ? 10 : _adim == 10 ? 50 : 1; Refresh(); }, null, UiTheme.FontSmall, 66);
         _adimBtn.CustomMinimumSize = new Vector2(100, 66);
         _adimBtn.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        AddStatRow(left, StatType.StatStr, "Güç", "Savaşçı ve Çevik vuruşu");
-        AddStatRow(left, StatType.StatDex, "Çeviklik", "Kritik ve isabet");
-        AddStatRow(left, StatType.StatInt, "Zekâ", "Büyü gücü ve MP");
-        AddStatRow(left, StatType.StatVit, "Dayanıklılık", "HP ve defans");
+        AddStatRow(left, StatType.StatStr, "Güç", "st_guc", "Savaşçı ve Çevik vuruşu");
+        AddStatRow(left, StatType.StatDex, "Çeviklik", "st_cev", "Kritik ve isabet");
+        AddStatRow(left, StatType.StatInt, "Zekâ", "st_zeka", "Büyü gücü ve MP");
+        AddStatRow(left, StatType.StatVit, "Dayanıklılık", "st_day", "HP ve defans");
 
         _onerBtn = UiKit.Button(left, "Önerilen dağılım", OnerilenDagit, new Color(0.18f, 0.45f, 0.2f), UiTheme.FontSmall, 70);
 
-        // Sağ: savaş değerleri ve bonuslar
+        // Sağ: savaş değerleri (resimli kutular), altında bonuslar
         var right = Column(cols, 1f);
+        _degerler = UiKit.Add(right, new GridContainer { Columns = 3, MouseFilter = MouseFilterEnum.Ignore });
+        _degerler.AddThemeConstantOverride("h_separation", 10);
+        _degerler.AddThemeConstantOverride("v_separation", 10);
         _side = new RichTextLabel
         {
             BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore,
@@ -152,11 +155,26 @@ public partial class StatsWindow : GameWindow
         return list;
     }
 
-    void AddStatRow(Control parent, StatType st, string name, string hint)
+    GridContainer _degerler;
+    readonly Dictionary<string, DegerKutusu> _kutular = new();
+    readonly Dictionary<StatType, ProgressBar> _cubuk = new();
+
+    /// Savaş değeri kutusu: ikon, büyük sayı, adı ve varsa eşyadan gelen kısmı. yazi boşsa kutu gizlenir.
+    void Deger(string ikon, string ad, string yazi, string ek = "")
+    {
+        if (!_kutular.TryGetValue(ikon, out var k))
+            _degerler.AddChild(_kutular[ikon] = k = new DegerKutusu { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        k.Visible = yazi != "";
+        k.Yaz(ikon, ad, yazi, ek);
+    }
+
+    void AddStatRow(Control parent, StatType st, string name, string ikon, string hint)
     {
         var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 12);
+        row.AddThemeConstantOverride("separation", 14);
         parent.AddChild(row);
+        var res = UiKit.Add(row, new Control { CustomMinimumSize = new Vector2(60, 60), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
+        res.Draw += () => HudArt.Icon(res, ikon, res.Size / 2, 54, HudArt.Gold, shadow: true, mono: true);
         var col = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         col.AddThemeConstantOverride("separation", 0);
         row.AddChild(col);
@@ -174,6 +192,15 @@ public partial class StatsWindow : GameWindow
         val.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontNormal);
         val.AddThemeColorOverride("default_color", UiTheme.Accent);
         top.AddChild(val);
+        // Stat sınırına (200) ne kadar kaldığı.
+        var cubuk = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(0, 12), MouseFilter = MouseFilterEnum.Ignore };
+        var (ray, dolu) = (new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.5f) }, new StyleBoxFlat { BgColor = UiTheme.Accent });
+        ray.SetCornerRadiusAll(6);
+        dolu.SetCornerRadiusAll(6);
+        cubuk.AddThemeStyleboxOverride("background", ray);
+        cubuk.AddThemeStyleboxOverride("fill", dolu);
+        col.AddChild(cubuk);
+        _cubuk[st] = cubuk;
         _hints[st] = UiKit.Label(col, hint, UiTheme.FontSmall - 4, UiTheme.TextDim);
         _hintText[st] = hint;
         var b = UiKit.Button(row, "+", () => PuanVer(st), UiTheme.AccentDark, UiTheme.FontLarge, 76);
@@ -266,6 +293,9 @@ public partial class StatsWindow : GameWindow
             _hints[st].Text = preview != "" && me.FreePoints > 0 ? $"+1 puan: {preview}" : _hintText[st];
             _plus[st].Disabled = me.FreePoints <= 0 || atCap;
             _plus[st].Visible = !duel;
+            _cubuk[st].Visible = cap > 0 && !duel;
+            _cubuk[st].MaxValue = Math.Max(1, cap);
+            _cubuk[st].Value = baseV;
         }
         _adimBtn.Visible = !duel && me.FreePoints >= 10;
         if (!_adimBtn.Visible) _adim = 1;
@@ -276,15 +306,15 @@ public partial class StatsWindow : GameWindow
             : (me.FreePoints > 0 ? $"Puan: {me.FreePoints}" : "Puan yok") + (cap > 0 ? $"  ·  sınır {cap}" : "");
 
         var sb = new System.Text.StringBuilder();
-        sb.Append($"[b][color={Head}]Savaş Değerleri[/color][/b]\n[table=4]");
-        sb.Append(Cell("Can (HP)", $"{me.Hp} / {me.MaxHp}"));
-        sb.Append(Cell("Mana (MP)", $"{me.Mp} / {me.MaxMp}"));
-        sb.Append(Cell("Saldırı", me.Attack.ToString()));
-        sb.Append(Cell("Defans", me.Armor.ToString()));
-        sb.Append(Cell("Kritik", $"%{me.CritChance * 100:0}"));
+        string Esyadan(int v) => v > 0 && !duel ? $"+{UiKit.Sayi(v)} eşyadan" : "";
+        Deger("st_saldiri", "Saldırı", UiKit.Sayi(me.Attack), Esyadan(g.Atk));
+        Deger("st_defans", "Defans", UiKit.Sayi(me.Armor), Esyadan(g.Def));
+        Deger("st_kritik", "Kritik", $"%{me.CritChance * 100:0}");
+        Deger("st_can", "Can (HP)", UiKit.Sayi(me.MaxHp));
+        Deger("st_mana", "Mana (MP)", UiKit.Sayi(me.MaxMp));
         // Şifa gücü (Sağlıkçı): şifa ve kalkanlar bununla (eşya saldırısı + Zekâ × 2), Güç topuzunda da.
-        sb.Append(c.Class == CharacterClass.ClassPriest && me.HealPower > 0 ? Cell("Şifa gücü", me.HealPower.ToString()) : Cell("", ""));
-        sb.Append("[/table]\n\n");
+        Deger("st_sifa", "Şifa gücü", c.Class == CharacterClass.ClassPriest && me.HealPower > 0 ? UiKit.Sayi(me.HealPower) : "");
+        sb.Append("\n");
         // Takılı silah ya da zırhın stat şartı tutmuyorsa (ör. puan sıfırlandı) değeri sayılmaz: uyar.
         var inv = Client.Inventory;
         if (!duel && inv != null)
@@ -294,11 +324,9 @@ public partial class StatsWindow : GameWindow
                               (w.Type == "silah" ? "silahın saldırısı" : "parçanın zırhı") + " sayılmıyor.[/color]\n\n");
 
         // Yalnız olan bonuslar yazılır; boş satırlar ("—") tabloyu okunmaz yapıyordu.
-        sb.Append($"[b][color={Head}]Eşya Bonusları[/color][/b]\n");
+        sb.Append($"[b][color={Head}]Eşyadan Gelen Stat ve Direnç[/color][/b]\n");
         var bonuslar = new List<string>();
         void Ekle(string ad, int v, string on = "+") { if (v != 0) bonuslar.Add(Cell(ad, Bonus(v, on))); }
-        Ekle("Saldırı", g.Atk);
-        Ekle("Defans", g.Def);
         Ekle("Güç", g.Str);
         Ekle("Çeviklik", g.Dex);
         Ekle("Zekâ", g.Int);
@@ -308,7 +336,7 @@ public partial class StatsWindow : GameWindow
         Ekle("Yıldırım Direnci", g.Lightning);
         Ekle("Kılıç Savunması", g.Sword, "%");
         Ekle("Hançer Savunması", g.Dagger, "%");
-        if (bonuslar.Count == 0) sb.Append($"[color={Dim}]Takılı eşyalarından bonus gelmiyor.[/color]");
+        if (bonuslar.Count == 0) sb.Append($"[color={Dim}]Takılı eşyaların stat ya da direnç vermiyor.[/color]");
         else
         {
             if (bonuslar.Count % 2 == 1) bonuslar.Add(Cell("", ""));
@@ -322,5 +350,51 @@ public partial class StatsWindow : GameWindow
             sb.Append($"\n\n[b][color={Head}]Etkin Etkiler[/color][/b]\n{string.Join(", ", names)}");
         }
         _side.Text = sb.ToString();
+    }
+}
+
+/// Karakter penceresindeki savaş değeri kutusu: solda ikon, sağda büyük sayı, altında adı ve eşyadan gelen kısmı. Sayı
+/// değişince kısaca parlar.
+public partial class DegerKutusu : Control
+{
+    string _ikon = "", _ad = "", _yazi = "", _ek = "";
+    float _parla;
+
+    public DegerKutusu()
+    {
+        CustomMinimumSize = new Vector2(0, 116);
+        MouseFilter = MouseFilterEnum.Ignore;
+    }
+
+    public void Yaz(string ikon, string ad, string yazi, string ek)
+    {
+        if ((_ikon, _ad, _yazi, _ek) == (ikon, ad, yazi, ek)) return;
+        bool degisti = _yazi != "" && _yazi != yazi && IsVisibleInTree();
+        (_ikon, _ad, _yazi, _ek) = (ikon, ad, yazi, ek);
+        if (degisti) CreateTween().TweenMethod(Callable.From<float>(v => { _parla = v; QueueRedraw(); }), 1f, 0f, 0.7);
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        var renk = _ikon switch
+        {
+            "st_saldiri" => new Color(1f, 0.62f, 0.36f), "st_defans" => new Color(0.55f, 0.75f, 1f), "st_can" => new Color(1f, 0.42f, 0.4f),
+            "st_mana" => new Color(0.42f, 0.62f, 1f), "st_kritik" => new Color(1f, 0.85f, 0.4f), _ => new Color(0.55f, 0.92f, 0.6f),
+        };
+        var r = new Rect2(Vector2.Zero, Size);
+        HudArt.RoundRect(this, r, new Color(0.07f, 0.085f, 0.13f, 0.95f).Lerp(renk, 0.35f * _parla), 12, new Color(renk, 0.35f + 0.6f * _parla), 2);
+        HudArt.Icon(this, _ikon, new Vector2(42, Size.Y / 2), 52, renk, shadow: true, mono: true);
+        var f = UiYazi.Kalin;
+        float x = 80, en = Size.X - x - 8;
+        void Satir(string t, float y, int fs, Color c)
+        {
+            while (fs > 16 && f.GetStringSize(t, HorizontalAlignment.Left, -1, fs).X > en) fs--;
+            DrawString(f, new Vector2(x, y), t, HorizontalAlignment.Left, en, fs, c);
+        }
+        bool ek = _ek != "";
+        Satir(_ad, ek ? 28 : 38, 24, UiTheme.TextDim);
+        Satir(_yazi, ek ? 68 : 82, 42, Colors.White);
+        if (ek) Satir(_ek, 98, 23, new Color(0.5f, 0.88f, 0.5f));
     }
 }

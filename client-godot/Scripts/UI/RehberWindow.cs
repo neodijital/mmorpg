@@ -26,7 +26,7 @@ public partial class RehberWindow : GameWindow
     public int KonuSayisi => _konular.Count;
     public string KonuKodu(int i) => _konular[i].Kod;
 
-    public RehberWindow() : base("NASIL YAPILIR?", new Vector2(1560, 880))
+    public RehberWindow() : base("Nasıl Yapılır?", new Vector2(1560, 880))
     {
         _konular = Konular();
         var h = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
@@ -143,6 +143,16 @@ public partial class RehberWindow : GameWindow
                 Sanslar(),
                 "Koruma Tılsımı kullanırsan tutmadığında eşya yanmaz, yalnız bir basamak düşer.",
             }, ("Demirci'ye git", () => Git("demirci"))),
+
+            new("hazine", "harita", "Hazine Haritası nedir?", "İpucu, pusula, kazı", () => new[]
+            {
+                "10. seviyeden sonra yaratık keserken arada bir hazine haritası bulursun. Çantada yer tutmaz, ipucu sol üstte görünür.",
+                "\"Git\" seni arama çemberine götürür. İpucuna dokununca çember büyük haritada açılır.",
+                "Çemberin içinde pusulayı izle: soğuk, ılık, sıcak. Üstüne gelince yerde kırmızı çarpı çıkar.",
+                "KAZ'a bas ve kıpırdama. Toprağın altından nöbetçiler çıkar; hepsini yenince sandık açılır.",
+                "Sandığın dibinden bazen yeni bir harita çıkar. Yolun son durağı Kadim Hazine'dir: reisi güçlü, ödülü büyüktür.",
+                "Yenilirsen ya da oyundan çıkarsan haritan kaybolmaz, sonra yeniden kazarsın.",
+            }, ("Haritayı aç", () => Hud.ToggleWorldMap())),
 
             new("gold", "altin", "Gold'u nasıl kazanırım?", "Satış, görev, pazar", () => new[]
             {

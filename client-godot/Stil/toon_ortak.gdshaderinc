@@ -15,6 +15,9 @@
 //   #define TOON_KAR        mevsim karı: vertex() `kar_payi`yı kar_miktari() ile doldurur, fragment() rengi kar_ort()'ten geçirir
 //   #define TOON_AYRINTI    normal + metal/pürüzlülük haritalı karakter ve zırh (toon_ayrinti.gdshader)
 
+#include "res://Stil/hava.gdshaderinc"
+#include "res://Stil/yapay_isik.gdshaderinc"
+
 global uniform float stil_doygunluk;     // 1: dokunun kendi doygunluğu
 global uniform float stil_kalite;        // 1: açık; 0,4: Düşük kademe (kabartma ve metal yalnız karakter, yaratık ve silahta, çevrede kapalı); 0: hepsi kapalı
 #ifdef TOON_RIM
@@ -36,7 +39,6 @@ varying float gunes_payi;
 #endif
 
 #ifdef TOON_KAR
-global uniform float stil_kar;   // 0: kar yok (StilOrtam yazar)
 varying float kar_payi;
 
 // yer: dünya konumu, yukari: dünya normalinin y'si. Köşede hesaplanır: üste bakan yüzler, öbek öbek.
@@ -93,7 +95,31 @@ vec3 canli_doku(sampler2D tex, vec2 uv) {
 }
 #endif
 
+#ifdef TOON_CANLI
+// Vurulan canlı bir an parlar (YapayIsik.VurusParla): xyz gövdenin ortası, w yarıçapı; rengin w'si gücü (0: kapalı). Örnek
+// başına uniform değil tek küre: haritadaki binlerce nesne aynı gölgelendiriciyi kullanır, hepsine yuva ayrılırdı.
+global uniform vec4 stil_vurus;
+global uniform vec4 stil_vurus_renk;
+global uniform vec4 stil_vurus_yon;   // vuruşun yönü; w: bu yönde buradan gerisi (vuranın kendisi) parlamaz
+#endif
+
 void light() {
+	if (stil_hava.w > 0.0 && LIGHT_IS_DIRECTIONAL) {
+		// Yüzeyin yeri: bakış yönü ve derinlikten (köşeden ek veri taşımadan).
+		vec3 yer = (INV_VIEW_MATRIX * vec4(-VIEW / max(FRAGCOORD.w * VIEW.z, 0.00001), 1.0)).xyz;
+		DIFFUSE_LIGHT += yapay_isik(yer, mat3(INV_VIEW_MATRIX) * NORMAL);
+	}
+#ifdef TOON_CANLI
+	if (stil_vurus_renk.w > 0.0 && TOON_CANLI > 0.5 && LIGHT_IS_DIRECTIONAL) {
+		vec3 vy = (INV_VIEW_MATRIX * vec4(-VIEW / max(FRAGCOORD.w * VIEW.z, 0.00001), 1.0)).xyz;
+		float kenar = 1.0 - max(dot(NORMAL, VIEW), 0.0);
+		SPECULAR_LIGHT += stil_vurus_renk.rgb * (stil_vurus_renk.w * (0.12 + 0.9 * kenar * kenar * kenar)
+			* (1.0 - smoothstep(0.7, 1.0, distance(vy, stil_vurus.xyz) / stil_vurus.w)) * smoothstep(0.0, 0.25, dot(vy, stil_vurus_yon.xyz) - stil_vurus_yon.w));
+	}
+	// Gece karakter, yaratık ve silah koyu zeminde siluete dönmesin: bakan yüze soluk, soğuk bir dolgu ışığı.
+	if (stil_hava.x > 0.0 && LIGHT_IS_DIRECTIONAL)
+		DIFFUSE_LIGHT += vec3(0.50, 0.57, 0.78) * (0.95 * stil_hava.x * TOON_CANLI) * (0.35 + 0.65 * max(dot(NORMAL, VIEW), 0.0));
+#endif
 	vec3 isik = LIGHT_COLOR;
 #ifdef TOON_BULUT
 	if (LIGHT_IS_DIRECTIONAL) isik *= gunes_payi;

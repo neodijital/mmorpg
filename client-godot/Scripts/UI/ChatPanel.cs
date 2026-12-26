@@ -71,7 +71,7 @@ public partial class ChatPanel : VBoxContainer
 
         _logPanel = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         // Zemin hep aynı koyulukta durur, yazışma olmayınca solmaz (Yavuz, 24.12.2026).
-        _logPanel.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.45f), 10));
+        Zemin(false);
         AddChild(_logPanel);
         _log = new RichTextLabel
         {
@@ -84,7 +84,7 @@ public partial class ChatPanel : VBoxContainer
         _log.AddThemeFontSizeOverride("normal_font_size", ChatFont);
         _log.AddThemeFontSizeOverride("bold_font_size", ChatFont);
         _log.AddThemeConstantOverride("outline_size", 5);
-        _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
+        _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.95f));
         _log.MetaClicked += meta => OnMeta(meta.AsString());
         _logPanel.AddChild(_log);
 
@@ -121,6 +121,7 @@ public partial class ChatPanel : VBoxContainer
     {
         _log?.Clear();
         _lines = 0;
+        Zemin(false);
         _unread = 0;
         UpdateToggleLabel();
     }
@@ -255,8 +256,12 @@ public partial class ChatPanel : VBoxContainer
 
     public void AddSystem(string text, Color color) => AddLine("• " + UiKit.EscapeBb(text), color);
 
+    /// Boşken kutunun yeri belli olsun ama dünyayı kapatmasın.
+    void Zemin(bool dolu) => _logPanel?.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.02f, 0.025f, 0.04f, dolu ? 0.66f : 0.3f), 10));
+
     void AddLine(string bb, Color color)
     {
+        if (_lines == 0) Zemin(true);
         if (_lines >= MaxLines)
         {
             _log.RemoveParagraph(0);

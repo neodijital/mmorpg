@@ -21,6 +21,7 @@ public partial class KahyaWindow : GameWindow
 
     public KahyaWindow() : base("Ödüller ve Görevler", new Vector2(1600, 940))
     {
+        Kisi("kahya");
         // Sayfanın tamamı tek parça kayar: kartların ve butonların üstünden de sürüklenebilir. Önce yalnız görev listesi
         // kendi küçük kutusunda kayıyordu; süreli ödül yazısı uzayınca pencere ekrandan taşıp alttaki buton görünmüyordu.
         var page = Scroll(Body);
@@ -198,6 +199,7 @@ public partial class KahyaWindow : GameWindow
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 16);
         _quests.AddChild(row);
+        if (YuvarlakResim.Gorev(q.MonsterId, 0, 104) is { } resim) row.AddChild(resim);
         var txt = new RichTextLabel
         {
             BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore,

@@ -2,7 +2,7 @@
 //   Fısıldayan Orman: düşen yaprak ve polen, Sisli Bataklık: yanıp sönen ateş böceği,
 //   Kül Dağları: yağan kül ve yükselen kıvılcım, Kızıl Kanyon: rüzgârla savrulan toz. Çayırlar'da yok,
 //   yalnız şehrin içinde: tek tük süzülen beyaz taç yaprağı ("1_sehir").
-// Yağış (Hava.cs) varken bölgenin parçacığının yerini kar ya da yağmur alır, bütçe aynı kalır.
+// Kar yağarken (Hava.cs) bölgenin parçacığının yerini kar alır, bütçe aynı kalır; yağmurda ve fırtınada (HavaDurumu.cs) polen, yaprak, ateş böceği durur.
 // Tarif Stil/bolge_paletleri.json'da her bölgenin "parcacik" listesinde: [{ "tur": "yaprak", "pay": 0.6 }, ...]
 // (tur: tacyapragi, yaprak, polen, atesbocegi, kul, kivilcim, toz; pay: kademenin parçacık bütçesinden payı; renk isteğe bağlı).
 //
@@ -65,10 +65,11 @@ public partial class HavaParcacik : Node3D
                 var j = Json.ParseString(FileAccess.GetFileAsString(StilOrtam.PalettePath));
                 if (j.VariantType == Variant.Type.Dictionary)
                     foreach (var (k, v) in j.AsGodotDictionary())
+                    foreach (var (alan, ek) in new[] { ("parcacik", ""), ("parcacik_gece", "+Gece") })
                     {
                         if (v.VariantType != Variant.Type.Dictionary) continue;
                         var d = v.AsGodotDictionary();
-                        if (!d.TryGetValue("parcacik", out var pv) || pv.VariantType != Variant.Type.Array) continue;
+                        if (!d.TryGetValue(alan, out var pv) || pv.VariantType != Variant.Type.Array) continue;
                         var list = new List<Tarif>();
                         foreach (var e in pv.AsGodotArray())
                         {
@@ -82,7 +83,7 @@ public partial class HavaParcacik : Node3D
                             if (Tur(t.Tur) == null) { GD.PushWarning($"[Hava] tanınmayan parçacık türü: {t.Tur}"); continue; }
                             list.Add(t);
                         }
-                        _tarifler[k.AsString()] = list;
+                        _tarifler[k.AsString() + ek] = list;
                     }
             }
         }
@@ -106,7 +107,7 @@ public partial class HavaParcacik : Node3D
         public float OlcekMin = 0.7f, OlcekMax = 1.3f;
         public float KutuY = 1f, OrtaY;         // kutunun dikey boyu çarpanı, ortanın kameranın önündeki noktaya göre yüksekliği
         public bool Yanip;                      // ateş böceği: ömrü boyunca yanıp söner
-        public int Kume = 1;                    // bir parçacıkta kaç tane (yağmur, kar): çizim ve hesap artmadan sıklaşır
+        public int Kume = 1;                    // bir parçacıkta kaç tane (kar): çizim ve hesap artmadan sıklaşır
         public Vector2 KumeYayilma;             // kümenin yarı eni ve yarı boyu (m)
         public float Aci = 360f;                // doğarken rastgele dönüş
         public float Dolgu = 0.35f;             // doku: dolu ortanın yarıçapı (0..1)
@@ -161,13 +162,6 @@ public partial class HavaParcacik : Node3D
             Boy = new Vector2(0.075f, 0.075f), Omur = 7f, Renk = new Color(0.96f, 0.98f, 1f, 1f),
             Yercekimi = Vector3.Zero, Yon = new Vector3(0.3f, -1f, 0.12f), Yayilma = 14f, HizMin = 0.9f, HizMax = 1.6f,
             OrtaY = 1.5f, Dolgu = 0.45f, Kume = 7, KumeYayilma = new Vector2(1.5f, 1.3f), Aci = 0f,
-        },
-        // Yağmur: ince çizgiler, çok hızlı.
-        "yagmur" => new TurAyar
-        {
-            Boy = new Vector2(0.022f, 0.85f), Omur = 0.75f, Renk = new Color(0.78f, 0.86f, 0.95f, 0.5f),
-            Yercekimi = Vector3.Zero, Yon = new Vector3(0.06f, -1f, 0.02f), Yayilma = 1f, HizMin = 13f, HizMax = 16f,
-            OrtaY = 3.5f, Dolgu = 0.6f, Kume = 8, KumeYayilma = new Vector2(2.2f, 1.6f), Aci = 0f, OlcekMin = 0.8f, OlcekMax = 1.1f,
         },
         // Toz: büyük, soluk bulutçuk; rüzgârla yatay savrulur, yere yakın.
         "toz" => new TurAyar
@@ -243,12 +237,13 @@ public partial class HavaParcacik : Node3D
         return st.Commit();
     }
 
-    /// Bölgenin parçacığı; yağış varsa onunki (anahtar: "2+Yagmur").
+    /// Bölgenin parçacığı; yağış varsa onunki (anahtar: "1+Kar"); yağmurda ve fırtınada boş ("2+Dur").
     static List<Tarif> Yagisli(string anahtar)
     {
+        if (Tarifler(anahtar) is { } hazir) return hazir;   // "2" ya da "2+Gece"
         int arti = anahtar.IndexOf('+');
-        if (arti < 0) return Tarifler(anahtar);
-        return new List<Tarif> { new() { Tur = anahtar[(arti + 1)..] == nameof(Hava.Yagis.Kar) ? "kar" : "yagmur" } };
+        if (arti < 0) return null;
+        return anahtar[(arti + 1)..] == nameof(Hava.Yagis.Kar) ? new List<Tarif> { new() { Tur = "kar" } } : new List<Tarif>();
     }
 
     Yayici Kur(string bolge, Tarif t, int adet)
@@ -345,6 +340,8 @@ public partial class HavaParcacik : Node3D
             int butce = GraphicsQuality.P.HavaParcacik;
             string bolge = StilOrtam.Instance?.Bolge ?? "";
             if (Hava.Bolgede(bolge) is var yagis and not Hava.Yagis.Yok) bolge += "+" + yagis;
+            else if (HavaDurumu.Simdi.Siddet > 0.35f) bolge += "+Dur";
+            else if (StilOrtam.Instance?.Gece > 0.5f && Tarifler(bolge + "+Gece") != null) bolge += "+Gece";
             if (butce != _butce)
             {
                 // Kademe değişti: hepsi yeni sayıyla baştan kurulur (Amount değişince yayıcı zaten sıfırlanır).
@@ -390,7 +387,9 @@ public partial class HavaParcacik : Node3D
             var y = _yayicilar[i];
             if (y.Agirlik != y.Hedef) y.Agirlik = y.Hedef > y.Agirlik ? Mathf.Min(y.Hedef, y.Agirlik + adim) : Mathf.Max(y.Hedef, y.Agirlik - adim);
             float s = y.Agirlik * y.Agirlik * (3f - 2f * y.Agirlik);
-            y.Mat.AlbedoColor = new Color(1, 1, 1, s * (y.Mat.BlendMode == BaseMaterial3D.BlendModeEnum.Mix ? KarisimAlfa : 1f));
+            // Işıksız çizilen yaprak, toz ve kül gece kararır; ateş böceği, polen ve kıvılcım kendi ışığıyla parlar.
+            float ton = y.Mat.BlendMode == BaseMaterial3D.BlendModeEnum.Mix ? 1f - 0.72f * (StilOrtam.Instance?.Gece ?? 0f) : 1f;
+            y.Mat.AlbedoColor = new Color(ton, ton, ton, s * (y.Mat.BlendMode == BaseMaterial3D.BlendModeEnum.Mix ? KarisimAlfa : 1f));
             y.P.Emitting = y.Hedef > 0f;
             y.P.Visible = s > 0.001f;
             if (y.Hedef <= 0f && y.Agirlik <= 0f)

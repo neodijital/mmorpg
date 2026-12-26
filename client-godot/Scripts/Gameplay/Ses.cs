@@ -28,8 +28,8 @@ public partial class Ses : Node
     readonly Dictionary<string, (ulong an, float db)> _sonCalma = new();
     readonly AudioStreamPlayer[] _calici = new AudioStreamPlayer[CaliciSayisi];
     int _sira;
-    AudioStreamPlayer _ortam, _muzik;
-    string _ortamAd = "", _muzikAd = "";
+    AudioStreamPlayer _ortam, _muzik, _hava;
+    string _ortamAd = "", _muzikAd = "", _havaAd = "";
     int _efektBus, _muzikBus;
     double _bak;
     float _adimYol;
@@ -53,7 +53,9 @@ public partial class Ses : Node
         }
         _ortam = new AudioStreamPlayer { Bus = "Efekt", VolumeDb = -80 };
         _muzik = new AudioStreamPlayer { Bus = "Muzik", VolumeDb = -80 };
+        _hava = new AudioStreamPlayer { Bus = "Efekt", VolumeDb = -80 };   // yağmur, rüzgâr, gece cırcır böcekleri
         AddChild(_ortam);
+        AddChild(_hava);
         AddChild(_muzik);
         Duzeyler();
         KisaSesleriYukle();
@@ -262,6 +264,7 @@ public partial class Ses : Node
             2 => ("ortam_orman", "muzik_yol"),
             3 => ("ortam_bataklik", "muzik_kor"),
             4 or 6 or 7 => ("ortam_kor", "muzik_kor"),
+            13 => ("ortam_bataklik", "muzik_kor"),           // Nöbet Kulesi: rüzgâr ve gerilim
             _ => ("ortam_orman", "muzik_yol"),
         };
     }
@@ -278,7 +281,9 @@ public partial class Ses : Node
             _bak = 0.5;
             YerineBak();
         }
-        Gecis(_ortam, _ortamAd, -9f, dt, Settings.SesDuzeyi > 0);
+        // Yağmurda ve gece kuş sesleri kısılır, havanın sesi öne çıkar.
+        Gecis(_ortam, _ortamAd, _havaAd == "" ? -9f : -20f, dt, Settings.SesDuzeyi > 0);
+        Gecis(_hava, _havaAd, _havaAd == "hava_gece" ? -13f : Mathf.Lerp(-22f, -7f, HavaDurumu.Simdi.Siddet), dt, Settings.SesDuzeyi > 0);
         Gecis(_muzik, _muzikAd, 0f, dt, Settings.MuzikDuzeyi > 0);
         Adimlar();
         // Yükleme ekranı açılınca geçit sesi.
@@ -292,9 +297,16 @@ public partial class Ses : Node
         var lp = LocalPlayer.Instance;
         bool oyunda = Client.State is ClientState.InWorld or ClientState.Reconnecting && lp != null && lp.Active;
         var p = oyunda ? lp.GlobalPosition : Vector3.Zero;
-        var m = oyunda ? GameDB.MapAt(p.X, p.Z) : null;
-        (_ortamAd, _muzikAd) = Yer(m, p.X, p.Z);
-        if (m != null && Hava.Haritada(m.Id) == Hava.Yagis.Yagmur) _ortamAd = "ortam_yagmur";
+        (_ortamAd, _muzikAd) = Yer(oyunda ? GameDB.MapAt(p.X, p.Z) : null, p.X, p.Z);
+        _havaAd = oyunda ? HavaSesi() : "";
+    }
+
+    /// Havanın döngü sesi: yağmur, kum/kül fırtınasında rüzgâr; açık gecede (Kül Dağları dışında) cırcır böcekleri.
+    static string HavaSesi()
+    {
+        var h = HavaDurumu.Simdi;
+        if (h.Siddet > 0.05f) return h.Yagmurlu ? "ortam_yagmur" : "hava_ruzgar";
+        return StilOrtam.Instance is { Gece: > 0.5f, Harita: not 6 } ? "hava_gece" : "";
     }
 
     readonly Dictionary<AudioStreamPlayer, string> _calan = new();
@@ -321,7 +333,7 @@ public partial class Ses : Node
         else if (istenen != "") c.VolumeDb = Mathf.MoveToward(c.VolumeDb, db, dt * 25f);
     }
 
-    /// Kendi ayak sesin: koşu adımı kadar yol gidince bir adım. Şehirde taş, dışarıda ot. Binekte yok.
+    /// Kendi ayak sesin: koşu adımı kadar yol gidince bir adım. Şehirde taş, dışarıda ot, bataklık suyunda şıpırtı. Binekte yok.
     void Adimlar()
     {
         var lp = LocalPlayer.Instance;
@@ -335,7 +347,7 @@ public partial class Ses : Node
         if (_adimYol < AdimBoyu) return;
         _adimYol -= AdimBoyu;
         var m = GameDB.MapAt(p.X, p.Z);
-        Oynat(m != null && Sehirde(m, p.X, p.Z) ? "adim_tas" : "adim_cim", -9);
+        Oynat(m != null && Sehirde(m, p.X, p.Z) ? "adim_tas" : m != null && Nature.Suda(m.Id, p.X, p.Z) ? "adim_su" : "adim_cim", -9);
     }
 
     const float AdimBoyu = 1.9f;

@@ -13,6 +13,7 @@ public partial class ZindanPencere : GameWindow
     readonly Button _gir, _cik;
     readonly VBoxContainer _liste;
     DungeonInfo _b;
+    Texture2D _resim;   // alanda durur: yerel değişkende kalsa çöp toplayıcı bırakır, resim bembeyaz çizilir
 
     public ZindanPencere() : base("Zindan", new Vector2(1200, 900))
     {
@@ -20,6 +21,16 @@ public partial class ZindanPencere : GameWindow
         var sb = HudArt.DuzKutu(18, 0.9f, 16);
         sb.BgColor = new Color(0.07f, 0.085f, 0.125f, 0.95f);
         kart.AddThemeStyleboxOverride("panel", sb);
+        kart.CustomMinimumSize = new Vector2(0, 250);
+        // Arkada mahzenin resmi; yazıların altı koyu, sağa doğru açılır.
+        kart.Draw += () =>
+        {
+            if ((_resim ??= ResimliKart.HaritaResmi(12)) is not { } resim) return;
+            var r = new Rect2(3, 3, kart.Size.X - 6, kart.Size.Y - 6);
+            ResimliKart.Doldur(kart, resim, r, new Color(0.95f, 0.95f, 1f));
+            var (sol, sag) = (new Color(0.03f, 0.04f, 0.07f, 0.92f), new Color(0.03f, 0.04f, 0.07f, 0.25f));
+            kart.DrawPolygon(new[] { r.Position, new Vector2(r.End.X, r.Position.Y), r.End, new Vector2(r.Position.X, r.End.Y) }, new[] { sol, sag, sag, sol });
+        };
         Body.AddChild(kart);
         var h = new HBoxContainer();
         h.AddThemeConstantOverride("separation", 24);
@@ -59,6 +70,7 @@ public partial class ZindanPencere : GameWindow
         {
             TitleLabel.Text = d.Name;
             _aciklama.Text = d.Description;
+            OdulResimleri(d);
             UiKit.Label(_liste, "Kurallar", UiTheme.FontSmall, UiTheme.Accent);
             UiKit.Kurallar(_liste, string.Join("\n",
                 $"Giriş: {d.MinLevel}. seviyeden itibaren, günün her saatinde 1-{d.MaxPlayers} kişiyle girilir.",
@@ -95,6 +107,32 @@ public partial class ZindanPencere : GameWindow
             : b.Players > 1 ? $"Partinle birlikte {b.Players} kişi gireceksiniz." : "Tek başına gireceksin.";
         _hak.Text = $"Bugün kalan ödül: {b.RewardsLeft} / {d.DailyRewards}" +
             (b.BestSeconds > 0 ? $"   ·   En iyi süren {b.BestSeconds / 60}:{b.BestSeconds % 60:00}" : "");
+    }
+
+    /// Kazanılabilecek eşyaların resimleri yan yana; dokununca eşyanın kartı açılır.
+    void OdulResimleri(DungeonDef d)
+    {
+        var sira = UiKit.Add(_liste, new HFlowContainer());
+        sira.AddThemeConstantOverride("h_separation", 10);
+        sira.AddThemeConstantOverride("v_separation", 10);
+        var baslik = UiKit.Label(sira, "Kazanabileceklerin", UiTheme.FontSmall, UiTheme.Accent);
+        baslik.AutowrapMode = TextServer.AutowrapMode.Off;
+        baslik.VerticalAlignment = VerticalAlignment.Center;
+        baslik.CustomMinimumSize = new Vector2(0, 104);
+        var gorulen = new System.Collections.Generic.HashSet<string>();
+        // Kutular, sonra yalnız burada çıkan eşyalar: sınıfının silahı, yüzük ve kolye.
+        var sinif = Client.World?.Character?.Class;
+        var ozel = Client.Data.Items.Where(e => e.Id.StartsWith("mezar_krali_") && (e.Classes.Count == 0 || sinif is { } c && e.Classes.Contains(c)))
+            .OrderBy(e => e.EquipSlot != EquipSlot.EquipWeapon).Select(e => e.Id);
+        foreach (var s in d.RewardItems.Concat(d.FastRewardItems).Concat(ozel))
+        {
+            int i = s.LastIndexOf(" x", StringComparison.Ordinal);
+            string kod = i > 0 ? s[..i] : s;
+            if (!gorulen.Add(kod) || GameDB.ItemIcon(kod) == null) continue;
+            var y = UiKit.Add(sira, new ItemSlot(104));
+            y.Set(kod, 1);
+            y.Tapped += () => GameUI.Instance?.Hud?.Popup?.Show(kod, 1, Array.Empty<(string, Action)>());
+        }
     }
 
     /// "gumus_kutu x1" → "Gümüş Kutu".

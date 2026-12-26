@@ -16,9 +16,9 @@ public partial class EventsWindow : GameWindow
     VBoxContainer _list;
     Label _info;
     EventList _last;
-    public Action OnOpenDuel, OnOpenCastle, OnOpenDungeon;
+    public Action OnOpenDuel, OnOpenCastle, OnOpenDungeon, OnOpenTower;
 
-    public EventsWindow() : base("Etkinlikler", new Vector2(1200, 900))
+    public EventsWindow() : base("Etkinlikler", new Vector2(1400, 900))
     {
         _info = UiKit.Label(Body, "Katıldıkların önce, sonra yaklaşan etkinlikler en yakından itibaren.", UiTheme.FontSmall - 2, UiTheme.TextDim);
         _info.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -99,7 +99,7 @@ public partial class EventsWindow : GameWindow
         v.AddThemeConstantOverride("separation", -4);
         void Yaz(string t, int boy, Color c) => UiKit.Label(v, t, boy, c, HorizontalAlignment.Center).AutowrapMode = TextServer.AutowrapMode.Off;
         var yesil = new Color(0.5f, 0.9f, 0.5f);
-        if (e.Id == "zindan") { Yaz(e.Joined ? "Şu an" : "Her saat", UiTheme.FontSmall, yesil); Yaz(e.Joined ? "içindesin" : "açık", UiTheme.FontNormal, yesil); return; }   // saati yok
+        if (e.Id is "zindan" or "kule") { Yaz(e.Joined ? "Şu an" : "Her saat", UiTheme.FontSmall, yesil); Yaz(e.Joined ? "içindesin" : "açık", UiTheme.FontNormal, yesil); return; }   // saati yok
         if (e.Running) { Yaz("Şu an", UiTheme.FontSmall, yesil); Yaz("sürüyor", UiTheme.FontNormal, yesil); return; }
         if (e.StartMs <= 0) { Yaz("Tarih yok", UiTheme.FontSmall, UiTheme.TextDim); return; }
         string ne = When(e.StartMs);
@@ -119,6 +119,19 @@ public partial class EventsWindow : GameWindow
             sb.SetBorderWidthAll(2);
         }
         box.AddThemeStyleboxOverride("panel", sb);
+        // Satırın sağında etkinliğin haritasının resmi, sola doğru satırın rengine karışır.
+        int harita = e.Id switch { "zindan" => 12, "kule" => 13, _ => 0 };
+        foreach (var m in GameDB.Maps) if (harita == 0 && m.Name == e.MapName) harita = m.Id;
+        if (ResimliKart.HaritaResmi(harita) is { } resim)
+            box.Draw += () =>
+            {
+                var alan = new Rect2(box.Size.X * 0.42f, 3, box.Size.X * 0.58f - 3, box.Size.Y - 6);
+                ResimliKart.Doldur(box, resim, alan, new Color(0.8f, 0.8f, 0.85f));
+                var (dolu, acik) = (new Color(sb.BgColor, 1), new Color(sb.BgColor, 0.1f));
+                var orta = alan.Position.X + alan.Size.X * 0.55f;
+                foreach (var (x0, x1, c0, c1) in new[] { (alan.Position.X, orta, dolu, new Color(sb.BgColor, 0.58f)), (orta, alan.End.X, new Color(sb.BgColor, 0.58f), acik) })
+                    box.DrawPolygon(new[] { new Vector2(x0, 3), new Vector2(x1, 3), new Vector2(x1, alan.End.Y), new Vector2(x0, alan.End.Y) }, new[] { c0, c1, c1, c0 });
+            };
         _list.AddChild(box);
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 16);
@@ -140,9 +153,9 @@ public partial class EventsWindow : GameWindow
                     (string.IsNullOrEmpty(e.Info) ? "" : $"\n[color=#e8e6df]{UiKit.EscapeBb(e.Info)}[/color]") +
                     (string.IsNullOrEmpty(e.Description) ? "" : $"\n[color=#b4b8c0]{UiKit.EscapeBb(e.Description)}[/color]");
         row.AddChild(text);
-        if (e.Id is "duello" or "kale_savasi" or "zindan")
+        if (e.Id is "duello" or "kale_savasi" or "zindan" or "kule")
         {
-            var b = SmallButton(row, "Aç", () => (e.Id switch { "duello" => OnOpenDuel, "zindan" => OnOpenDungeon, _ => OnOpenCastle })?.Invoke(), UiTheme.AccentDark);
+            var b = SmallButton(row, "Aç", () => (e.Id switch { "duello" => OnOpenDuel, "zindan" => OnOpenDungeon, "kule" => OnOpenTower, _ => OnOpenCastle })?.Invoke(), UiTheme.AccentDark);
             b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         }
     }

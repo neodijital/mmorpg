@@ -81,6 +81,8 @@ public partial class ShopWindow : GameWindow
             return;
         }
         if (npc != null) _shop = GameDB.ShopAt(npc.GlobalPosition.X, npc.GlobalPosition.Z);
+        string kisi = _shop?.Name?.ToLowerInvariant() ?? "";
+        Kisi(KisiResmi.Bul(kisi) != null ? kisi : "tuccar");   // haritanın kendi tüccarı (Silvanus, Charon...) ya da Hermes
         _gold.Text = Gold(Client.Me?.Gold ?? 0);
         // HUD bu pencereyi yarım saniyede bir yeniler (uzaklaşınca kapansın). Kartlar aynıysa yeniden kurulmaz:
         // önceden parmağın altındaki kart silinip yenisi geliyor, dokunuşların bir kısmı boşa gidiyordu.
