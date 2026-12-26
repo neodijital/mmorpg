@@ -1,6 +1,7 @@
 // Zindanda odaların arasındaki kapı (sunucu: zindan.go → zindanGateTypeID). Koridorun kemerini doldurur; odanın yaratıkları
-// ölünce sunucu kapıyı kaldırır, kapı yere gömülerek açılır. Eni (m) EntityInfo.hp'de gelir.
+// ölünce sunucu kapıyı kaldırır, kapı sarsılıp yere gömülerek açılır. Eni (m) EntityInfo.hp'de gelir.
 
+using System.Collections.Generic;
 using Godot;
 
 public partial class ZindanKapiView : Node3D
@@ -8,7 +9,9 @@ public partial class ZindanKapiView : Node3D
     public const string TypeId = "zindan_kapi", Model = "Kit_Zindan_Kapi";
     public const float Boy = 5.6f;
     float _en = 8f;
+    public float En => _en;
     static ShaderMaterial _muhur;
+    readonly List<MeshInstance3D> _isik = new();
 
     public void Setup(int en) => _en = en > 2 ? en : 8f;
 
@@ -40,7 +43,9 @@ public partial class ZindanKapiView : Node3D
                 st.SetUV(new Vector2(x * _en / 2, y * Boy));
                 st.AddVertex(new Vector3(x * _en / 2, y * Boy, z));
             }
-            AddChild(new MeshInstance3D { Mesh = st.Commit(), MaterialOverride = _muhur, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            var m = new MeshInstance3D { Mesh = st.Commit(), MaterialOverride = _muhur, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            AddChild(m);
+            _isik.Add(m);
         }
     }
 
@@ -59,15 +64,62 @@ public partial class ZindanKapiView : Node3D
         AddChild(new MeshInstance3D { Mesh = st.Commit() });
     }
 
-    /// Varlık silinirken: kapı yerinde kalıp 1,4 saniyede yere gömülür.
+    const float Bekleme = 5f, Sarsilma = 0.35f, Batma = 2.4f;   // sn; tools/ses/kapi_sesi.py aynı süreleri kullanır
+    bool _aciliyor;
+    float _bekle;
+
+    /// Varlık silinirken: kapı yerinde kalır; oyuncu ona bakınca (bakmazsa Bekleme sonunda) sarsılıp yere gömülür.
+    /// Sunucuda geçiş hemen açıktır, bu yalnız görüntü.
     public void Ac(Node dunya)
     {
         var yer = GlobalTransform;
         GetParent()?.RemoveChild(this);
         dunya.AddChild(this);
         GlobalTransform = yer;
+        // Kapı ekran dışındayken RemoteEntity işlemesini durdurmuştur: açılmazsa hareket hiç oynamaz, kapı yerinde kalırdı.
+        ProcessMode = ProcessModeEnum.Inherit;
+        _aciliyor = true;
+        _bekle = Bekleme;
+        SetProcess(true);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!_aciliyor) { SetProcess(false); return; }
+        _bekle -= (float)delta;
+        if (_bekle > 0 && !Gorunuyor()) return;
+        SetProcess(false);
+        Bat();
+    }
+
+    bool Gorunuyor()
+    {
+        if (GetViewport()?.GetCamera3D() is not { } kam) return false;
+        foreach (float x in new[] { 0f, -0.35f, 0.35f })
+            if (kam.IsPositionInFrustum(GlobalTransform * new Vector3(x * _en, Boy * 0.4f, 0))) return true;
+        return false;
+    }
+
+    void Bat()
+    {
+        var yer = Position;
+        Ses.Cal("tas_kapi", GlobalPosition);
+        WorldView.Instance?.Sars(GlobalPosition, 0.8f);
+        Toz();
+        foreach (var m in _isik) CreateTween().TweenProperty(m, "scale:y", 0.01f, Sarsilma + 0.3f);   // mühür söner
         var t = CreateTween();
-        t.TweenProperty(this, "position:y", yer.Origin.Y - Boy - 0.4f, 1.4f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+        t.TweenMethod(Callable.From<float>(k => Position = yer + Vector3.Right * (Mathf.Sin(k * 70f) * 0.05f)), 0f, Sarsilma, Sarsilma);
+        t.TweenProperty(this, "position", yer + Vector3.Down * (Boy + 0.4f), Batma).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+        t.Parallel().TweenCallback(Callable.From(Toz)).SetDelay(Batma * 0.6f);
         t.TweenCallback(Callable.From(QueueFree));
+    }
+
+    /// Kapının dibinde, eni boyunca toz.
+    void Toz()
+    {
+        var dip = new Vector3(GlobalPosition.X, 0.06f, GlobalPosition.Z);
+        if (!ElementFx.Cizilsin(false, dip)) return;
+        foreach (float x in new[] { -0.33f, 0f, 0.33f })
+            ElementFx.Toz(GetParent(), dip + GlobalBasis.X * (x * _en), 0.8f);
     }
 }

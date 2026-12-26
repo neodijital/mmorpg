@@ -262,3 +262,44 @@ func TestZindanYol(t *testing.T) {
 	}
 	t.Logf("%d yürünmez kutu", len(h.TerrainDef.Blocks))
 }
+
+// Kapalı kapılar zindanın her yerinden görünür; istemciye giden kalkış yalnız kapı açılınca olur (istemci açılışı oynatır).
+func TestZindanKapiGorunur(t *testing.T) {
+	w := testWorld()
+	c := w.data.Zindan
+	p, tc := joinFaction(t, w, 1, "Tek", 1, 590, 600)
+	defer tc.conn.Close()
+	p.Level = 30
+	w.recalc(p)
+	p.HP = p.MaxHP
+	w.handleDungeonEnter(p)
+	z := w.zindanOf(p)
+	if z == nil {
+		t.Fatal("zindana girmeli")
+	}
+	son := z.gates[len(z.gates)-1]
+	bak := func(x, zz float32) {
+		tc.drain()
+		p.X, p.Z = c.Map.OffX+x, zz
+		w.grid.Moved(&p.Entity)
+		w.doTick()
+	}
+	bak(c.Giris[0], c.Giris[1])
+	for i, g := range z.gates {
+		if _, ok := p.known[g.ID]; !ok {
+			t.Fatalf("girişten %d. kapı bilinmeli", i+1)
+		}
+	}
+	a := c.Odalar[3].Alan
+	bak(a[2]-1, a[1]+1)
+	bak(a[0]+1, a[3]-1)
+	if _, ok := p.known[son.ID]; !ok {
+		t.Fatal("kapalı kapı uzaklaşınca kalkmamalı")
+	}
+	ilk := z.gates[0].ID
+	w.zindanBasla(z, time.Now())
+	w.doTick()
+	if _, ok := p.known[ilk]; ok {
+		t.Fatal("açılan kapı kalkmalı")
+	}
+}

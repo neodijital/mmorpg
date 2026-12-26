@@ -148,7 +148,7 @@ public partial class RemoteEntity : Node3D
     void EkranKutusu()
     {
         if (_ekran == null) return;
-        float r = Mathf.Max(1f, Radius * 2f);
+        float r = Mathf.Max(_zkapi != null ? _zkapi.En / 2 : 1f, Radius * 2f);
         _ekran.Aabb = new Aabb(new Vector3(-r, -0.5f, -r), new Vector3(2 * r, TopHeight + 1f, 2 * r));
         if (_ekranDisi) GorunusIsle(false); // sonradan eklenen görünüş düğümü de dursun
     }
