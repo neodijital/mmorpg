@@ -36,6 +36,11 @@ for kok, dizinler, dosyalar in os.walk(proje):
         aktarici = re.search(r'^importer="([^"]*)"', metin, re.M)
         aktarici = aktarici.group(1) if aktarici else ""
         ayar = metin.partition("[params]")[2].strip()
+        # Yaratık modelinin sade kademeleri ayrı dosyada (Canavarlar/lod_ekle.gd); o değişince model de yenilenir.
+        lod = os.path.join(kok, "Lod", ad.replace(".glb.import", ".lod"))
+        if ad.endswith(".glb.import") and os.path.exists(lod):
+            with open(lod, "rb") as f:
+                ayar += "\n" + hashlib.sha256(f.read()).hexdigest()
         anahtar = os.path.relpath(yol, proje).replace(os.sep, "/")
         yeni[anahtar] = hashlib.sha256((aktarici + "\n" + ayar).encode()).hexdigest()
 

@@ -190,6 +190,23 @@ public partial class WorldBuilder
 
     static bool _okunuyor;
 
+    /// Yükleme ekranı açıkken bir karede okuma için en çok bu kadar beklenir (ms); ekran o sırada ~30 kare/sn akar.
+    const long OkumaPayiMs = 20;
+    static ulong _payKare;
+    static long _payBasi;
+
+    /// Dosyaların çoğu 1-5 ms'de okunur. Her dosyadan sonra kare beklenince (30 FPS'te 33 ms) yüklemenin çoğu boş geçiyordu:
+    /// yükleme ekranı açıkken aynı karede sıradaki dosyaya geçilir. Payı biten kare (false) çizime bırakılır.
+    static bool KaredeBekle()
+    {
+        if (!YuklemeEkraniAcik) return false;   // giriş ekranında ve oyunda akıcılık önce gelir
+        ulong kare = Engine.GetProcessFrames();
+        if (kare != _payKare) { _payKare = kare; _payBasi = System.Environment.TickCount64; }
+        if (System.Environment.TickCount64 - _payBasi >= OkumaPayiMs) return false;
+        System.Threading.Thread.Sleep(1);
+        return true;
+    }
+
     /// Bir dosyayı arka planda okur; dosyalar birer birer okunur (bkz. OnYukle). Bellekteyse ya da okunamazsa null.
     public static async Task<Resource> ArkadaOku(string yol)
     {
@@ -202,7 +219,7 @@ public partial class WorldBuilder
         try
         {
             while (ResourceLoader.LoadThreadedGetStatus(yol) == ResourceLoader.ThreadLoadStatus.InProgress)
-                await agac.ToSignal(agac, SceneTree.SignalName.ProcessFrame);
+                if (!KaredeBekle()) await agac.ToSignal(agac, SceneTree.SignalName.ProcessFrame);
             return ResourceLoader.LoadThreadedGetStatus(yol) == ResourceLoader.ThreadLoadStatus.Loaded ? ResourceLoader.LoadThreadedGet(yol) : null;
         }
         finally { _okunuyor = false; }
