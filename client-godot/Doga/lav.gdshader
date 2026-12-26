@@ -8,7 +8,7 @@ render_mode diffuse_lambert, specular_schlick_ggx, shadows_disabled;
 #include "res://Doga/arazi_ortak.gdshaderinc"
 
 uniform vec3 renk : source_color = vec3(1.0, 0.36, 0.06);
-uniform float guc = 1.8;
+uniform float guc = 1.35;
 uniform float hiz = 0.16;      // m/sn
 
 varying vec3 wp;
