@@ -6,6 +6,7 @@ shader_type spatial;
 render_mode cull_disabled, shadows_disabled;
 
 #define TOON_BULUT
+#define TOON_KAR
 #include "res://Stil/toon_ortak.gdshaderinc"
 #include "res://Stil/ruzgar.gdshaderinc"
 
@@ -24,6 +25,7 @@ varying flat float seffaf;  // ağaç kamera ile karakterin arasındaysa 1'e yak
 
 void vertex() {
 	gunes_payi = bulut_golgesi(MODEL_MATRIX[3].xz, TIME);
+	kar_payi = stil_kar * 0.75 * smoothstep(0.15, 0.9, VERTEX.y);
 	vec3 yuvarlak = vec3(VERTEX.x * 2.4, 0.25 + VERTEX.y * 0.5, 0.75);   // kart 1 birim eninde ve boyunda, kökü 0'da
 	if (ruzgar > 0.0) VERTEX = ruzgar_salla(VERTEX, MODEL_MATRIX[3].xyz);
 	// StandardMaterial3D'nin "Y-Billboard + ölçeği koru" kodunun aynısı (MultiMesh örnekleriyle de çalışır).
@@ -54,7 +56,7 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(albedo_tex, UV) * albedo_color;
-	ALBEDO = stil_renk(t.rgb * mix(vec3(1.0), COLOR.rgb, vertex_renk));
+	ALBEDO = kar_ort(stil_renk(t.rgb * mix(vec3(1.0), COLOR.rgb, vertex_renk)));
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor;
 	if (!IN_SHADOW_PASS && seffaf > 0.0 && fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)))) < seffaf * 0.8) discard;

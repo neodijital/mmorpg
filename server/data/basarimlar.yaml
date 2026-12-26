@@ -1,0 +1,65 @@
+# Başarımlar, unvanlar ve karakter hareketleri.
+# Ödül yalnız puan ve unvandır: güç, Gold ya da eşya vermez, dengeyi ve ekonomiyi etkilemez.
+#
+# Başarım: bir sayacın basamakları. aciklama'daki {n} basamağın sayısıyla değişir. Puanı basamak verir; unvan yazılan
+# basamak o unvanı kazandırır (Menü → Görevler → Başarımlar'dan seçilir, adın altında görünür). Haftanın PvP unvanı ve
+# kale unvanı varken onlar görünür.
+# kod: oyuncunun kaydında bununla durur, var olanı DEĞİŞTİRME. Basamakların sayısını artırabilirsin.
+# olcu:
+#   seviye, kesim (canavar), bekci, boss (dünya bossu), tur (Yaratık Defteri'ndeki tür), harita_gorevi,
+#   muhur (Güneş Mührü parçası), arkadas, binek, saat (oyun süresi), arti (yaptığın en yüksek +), pvp_puan (şu anki toplam puanın en yükseği),
+#   zindan (bitirilen), kutu, yanan (Demirci'de yanan eşya), olum,
+#   hareket (selam, dans...), giris (ayrı günlerde giriş)
+
+basarimlar:
+  # ---- Macera ----
+  - { kod: seviye, grup: Macera, ad: Yükseliş, olcu: seviye, aciklama: "{n}. seviyeye ulaş",
+      adimlar: [{n: 10, puan: 5}, {n: 20, puan: 5}, {n: 35, puan: 10}, {n: 50, puan: 15}, {n: 60, puan: 25, unvan: Efsane}] }
+  - { kod: harita_gorevi, grup: Macera, ad: Yol Bilen, olcu: harita_gorevi, aciklama: "{n} harita görevi bitir",
+      adimlar: [{n: 10, puan: 5}, {n: 40, puan: 10}, {n: 80, puan: 15, unvan: Kâşif}] }
+  - { kod: muhur, grup: Macera, ad: Güneş Mührü, olcu: muhur, aciklama: "Güneş Mührü'nün {n} parçasını topla",
+      adimlar: [{n: 1, puan: 5}, {n: 4, puan: 10}, {n: 8, puan: 30, unvan: Mühür Taşıyan}] }
+  - { kod: saat, grup: Macera, ad: Emektar, olcu: saat, aciklama: "Toplam {n} saat oyna",
+      adimlar: [{n: 10, puan: 5}, {n: 50, puan: 10}, {n: 200, puan: 20, unvan: Emektar}] }
+  - { kod: giris, grup: Macera, ad: Müdavim, olcu: giris, aciklama: "{n} ayrı gün oyuna gir",
+      adimlar: [{n: 7, puan: 5}, {n: 30, puan: 10}, {n: 100, puan: 20, unvan: Müdavim}] }
+  # ---- Savaş ----
+  - { kod: kesim, grup: Savaş, ad: Avcı, olcu: kesim, aciklama: "{n} canavar yen",
+      adimlar: [{n: 100, puan: 5}, {n: 1000, puan: 10}, {n: 10000, puan: 15, unvan: Usta Avcı}, {n: 50000, puan: 25, unvan: Kasırga}] }
+  - { kod: tur, grup: Savaş, ad: Yaratık Bilgini, olcu: tur, aciklama: "{n} farklı yaratık türünü yen",
+      adimlar: [{n: 15, puan: 5}, {n: 40, puan: 10}, {n: 70, puan: 20, unvan: Yaratık Bilgini}] }
+  - { kod: bekci, grup: Savaş, ad: Bekçi Deviren, olcu: bekci, aciklama: "{n} bölge bekçisi yen",
+      adimlar: [{n: 1, puan: 5}, {n: 10, puan: 10}, {n: 50, puan: 20, unvan: Bekçi Deviren}] }
+  - { kod: boss, grup: Savaş, ad: Dev Avcısı, olcu: boss, aciklama: "{n} dünya bossu yen",
+      adimlar: [{n: 1, puan: 10}, {n: 10, puan: 15}, {n: 50, puan: 25, unvan: Dev Avcısı}] }
+  - { kod: zindan, grup: Savaş, ad: Mezar Kâşifi, olcu: zindan, aciklama: "Zindanı {n} kez bitir",
+      adimlar: [{n: 1, puan: 5}, {n: 20, puan: 10}, {n: 100, puan: 20, unvan: Mezar Bozan}] }
+  - { kod: pvp_puan, grup: Savaş, ad: Cenk Meydanı, olcu: pvp_puan, aciklama: "{n} toplam PvP puanına ulaş",
+      adimlar: [{n: 50, puan: 5}, {n: 1000, puan: 15}, {n: 10000, puan: 25, unvan: Gladyatör}] }
+  - { kod: olum, grup: Savaş, ad: Düşe Kalka, olcu: olum, aciklama: "{n} kez öl ve yeniden ayağa kalk",
+      adimlar: [{n: 10, puan: 5}, {n: 100, puan: 10, unvan: Dokuz Canlı}] }
+  # ---- Zanaat ve Talih ----
+  - { kod: arti, grup: Zanaat ve Talih, ad: Örs ve Çekiç, olcu: arti, aciklama: "Bir eşyayı +{n} yap",
+      adimlar: [{n: 5, puan: 5}, {n: 7, puan: 10}, {n: 8, puan: 20, unvan: Demirin Dostu}, {n: 10, puan: 40, unvan: Örsün Efendisi}] }
+  - { kod: yanan, grup: Zanaat ve Talih, ad: Küle Dönen, olcu: yanan, aciklama: "Demirci'de {n} eşya yak",
+      adimlar: [{n: 1, puan: 5}, {n: 10, puan: 10}, {n: 50, puan: 15, unvan: Kül Yutmaz}] }
+  - { kod: kutu, grup: Zanaat ve Talih, ad: Şans Peşinde, olcu: kutu, aciklama: "{n} kutu ya da taş aç",
+      adimlar: [{n: 10, puan: 5}, {n: 100, puan: 10}, {n: 500, puan: 15, unvan: Talih Kuşu}] }
+  - { kod: binek, grup: Zanaat ve Talih, ad: Seyis, olcu: binek, aciklama: "{n} binek öğren",
+      adimlar: [{n: 1, puan: 10}, {n: 2, puan: 15, unvan: Seyis}] }
+  # ---- Dostluk ----
+  - { kod: arkadas, grup: Dostluk, ad: Yalnız Değilsin, olcu: arkadas, aciklama: "Aynı anda {n} arkadaşın olsun",
+      adimlar: [{n: 1, puan: 5}, {n: 10, puan: 10}, {n: 30, puan: 15, unvan: Herkesin Dostu}] }
+  - { kod: hareket, grup: Dostluk, ad: Şenlik Var, olcu: hareket, aciklama: "Bir oyuncunun yanında {n} kez hareket yap",
+      adimlar: [{n: 1, puan: 5}, {n: 50, puan: 10}, {n: 300, puan: 15, unvan: Şenlikçi}] }
+
+# Karakter hareketleri: herkes görür, yalnız görseldir. kod: client-godot/Animasyonlar'daki "jest_<kod>" klibi.
+# surer: true ise yürüyene, vurana ya da hasar alana dek sürer.
+hareketler:
+  - { kod: selam, ad: Selam }
+  - { kod: reverans, ad: Reverans }
+  - { kod: alkis, ad: Alkış }
+  - { kod: zafer, ad: Zafer }
+  - { kod: dans, ad: Dans, surer: true }
+  - { kod: zeybek, ad: Zeybek, surer: true }
+  - { kod: otur, ad: Otur, surer: true }

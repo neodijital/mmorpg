@@ -319,6 +319,7 @@ public partial class DevAutomation : Node
             else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--sosyal") { await SocialTest(ui, client); return; }   // SosyalTest.cs
             else if (a == "--ozel-mesaj") { await OzelMesajTest(ui, client); return; }   // OzelMesajTest.cs
+            else if (a == "--basarim") { await BasarimTest(ui, client); return; }   // BasarimTest.cs
             else if (a == "--parti-ara") { await PartiAraTest(ui, client); return; }   // PartiAraTest.cs
             else if (a == "--hesap") { await HesapTest(ui, client); return; }   // HesapTest.cs
             else if (a == "--sikayet") { await SikayetTest(ui, client); return; }   // SikayetTest.cs
