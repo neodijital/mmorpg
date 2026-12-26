@@ -212,9 +212,26 @@ public partial class DevAutomation
         await Bak("pazar", h.OpenMarket, h.Market);
         await Bak("parti", h.Party.Open, h.Party);
         await Bak("klan", h.Clan.Request, h.Clan);
+        await Bak("klan_ad", () => { h.Clan.Request(); h.Clan.DevAdYaz("Kızıl Kartallar"); }, h.Clan);
+        // --dolu (GM): klan gerçekten kurulur, öteki sekmeleri de görülür.
+        if (Array.IndexOf(args, "--dolu") >= 0)
+        {
+            client.ClanCreate("Kızıl Kartal" + client.World.Character.Id % 1000);
+            await Wait(0.8);
+            for (int t = 0; t < 3; t++)
+            {
+                int no = t;
+                await Bak("klan_" + new[] { "uyeler", "bagis", "dukkan" }[t], () => { h.Clan.Request(); h.Clan.ShowTab(no); }, h.Clan);
+            }
+        }
+        await Bak("klan_davet", () => h.ClanInvite.Show(new ClanInvite { ClanName = "Gece Bekçileri", FromName = "Bora", ClanLevel = 3, Members = 14, ExpiresMs = SunucuSaati.SimdiMs + 45000 }), h.ClanInvite, () => h.ClanInvite.Visible = false);
+        await Bak("pvp", () => h.Pvp.DevGoster(OrnekSiralama(client)), h.Pvp);
+        await Bak("zindan", h.ZindanWin.Request, h.ZindanWin);
         await Bak("arkadas", h.Friends.Request, h.Friends);
         await Bak("posta", h.MailWin.Request, h.MailWin);
         await Bak("binek", h.Mounts.Open, h.Mounts);
+        foreach (var k in new[] { "binek:ayi", "yardimci:peri" })
+            await Bak("binek_" + k.Split(':')[1], () => { h.Mounts.Open(); h.Mounts.DevSec(k); }, h.Mounts);
         await Bak("cark", h.Wheel.Request, h.Wheel);
         await Bak("etkinlik", h.Events.Request, h.Events);
         await Bak("yuvalar", h.OpenActionEditor, h.BarEditor, h.BarEditor.Close);
@@ -242,6 +259,16 @@ public partial class DevAutomation
             r.Entries.Add(new GateListEntry { MapId = id, Name = ad, MinLevel = en, MaxLevel = cok, Available = true });
         r.Entries.Add(new GateListEntry { MapId = 7, Name = "Savaş Ovası", MinLevel = 35, MaxLevel = 60, Available = true, Pvp = true, Note = "PvP · en az 35. seviye" });
         r.Entries.Add(new GateListEntry { MapId = 8, Name = "War Camp Area", Available = false, Event = true, Note = "Cumartesi 21.00'de açılır" });
+        return r;
+    }
+
+    static PvpRankingResponse OrnekSiralama(GameClient client)
+    {
+        var r = new PvpRankingResponse { Week = "2026-12-21", MyRank = 4, MyWeek = 120, MyTotal = 860 };
+        int i = 0;
+        foreach (var (ad, sinif, puan) in new[] { ("Karanlık Ok", CharacterClass.ClassRogue, 410), ("Alparslan", CharacterClass.ClassWarrior, 335), ("Mirza", CharacterClass.ClassMage, 220),
+                     (client.World.Character.Name, client.World.Character.Class, 120), ("Şifacı Defne", CharacterClass.ClassPriest, 90) })
+            r.Top.Add(new PvpRankEntry { Rank = ++i, Name = ad, Class = sinif, Faction = i % 2 == 0 ? Faction.First : Faction.Second, Level = 60 - i, Points = puan });
         return r;
     }
 

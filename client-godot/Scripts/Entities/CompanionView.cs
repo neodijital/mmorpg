@@ -116,9 +116,18 @@ public partial class CompanionView : Node3D
         Kanatlar(color, 1f, 0f, 0f);
     }
 
+    /// Pencere vitrini için: saydam zeminde toplamalı ışık siyah kare bırakır, hale ve toz gizlenir; peri iyi görünsün diye büyür.
+    public void Vitrinde()
+    {
+        if (_body.GetNodeOrNull<Node3D>("Hale") is { } h) h.Visible = false;
+        _trail.Visible = _burst.Visible = false;
+        _body.Scale *= 1.25f;
+    }
+
     /// Hale: her yöne bakan yumuşak ışık topu.
     void Hale(Color color, float boy) => _body.AddChild(new MeshInstance3D
     {
+        Name = "Hale",
         Mesh = new QuadMesh { Size = Vector2.One * boy },
         MaterialOverride = HaloMaterial(color),
         CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,

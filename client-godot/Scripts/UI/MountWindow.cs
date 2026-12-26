@@ -1,4 +1,4 @@
-// Binek penceresi (Menü → Binek): bütün binekler ve yardımcılar (peri); sahip olunanlarda "Bin / İn" ya da
+// Binek penceresi (Menü → Binek): sağda seçilen bineğe binmiş kendi karakterin (3B, parmakla çevrilir), solda bütün binekler ve yardımcılar (peri); sahip olunanlarda "Bin / İn" ya da
 // "Çağır / Gönder" ve "Yuvaya Koy".
 // Bineğe sahip olmak için mührü (kutulardan ve etkinlik ödüllerinden çıkar) çantada "Bineği Öğren" denir.
 // İlk giriş ödülü bir kez kısa binek ve peri denemesi verir: süreli olanların kartına dokununca son aktif tarih ve saat yazar.
@@ -19,14 +19,69 @@ public partial class MountWindow : GameWindow
     /// Kartına dokunulup son aktif tarihi açılanlar ("binek:at", "yardimci:peri").
     readonly HashSet<string> _open = new HashSet<string>();
 
-    public MountWindow() : base("Binekler ve Yardımcılar", new Vector2(1200, 900))
+    string _secili = "";      // vitrindeki ("binek:at", "yardimci:peri")
+    string _vitrindeki = "";
+    Control _sahne;
+    Label _vitrinAd, _vitrinBilgi;
+    KarakterVitrin _vitrin;
+    CompanionView _peri;
+
+    public MountWindow() : base("Binekler ve Yardımcılar", new Vector2(1760, 900))
     {
         _info = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.TextDim);
         _info.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _list = Scroll(Body);
+        var iki = UiKit.Add(Body, new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill });
+        iki.AddThemeConstantOverride("separation", 20);
+        var sol = UiKit.Add(iki, new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        _list = Scroll(sol);
+        var sag = UiKit.Add(iki, new PanelContainer { CustomMinimumSize = new Vector2(680, 0) });
+        var sb = UiTheme.Box(new Color(0, 0, 0, 0.28f), 12);
+        sb.SetCornerRadiusAll(14);
+        sag.AddThemeStyleboxOverride("panel", sb);
+        var sv = UiKit.Add(sag, new VBoxContainer());
+        sv.AddThemeConstantOverride("separation", 0);
+        _sahne = UiKit.Add(sv, new Control { SizeFlagsVertical = SizeFlags.ExpandFill, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore });
+        _vitrinAd = UiKit.Baslik(UiKit.Label(sv, "", UiTheme.FontLarge, HudArt.Gold, HorizontalAlignment.Center));
+        _vitrinBilgi = UiKit.Label(sv, "", UiTheme.FontSmall, new Color(0.62f, 0.85f, 1f), HorizontalAlignment.Center);
+        VisibilityChanged += () => { if (!Visible) VitriniKaldir(); };
         Action<MountState> h = _ => Yenile();
         Listen(c => c.OnMountState += h, c => c.OnMountState -= h);
     }
+
+    /// 3B sahne yalnız pencere açıkken durur.
+    void VitriniKaldir()
+    {
+        _vitrin?.QueueFree();
+        _vitrin = null;
+        _peri = null;
+        _vitrindeki = "";
+    }
+
+    /// Seçilen bineğe binmiş ya da perisi yanında kendi karakterin.
+    void VitrinYenile()
+    {
+        var c = Client.World?.Character;
+        if (c == null || _secili == "" || _vitrindeki == _secili) return;
+        _vitrindeki = _secili;
+        int b = _secili.IndexOf(':');
+        var (tur, id) = (_secili[..b], _secili[(b + 1)..]);
+        if (_vitrin == null)
+        {
+            _vitrin = new KarakterVitrin();
+            _sahne.AddChild(UiKit.Fill(_vitrin));
+            _vitrin.Goster(c.Class, c.Faction, Client.Inventory?.Equipped);
+        }
+        var m = tur == "binek" ? GameDB.Mount(id) : null;
+        _vitrin.Duzelt(m != null ? -55 : 0);   // binek yandan, omuzdaki peri önden görünür
+        _vitrin.Karakter.SetMount(m?.Model);
+        _vitrin.Kadraj(m != null ? 8.2f : 5.3f, m != null ? 1.45f : 1.08f);
+        var onceki = _peri;
+        _peri = CompanionView.Sync(_vitrin.Karakter, _peri, tur == "yardimci" ? id : null, _vitrin.Karakter, () => 0f);
+        if (_peri != null && _peri != onceki) _peri.Vitrinde();
+        (_vitrinAd.Text, _vitrinBilgi.Text) = m != null ? (m.Name, $"Yürüme hızının {m.Speed:0.0#} katı".Replace('.', ',')) : (_peri != null ? (_adlar.GetValueOrDefault(_secili, ""), "Sandıklarını senin yerine toplar") : ("", ""));
+    }
+
+    readonly Dictionary<string, string> _adlar = new();
 
     /// Kartı açılıp kapanan süreli satırları dışarıdan da göstermek için (deneme/ekran görüntüsü).
     public void ShowUntil(string kind, string id)
@@ -34,6 +89,9 @@ public partial class MountWindow : GameWindow
         _open.Add(kind + ":" + id);
         Refresh();
     }
+
+    /// Oto-test: karta dokunulmuş gibi seçer ("binek:ayi").
+    public void DevSec(string key) { _secili = key; Refresh(); }
 
     public override void Refresh()
     {
@@ -76,8 +134,9 @@ public partial class MountWindow : GameWindow
                 with ? "Gönder" : "Çağır", () => Client.ToggleCompanion(with ? "" : id));
         }
         _info.Text = owned > 0
-            ? "Buradan ya da yetenek yuvasından binersin, periyi çağırırsın. Süreli olanın kartına dokununca bitiş saati yazar."
+            ? "Karta dokun: sağda gör. Buradan ya da yetenek yuvasından binersin, periyi çağırırsın."
             : "Henüz bineğin yok. Binek mühürleri kutulardan (Gümüş, Altın Kutu) ve etkinlik ödüllerinden çıkar; Kâhya'nın ilk giriş ödülünde binek ve peri bir kez denenir.";
+        VitrinYenile();
     }
 
     void Row(string kind, string id, string name, string color, string icon, bool have, bool active, string status,
@@ -86,10 +145,14 @@ public partial class MountWindow : GameWindow
         var until = have ? GameDB.TimedUntil(Client.Mounts, kind, id) : null;
         string key = kind + ":" + id;
         bool open = _open.Contains(key);
+        _adlar[key] = name;
+        if (_secili == "" || (active && kind == "binek" && _vitrindeki == "")) _secili = key;
 
         var card = new PanelContainer { MouseFilter = MouseFilterEnum.Pass };
-        var sb = UiTheme.Box(open ? new Color(0.2f, 0.22f, 0.3f, 0.9f) : new Color(0, 0, 0, 0), 8);
+        var sb = UiTheme.Box(_secili == key ? new Color(0.2f, 0.22f, 0.3f, 0.9f) : new Color(0.12f, 0.14f, 0.2f, 0.7f), 12);
         sb.SetCornerRadiusAll(10);
+        sb.SetBorderWidthAll(2);
+        sb.BorderColor = _secili == key ? new Color(HudArt.Gold, 0.9f) : new Color(1, 1, 1, 0.06f);
         card.AddThemeStyleboxOverride("panel", sb);
         _list.AddChild(card);
         var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Pass };
@@ -118,15 +181,17 @@ public partial class MountWindow : GameWindow
         {
             if (e is not InputEventMouseButton mb || mb.ButtonIndex != MouseButton.Left) return;
             if (mb.Pressed) { down = mb.Position; return; }
-            if (until == null || mb.Position.DistanceTo(down) > 24) return;
-            if (!_open.Remove(key)) _open.Add(key);
+            if (mb.Position.DistanceTo(down) > 24) return;
+            _secili = key;
+            if (until != null && !_open.Remove(key)) _open.Add(key);
             Refresh();
         };
 
         if (have)
         {
-            SmallButton(row, actText, act, active ? UiTheme.Danger : UiTheme.AccentDark);
-            SmallButton(row, "Yuvaya Koy", () =>
+            var dugmeler = UiKit.Add(row, new VBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter });
+            SmallButton(dugmeler, actText, act, active ? UiTheme.Danger : UiTheme.AccentDark);
+            SmallButton(dugmeler, "Yuvaya Koy", () =>
             {
                 Close();
                 OnPlaceInBar?.Invoke();
