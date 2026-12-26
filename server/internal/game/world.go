@@ -57,6 +57,7 @@ type Entity struct {
 	EffectPaused []time.Time
 	Wares        []*pb.StallWare // pazar tezgâhının vitrini: satılan ilk 4 mal (stalls.go)
 	Clan         string          // oyuncunun klanının adı (clan.go; klansızsa boş)
+	Pose         string          // oyuncunun süren hareketi (hareket.go: dans, oturma; yoksa boş)
 	Team         int32           // Kale Savaşı'ndaki klanı (castle_war.go; savaş dışında 0)
 
 	lookDirty bool // görünüşü (silahı) değişti: görenlere spawns ile yeniden gönderilir
@@ -82,6 +83,7 @@ func (e *Entity) info() *pb.EntityInfo {
 		StallWares:     e.Wares,
 		Clan:           e.Clan,
 		Team:           e.Team,
+		Pose:           e.Pose,
 	}
 }
 
@@ -163,6 +165,10 @@ type Player struct {
 	pendingAreas  []*pb.AreaCast
 	pendingArrows []*pb.ArrowShot
 	pendingCasts  []*pb.SkillCast
+	pendingEmotes []*pb.EmoteEvent
+	lastEmote     time.Time     // son hareketi (hareket.go)
+	emoteCounted  time.Time     // hareketin başarıma son sayıldığı an
+	alinan        []alinanHasar // son saniyelerde aldığı vuruşlar (olum_ozeti.go)
 
 	progress     *Progress // giriş ödülü ve günlük görevler
 	event        *eventRun // katıldığı saatli etkinlik (yoksa nil)
@@ -867,6 +873,12 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleClaimLogin(p)
 	case *pb.Envelope_StorySeenReq:
 		w.handleStorySeen(p, m.StorySeenReq)
+	case *pb.Envelope_EmoteReq:
+		w.handleEmote(p, m.EmoteReq)
+	case *pb.Envelope_AchievementListReq:
+		w.sendBasarimlar(p, time.Now())
+	case *pb.Envelope_TitleSelectReq:
+		w.handleTitleSelect(p, m.TitleSelectReq)
 	case *pb.Envelope_BeastBookReq:
 		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_BeastBook{BeastBook: &pb.BeastBook{Kills: maps.Clone(w.beasts(p))}}})
 	case *pb.Envelope_ClaimQuestReq:
@@ -1038,6 +1050,7 @@ func (w *World) handleMove(p *Player, req *pb.MoveRequest) {
 	if dist > 0 || p.Yaw != yaw || p.Moving != req.Moving {
 		if dist > 0.05 {
 			p.lastStep = now
+			p.poseBitir()
 		}
 		p.X, p.Z, p.Yaw, p.Moving = nx, nz, yaw, req.Moving
 		p.dirty = true
@@ -1236,6 +1249,7 @@ func (w *World) doTick() {
 		w.updateFriendInvites(now)
 		w.updateSurum(now)
 		w.updateMapQuests()
+		w.updateBasarimlar(now)
 		w.stallAds(now)
 	}
 	if tick%(uint32(w.cfg.TickRate)*60) == 0 { // dakikada bir
@@ -1278,6 +1292,7 @@ func (w *World) doTick() {
 			p.pendingAreas = p.pendingAreas[:0]
 			p.pendingArrows = p.pendingArrows[:0]
 			p.pendingCasts = p.pendingCasts[:0]
+			p.pendingEmotes = p.pendingEmotes[:0]
 			continue
 		}
 		if p.needInit {
@@ -1357,6 +1372,11 @@ func (w *World) doTick() {
 			ensure()
 			upd.Casts = p.pendingCasts
 			p.pendingCasts = nil
+		}
+		if len(p.pendingEmotes) > 0 {
+			ensure()
+			upd.Emotes = p.pendingEmotes
+			p.pendingEmotes = nil
 		}
 		for id, t := range p.known {
 			if t != tick {

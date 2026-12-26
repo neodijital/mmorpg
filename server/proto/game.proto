@@ -280,6 +280,9 @@ message EntityInfo {
   // Oyuncuda: klanının adı (klansızsa boş). İstemci adın altında <Klan> diye yazar. Klana girip çıkınca spawns ile
   // yeniden gelir. İstemci 9+
   string clan = 33;
+  // Oyuncuda: süren hareketi (oturma, dans; EmoteDef.loop). Yürüyünce, vurunca ya da hasar alınca biter; istemci bunu
+  // kendisi de keser, yalnız sonradan görenler için gelir. 0.274.0+
+  string pose = 35;
   int32 team = 34;           // Kale Savaşı'nda oyuncunun klanı (CastleTeam.id, 1..4; savaş dışında 0): aynı sayı dost, farklı sayı düşman
 }
 
@@ -319,6 +322,7 @@ message WorldUpdate {
   repeated AreaCast areas = 7;        // bu tick'te yere atılan alan skill'leri (efekt için); istemci 0.51.0+
   repeated ArrowShot arrows = 8;      // bu tick'te yaydan çıkan oklar (efekt için); istemci 0.75.0+
   PackedMoves packed_moves = 10;      // moves'un sık gelen kısmı, sıkışık biçimde; istemci sürümü 14+
+  repeated EmoteEvent emotes = 11;    // bu tick'te başlayan hareketler (selam, dans...); istemci 0.274.0+
   repeated SkillCast casts = 9;       // bu tick'te başlayan skill'ler ve içilen iksirler (animasyon/efekt için); istemci 0.115.0+
 }
 
@@ -330,6 +334,16 @@ message SkillCast {
   string skill_id = 2;   // skill'in kodu; iksirde boş
   string item_id = 3;    // içilen iksirin kodu; skill'de boş
   uint32 target_id = 4;  // tek hedefli skill'in hedefi (efekt hedefte çizilir); alan, hareket ve iksirde 0. İstemci 0.120.0+
+}
+
+// Karakter hareketi (selam, dans...): yalnız görsel. id GameData.emotes'tan. Yapanın kendisine de gelir.
+message EmoteEvent {
+  uint32 entity_id = 1;
+  string id = 2;
+}
+
+message EmoteRequest {
+  string id = 1;
 }
 
 // Yaydan çıkan bir ok (Okçu yolu): istemci from'dan to'ya uçan oku çizer. target_id okun değdiği varlık
@@ -547,6 +561,7 @@ message PlayerState {
   // Üstümdeki yavaşlatmaların toplamı (yüzde): 0 = yok, 40 = %40 yavaş, 100 = yürüyemez. İstemci yürüyüş hızını
   // bu kadar düşürür. 0.173.0+
   int32 slow_pct = 28;
+  string title = 29;            // kendi adımın altında görünen unvan (EntityInfo.title gibi); boş: yok. 0.274.0+
 }
 
 // StatInfo: bir statın eşyasız değeri ve o stata 1 puan basılırsa savaş değerlerinin ne kadar değişeceği
@@ -785,6 +800,80 @@ message GameData {
   CastleLayout castle = 69;         // Klan Kale Savaşı'nın yerleşimi (etkinlikler.yaml → kale); yoksa savaş yok
   Story story = 70;                 // oyunun hikâyesi (hikaye.yaml); yalnız yazı
   DungeonDef dungeon = 71;          // süreli zindan (zindan.yaml); yoksa zindan kapalı
+  repeated AchievementDef achievements = 72; // başarımlar (basarimlar.yaml)
+  repeated EmoteDef emotes = 73;    // karakter hareketleri (basarimlar.yaml → hareketler)
+  Season season = 74;               // şu günlerin süsü (mevsim.yaml); yoksa mevsim yok
+}
+
+// Başarım: bir sayacın basamakları. Ödül yalnız puan ve unvandır, güç vermez.
+message AchievementDef {
+  string id = 1;
+  string name = 2;
+  string description = 3;     // "{n}" basamağın sayısı
+  string group = 4;           // penceredeki başlık
+  repeated AchievementStep steps = 5;
+}
+message AchievementStep {
+  int64 need = 1;
+  int32 points = 2;
+  string title = 3;           // kazanılan unvan (boşsa yok)
+}
+
+message EmoteDef {
+  string id = 1;              // Animasyonlar'daki klip: "jest_<id>"
+  string name = 2;
+  bool loop = 3;              // yürüyene kadar sürer
+}
+
+// Mevsim süsü (yalnız görsel): kar ve havai fişek. Saatler Unix ms.
+message Season {
+  string id = 1;              // "yilbasi"
+  string name = 2;
+  int64 start_ms = 3;
+  int64 end_ms = 4;
+  repeated int32 snow_maps = 5;
+  int32 fireworks_map = 6;    // gökyüzünde fişek patlayan harita (şehrin meydanı)
+  int32 fireworks_seconds = 7; // her saat başı bu kadar sürer
+  int64 grand_ms = 8;         // büyük gösteri (yılbaşı gecesi 00.00)
+  int32 grand_seconds = 9;
+}
+
+message AchievementListRequest {}
+message AchievementProgress {
+  string id = 1;
+  int64 value = 2;
+  int32 steps_done = 3;
+}
+message AchievementList {
+  repeated AchievementProgress entries = 1;
+  int32 points = 2;
+  repeated string titles = 3;   // kazanılmış unvanlar
+  string title = 4;             // seçili unvan (boş: yok)
+  string fixed_title = 5;       // haftanın PvP ya da kale unvanı: varken seçilenin yerine o görünür
+}
+// Bir basamak tamamlandı.
+message AchievementUnlocked {
+  string id = 1;
+  int32 step = 2;               // 1'den
+}
+message TitleSelectRequest {
+  string title = 1;             // boş: unvan gösterme
+}
+
+// Ölüm özeti: ölmeden önceki son saniyelerde alınan hasar, çoktan aza.
+message DeathRecap {
+  string killer = 1;            // son vuruşu yapan
+  int32 killer_level = 2;
+  bool killer_player = 3;
+  int32 seconds = 4;            // özetin kapsadığı süre
+  int32 total = 5;
+  repeated DeathDamage damage = 6;
+}
+message DeathDamage {
+  string source = 1;
+  string skill = 2;             // boş: normal vuruş
+  int32 amount = 3;
+  int32 hits = 4;
 }
 
 // Süreli zindanın yerleşimi ve kuralları (zindan.yaml). Koordinatlar haritanın kendi koordinatıdır (0..size); odaların ve
@@ -2081,6 +2170,13 @@ message Envelope {
     // Yaratık Defteri (340-341)
     BeastBookRequest beast_book_req = 340;
     BeastBook beast_book = 341;
+    // Hareketler, başarımlar, ölüm özeti (360-366)
+    EmoteRequest emote_req = 360;
+    AchievementListRequest achievement_list_req = 361;
+    AchievementList achievement_list = 362;
+    AchievementUnlocked achievement_unlocked = 363;
+    TitleSelectRequest title_select_req = 364;
+    DeathRecap death_recap = 365;
     // arkadaş listesi ve engelleme (240-249)
     FriendListRequest friend_list_req = 240;
     FriendList friend_list = 241;

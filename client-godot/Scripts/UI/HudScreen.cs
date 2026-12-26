@@ -89,6 +89,7 @@ public partial class HudScreen : UiScreen
     BuffSatiri _myBuffs;
     Control _death;
     Label _deathText;
+    OlumOzeti _olumOzeti;
     Button _dirilBtn;
     IconButton _statsBtn;
     ActionButton _attack;
@@ -399,6 +400,9 @@ public partial class HudScreen : UiScreen
         Client.OnChest += SandikGeldi;
         Client.OnRewardState += OnRewards;
         Client.OnBeastBook += b => Quests.OnBeastBook(b);
+        Client.OnAchievements += b => Quests.OnAchievements(b);
+        Client.OnAchievementUnlocked += Kutlama.Basarim;
+        Client.OnDeathRecap += r => _olumOzeti.Goster(r);
         Client.OnBoxOpened += OnBoxOpened;
         Client.OnServerError += OnBoxError;
         // Etkinlik daveti ortada pencere açmaz: kenarda yanıp sönen simge (PvP'de, dövüşte de aynı).
@@ -630,6 +634,7 @@ public partial class HudScreen : UiScreen
         v.AddThemeConstantOverride("separation", 18);
         UiKit.Title(v, "Öldün").AddThemeColorOverride("font_color", new Color(1f, 0.42f, 0.35f));
         _deathText = UiKit.Label(v, "", UiTheme.FontSmall, UiTheme.Text, HorizontalAlignment.Center);
+        _olumOzeti = UiKit.Add(v, new OlumOzeti { Name = "OlumOzeti" });
         _dirilBtn = UiKit.Button(v, "Dönüş Noktasında Diril", () => Client.Revive(), UiTheme.AccentDark, UiTheme.FontNormal, 100);
         _death = dim;
         _death.Visible = false;

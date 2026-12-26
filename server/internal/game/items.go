@@ -450,6 +450,11 @@ func (w *World) gameDataMsg(p *Player) *pb.Envelope {
 		}
 		gd.Sets = append(gd.Sets, sd)
 	}
+	gd.Achievements, gd.Emotes = d.BasarimlarPB(), d.HareketlerPB()
+	now := time.Now().In(istanbul)
+	if m := d.MevsimAt(now); m != nil {
+		gd.Season = m.PB(now)
+	}
 	return &pb.Envelope{Payload: &pb.Envelope_GameData{GameData: gd}}
 }
 
