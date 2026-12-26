@@ -108,7 +108,7 @@ public partial class RehberWindow : GameWindow
     {
         var u = GameDB.Upgrade;
         if (u == null) return "";
-        var riskli = Enumerable.Range(1, u.MaxPlus).Where(p => GameDB.SuccessPercent(p) < 100).Select(p => $"+{p} %{GameDB.SuccessPercent(p)}");
+        var riskli = Enumerable.Range(1, u.MaxPlus).Where(p => GameDB.SuccessPercent(p) < 100).Select(p => $"+{p}\u00a0%{GameDB.SuccessPercent(p)}");
         return "Başarı şansı: " + string.Join(", ", riskli) + ".";
     }
 

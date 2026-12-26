@@ -12,11 +12,11 @@ config_version=5
 
 config/name="Elvoras Online"
 config/description="Mobil MMORPG istemcisi (prototip)"
-config/version="0.273.0"
+config/version="0.275.0"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Mobile")
 config/icon="res://icon.png"
-config/version_code=306
+config/version_code=309
 
 [debug]
 
