@@ -178,7 +178,11 @@ void fragment() {
 	SPECULAR = spec;
 	float birikinti = islat(ALBEDO, ROUGHNESS, SPECULAR, nBig * 0.65 + nSm * 0.35 + 0.06, 1.0);
 	// Sokakta ayak basan yer açık kalır, surların dibinde ve meydanın kenarında kar birikir.
-	birikinti = max(birikinti, 0.8 * kar_yer(ALBEDO, ROUGHNESS, SPECULAR, nBig * 0.55 + nSm * 0.45, 0.52 + 0.25 * (1.0 - smoothstep(4.0, 12.0, edgeIn)), 1.0));
+	// Desen çevredeki kaldırım ve pazar döşemesiyle aynı (Kale/meshy_detay.gdshader): aralarındaki sınır karda belli olmasın.
+	if (stil_kar > 0.0) {
+		float desen = vnoise(p * 0.23) * 0.55 + vnoise(p * 1.3) * 0.45;
+		birikinti = max(birikinti, 0.8 * kar_yer(ALBEDO, ROUGHNESS, SPECULAR, desen, 0.55 + 0.22 * (1.0 - smoothstep(4.0, 12.0, edgeIn)), 1.0));
+	}
 	METALLIC = metal * (1.0 - birikinti);
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(N, vec3(0.0, 1.0, 0.0), birikinti * 0.92), 0.0)).xyz);
 }

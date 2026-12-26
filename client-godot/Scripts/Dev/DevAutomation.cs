@@ -320,6 +320,7 @@ public partial class DevAutomation : Node
             else if (a == "--kule") { await KuleTest(ui, client); return; }   // KuleTest.cs
             else if (a == "--hazine") { await HazineTest(ui, client); return; }   // HazineTest.cs
             else if (a == "--kuslar") { await KusTest(ui, client); return; }   // KusTest.cs
+            else if (a == "--inis") { await InisTest(ui, client); return; }   // InisTest.cs
             else if (a == "--kostum") { await KostumTest(ui, client); return; }   // KostumTest.cs
             else if (a == "--bolge-tuccarlari") { await BolgeTuccarlari(client); return; }   // HikayeTest.cs
             else if (a == "--harita-deneme") { await HaritaDeneme(ui, client); return; }   // HaritaDeneme.cs
