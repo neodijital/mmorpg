@@ -1,4 +1,4 @@
--- 0023: Gündüz-gece, hava ve yenilenen haritalar sitenin haberlerinde (gece çalışması, 26.12.2026).
+-- 0024: Gündüz-gece, hava ve yenilenen haritalar sitenin haberlerinde (gece çalışması, 26.12.2026).
 INSERT INTO news (kind, title, summary, body, image, author, published_at) VALUES
 (3, 'Elvoras''a gece çöktü',
  'Gün batıyor, ay doğuyor, yağmur bastırıyor. Bataklık suya kavuştu, orman geceleri ışıldıyor.',
@@ -17,4 +17,4 @@ INSERT INTO news (kind, title, summary, body, image, author, published_at) VALUE
 ## Savaş
 - Vurduğun yaratık bir an parlıyor, son vuruş onu geri savuruyor.
 - Kritik vuruş ve büyüler geceyi aydınlatıyor.',
- 'harita_bataklik', 'Elvoras Online Ekibi', '2026-12-26 07:00+03');
+ 'harita_bataklik', 'Elvoras Online Ekibi', '2026-12-26 07:30+03');
