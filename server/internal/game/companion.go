@@ -156,9 +156,12 @@ func (w *World) expireTimed(p *Player, now time.Time) {
 		if name == "" {
 			continue
 		}
-		text := name + ": deneme süresi doldu. Yakında mağazada."
+		text := name + ": süresi doldu."
+		if w.storeOpen(p) && w.data.Shop.Sells(key) {
+			text += " Menü → Mağaza'dan yeniden alabilirsin."
+		}
 		if strings.HasPrefix(key, timedMount+":") {
-			text = name + ": deneme süresi doldu. Yakında mağazada; kalıcı mührü kutulardan da çıkar."
+			text += " Kalıcı mührü kutulardan çıkar."
 		}
 		if p.conn == nil || !p.ready { // girişte ya da bağlantı kopukken: girince yazılır
 			p.pendingNotes = append(p.pendingNotes, text)

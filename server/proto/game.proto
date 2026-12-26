@@ -708,7 +708,7 @@ message ItemDef {
   string tier = 22;       // yükseltilebilen eşyada kademe: hafif, orta, yuksek (değilse boş)
   string model = 23;      // karakterin üstünde görünen 3B modeli. Silahta client-godot/Silahlar/<model>.glb (boşsa sınıfın standart silahı);
                           // kask, zırh, eldiven, çizme, yüzük, küpe, kemer, kolyede client-godot/Giyim/<model>.glb (boşsa görünmez; 0.59.0+)
-  string source = 24;     // "boss": sadece bosstan, "kutu": sadece kutudan, "cark": sadece Şans Çarkı'ndan, "zindan": sadece zindan ödülünden çıkar (boşsa normal)
+  string source = 24;     // "boss": sadece bosstan, "kutu": sadece kutudan, "cark": sadece Şans Çarkı'ndan, "zindan": sadece zindan ödülünden, "magaza": sadece mağazadan çıkar (boşsa normal)
   // Takı dirençleri (kurgu 3.4): yüzük alev, küpe buz, kolye yıldırım; kemer Kılıç/Hançer Savunması (yüzde)
   int32 fire_resist = 25;
   int32 ice_resist = 26;
@@ -1823,6 +1823,66 @@ message WheelSpinResponse {
   WheelState state = 6;         // çevirmeden sonraki haklar
 }
 
+// ---- Mağaza (gerçek para; server/internal/game/magaza.go). Bakiye hesaba aittir. ----
+
+// Cevabı StoreState (aynı seq).
+message StoreInfoRequest {}
+
+// Mağaza parasıyla alınan ürün. İçinde ya eşyalar ya da süreli bir binek/yardımcı vardır.
+message StoreProduct {
+  string id = 1;
+  string name = 2;
+  string section = 3;           // listedeki başlık; aynı başlıktakiler art arda gelir
+  int64 price = 4;
+  string description = 5;
+  repeated ItemStack items = 6;
+  TimedReward timed = 7;
+  bool owned = 8;               // karakterde kalıcı olarak var, alınamaz
+}
+
+// Google Play'de satılan para paketi. Fiyatı telefon Play'den okur.
+message StorePack {
+  string product_id = 1;
+  int64 amount = 2;
+}
+
+message StoreState {
+  bool enabled = 1;             // ürünler alınabilir
+  bool packs_enabled = 2;       // para paketi satışı açık
+  string currency = 3;          // mağaza parasının adı ("Elmas")
+  int64 balance = 4;            // iade sonrası eksi olabilir
+  repeated StoreProduct products = 5;
+  repeated StorePack packs = 6;
+  string account_tag = 7;       // Play satın almasına yazılacak hesap özeti (obfuscatedAccountId)
+  string message = 8;           // bakiye okunamadıysa nedeni
+}
+
+// price: oyuncunun ekranda gördüğü fiyat; değiştiyse satın alma yapılmaz.
+message StoreBuyRequest {
+  string product_id = 1;
+  int64 price = 2;
+}
+
+message StoreBuyResponse {
+  ResultCode result = 1;
+  string message = 2;
+  int64 balance = 3;            // balance_known ise satın almadan sonraki bakiye
+  bool balance_known = 4;
+}
+
+// Telefon Play'de ödemeyi bitirince (ve yarım kalan ödeme için her girişte) gönderir.
+message StorePurchaseRequest {
+  string token = 1;
+}
+
+message StorePurchaseResponse {
+  ResultCode result = 1;
+  string message = 2;
+  int64 amount = 3;             // bu istekle yüklenen
+  int64 balance = 4;
+  bool retry = 5;               // ödeme sonuçlanmadı: telefon aynı anahtarı sonra yeniden göndersin
+}
+
 // ---- Yükleme ekranı (istemci → sunucu, yanıtsız) ----
 
 // İstemci oyuna girince ya da başka haritaya geçince haritayı kurup yükleme ekranını kapattığında gönderir. O ana kadar
@@ -2461,6 +2521,13 @@ message Envelope {
     DungeonInfo dungeon_info = 351;
     DungeonEnterRequest dungeon_enter_req = 352;
     DungeonLeaveRequest dungeon_leave_req = 353;
+    // mağaza (400-405)
+    StoreInfoRequest store_info_req = 400;
+    StoreState store_state = 401;
+    StoreBuyRequest store_buy_req = 402;
+    StoreBuyResponse store_buy_resp = 403;
+    StorePurchaseRequest store_purchase_req = 404;
+    StorePurchaseResponse store_purchase_resp = 405;
     AppealRequest appeal_req = 312;
     ItemLockRequest item_lock_req = 313;
     SoldList sold_list = 314;

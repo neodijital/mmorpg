@@ -41,6 +41,7 @@ public partial class HudScreen : UiScreen
     public PvpWindow Pvp { get; private set; }
     public EventsWindow Events { get; private set; }
     public WheelWindow Wheel { get; private set; }
+    public MagazaWindow Magaza { get; private set; }
     public DuelWindow DuelWin { get; private set; }
     public DuelBanner DuelBanner { get; private set; }
     public KalePanel KaleSerit { get; private set; }
@@ -237,6 +238,8 @@ public partial class HudScreen : UiScreen
         Gates = AddWindow(new GateWindow { Name = "Gecit" });
         Events = AddWindow(new EventsWindow { Name = "Etkinlikler" });
         Wheel = AddWindow(new WheelWindow { Name = "SansCarki" });   yield return 0;
+        Magaza = AddWindow(new MagazaWindow { Name = "Magaza" });   yield return 0;
+        Mounts.OnStore = urun => { Mounts.Close(); Magaza.Request(urun); };
         DuelWin = AddWindow(new DuelWindow { Name = "Duello" });
         Events.OnOpenDuel = () => { Events.Close(); DuelWin.Request(); };
         KaleWin = AddWindow(new KalePencere { Name = "KalePenceresi" });   yield return 0;
@@ -454,6 +457,7 @@ public partial class HudScreen : UiScreen
         };
         _gameMenu.OnEvents = () => { CloseWindows(); Events.Request(); };
         _gameMenu.OnGuide = () => { CloseWindows(); Rehber.Open(); };
+        _gameMenu.OnStore = () => { CloseWindows(); Magaza.Request(); };
         _gameMenu.OnWheel = () => { CloseWindows(); Wheel.Request(); };
         _gameMenu.OnClan = () => { CloseWindows(); Clan.Request(); };
         Client.OnClanInvite += inv => ClanInvite.Show(inv);

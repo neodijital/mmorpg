@@ -121,6 +121,7 @@ func main() {
 	world.LoadMail(mails, maxMail)
 	world.SetCharLookup(st.LookupChar)
 	world.SetModStore(st)
+	world.SetStoreDB(st)
 	briefs, err := st.SellerBriefs(ctx, world.SellerIDs())
 	if err != nil {
 		app.Fatal(log, "pazar tezgâhları okunamadı", err)
@@ -165,6 +166,7 @@ func main() {
 			log.Error("mağaza kapalı", "hata", err)
 		} else {
 			shop := &magaza.Service{Google: g, Store: st, Shop: data.Shop, Log: log}
+			world.SetStorePay(shop)
 			go shop.Run(ctx)
 		}
 	}

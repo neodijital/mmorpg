@@ -70,6 +70,7 @@ const gmHelp = `GM komutları:
 /ver sc 100 — Atak, Defans ve Can SC (buff parşömeni) 100'er tane
 /temizle — çantayı boşaltır (takılı eşyalar kalır)
 /gold 1000000 — Gold'u ayarlar
+/elmas 1000 — hesabına mağaza parası ekler (eksi sayı düşürür); mağaza kapalıyken de GM görür ve dener
 /full — can ve manayı doldurur
 /olmez — ölümsüzlüğü açar, kapatır (canın bitince dolar; oyundan çıkınca kapanır)
 /hazine — hazine haritası verir; /hazine kadim, /hazine git (yerine ışınlar), /hazine yen (nöbetçileri düşürür)
@@ -145,6 +146,8 @@ func (w *World) handleGMCommand(p *Player, text string) bool {
 		p.gold = min(g, 2_000_000_000)
 		p.stateDirty = true
 		w.sendSystem(p, fmt.Sprintf("Gold: %d", p.gold))
+	case "/elmas":
+		w.gmStore(p, args)
 	case "/olmez":
 		if p.olmez = !p.olmez; p.olmez {
 			w.sendSystem(p, "Ölümsüzlük açık.")

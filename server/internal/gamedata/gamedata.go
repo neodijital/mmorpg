@@ -3122,9 +3122,9 @@ func (d *Data) WorldMax() (float32, float32) {
 func (d *Data) validateSources(bad func(string, ...any)) {
 	for _, it := range d.ItemOrder {
 		switch it.Kaynak {
-		case "", "boss", "kutu", "cark", "zindan":
+		case "", "boss", "kutu", "cark", "zindan", "magaza":
 		default:
-			bad("esyalar.yaml: %s: kaynak %q olamaz (boss, kutu, cark veya zindan)", it.Kod, it.Kaynak)
+			bad("esyalar.yaml: %s: kaynak %q olamaz (boss, kutu, cark, zindan veya magaza)", it.Kod, it.Kaynak)
 		}
 		if err := it.Ozel.gecerli(); err != "" {
 			bad("esyalar.yaml: %s: ozel: %s", it.Kod, err)
@@ -3148,6 +3148,8 @@ func (d *Data) validateSources(bad func(string, ...any)) {
 			bad("%s: %s sadece Şans Çarkı'ndan çıkmalı (kaynak: cark)", where, id)
 		case it.Kaynak == "zindan":
 			bad("%s: %s sadece zindan ödülünden çıkmalı (kaynak: zindan)", where, id)
+		case it.Kaynak == "magaza":
+			bad("%s: %s sadece mağazada satılmalı (kaynak: magaza)", where, id)
 		}
 	}
 	pool := func(where string, boss bool, kod string) {

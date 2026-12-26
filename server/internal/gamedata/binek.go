@@ -118,23 +118,30 @@ func (d *Data) loadMounts(bad func(string, ...any)) {
 	// Giriş ödülündeki süreli binek/yardımcı (gorevler.yaml → giris_odulu: binek: "at 7", yardimci: "peri 7").
 	for i := range d.LoginDays {
 		g := &d.LoginDays[i]
-		parse := func(kind, v string, ok func(string) bool) {
+		parse := func(kind, v string) {
 			if v == "" {
 				return
 			}
-			var id string
-			var days int
-			if n, _ := fmt.Sscanf(v, "%s %d", &id, &days); n != 2 || days < 1 || days > 365 {
-				bad("gorevler.yaml: giris_odulu %d. gün: %s %q \"kod GÜN\" biçiminde olmalı (ör. \"at 7\")", g.Gun, kind, v)
+			tr, err := m.parseTimed(kind, v)
+			if err != nil {
+				bad("gorevler.yaml: giris_odulu %d. gün: %v", g.Gun, err)
 				return
 			}
-			if !ok(id) {
-				bad("gorevler.yaml: giris_odulu %d. gün: %s %q binekler.yaml'da yok", g.Gun, kind, id)
-				return
-			}
-			g.Timed = append(g.Timed, TimedReward{Kind: kind, ID: id, Days: days})
+			g.Timed = append(g.Timed, tr)
 		}
-		parse("binek", g.Binek, func(id string) bool { return m.ByKod[id] != nil })
-		parse("yardimci", g.Yardimci, func(id string) bool { return m.CompByKod[id] != nil })
+		parse("binek", g.Binek)
+		parse("yardimci", g.Yardimci)
 	}
+}
+
+// parseTimed, "at 7" yazısını okur. kind: "binek" ya da "yardimci".
+func (m *MountData) parseTimed(kind, v string) (TimedReward, error) {
+	tr := TimedReward{Kind: kind}
+	if n, _ := fmt.Sscanf(v, "%s %d", &tr.ID, &tr.Days); n != 2 || tr.Days < 1 || tr.Days > 365 {
+		return tr, fmt.Errorf("%s %q \"kod GÜN\" biçiminde olmalı (ör. \"at 7\")", kind, v)
+	}
+	if (kind == "binek" && m.ByKod[tr.ID] == nil) || (kind == "yardimci" && m.CompByKod[tr.ID] == nil) {
+		return tr, fmt.Errorf("%s %q binekler.yaml'da yok", kind, tr.ID)
+	}
+	return tr, nil
 }

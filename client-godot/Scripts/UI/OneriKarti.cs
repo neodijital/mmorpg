@@ -65,6 +65,7 @@ public partial class OneriKarti : PanelContainer
         _kule = null;
         _kuleSor = 0;
         WheelWindow.DurumSil();
+        MagazaWindow.DurumSil();
         Visible = false;
         _anahtar = "";
     }

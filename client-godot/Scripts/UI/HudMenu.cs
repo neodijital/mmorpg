@@ -2,7 +2,7 @@
 //   sol sütun : karakter kartı (portre, seviye, EXP), büyük kartlar, altta vurgulu Pazar
 //   sağ       : 3 sütunlu ikon ızgarası (Çanta, Karakter, ... , Çıkış Yap)
 //   orta      : oyun görünür kalır; boş yere dokununca menü kapanır.
-// Henüz olmayan özellikler soluk ve "YAKINDA" etiketli durur.
+// Henüz açılmamış mağaza soluk ve "YAKINDA" etiketli durur.
 
 using System;
 using System.Collections.Generic;
@@ -11,10 +11,10 @@ using Mmo.Net.Proto;
 
 public partial class HudMenu : Control
 {
-    public Action OnInventory, OnStats, OnMarket, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests, OnParty, OnMounts, OnEvents, OnPhoto, OnClan, OnFriends, OnMail, OnMessages, OnWheel, OnGuide;
+    public Action OnInventory, OnStats, OnMarket, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests, OnParty, OnMounts, OnEvents, OnPhoto, OnClan, OnFriends, OnMail, OnMessages, OnWheel, OnGuide, OnStore;
 
     CharacterCard _card;
-    MenuTile _wheel, _quests, _friends, _mail, _messages, _settingsTile;
+    MenuTile _wheel, _quests, _friends, _mail, _messages, _settingsTile, _store;
 
     public override void _Ready()
     {
@@ -91,8 +91,9 @@ public partial class HudMenu : Control
         GridTile(grid, "harita", "Harita", sz, () => Run(OnMap));
         GridTile(grid, "binek", "Binek", sz, () => Run(OnMounts));
         _wheel = GridTile(grid, "cark", "Şans Çarkı", sz, () => Run(OnWheel));
-        // Store: gerçek parayla alınacak eşyalar (Google Play / App Store). Şimdilik "YAKINDA".
-        GridTile(grid, "store", "Store", sz, null);
+        // Mağaza kapalıyken "YAKINDA" durur (Refresh); açık olduğunu sunucu söyler.
+        _store = GridTile(grid, "store", "Mağaza", sz, () => { if (_store.Soon) GameUI.Instance?.Toast("Mağaza yakında açılıyor"); else Run(OnStore); });
+        _store.Soon = true;
         _settingsTile = GridTile(grid, "ayarlar", "Ayarlar", sz, () => Run(OnSettings));
         GridTile(grid, "foto", "Fotoğraf", sz, () => Run(OnPhoto));
         var exit = GridTile(grid, "cikis", "Çıkış Yap", sz, () => Run(OnLogout));
@@ -119,13 +120,7 @@ public partial class HudMenu : Control
 
     void Hook(MenuTile t, Action onPress)
     {
-        if (onPress == null)
-        {
-            t.Soon = true;
-            t.Note = "";
-            t.Pressed += () => GameUI.Instance?.Toast($"{t.Caption}: yakında geliyor");
-        }
-        else t.Pressed += onPress;
+        t.Pressed += onPress;
     }
 
     void Run(Action a)
@@ -165,6 +160,12 @@ public partial class HudMenu : Control
         _settingsTile.SetBadge(client.UnreadTickets > 0 ? $"{client.UnreadTickets} cevap" : "", client.UnreadTickets > 0);
         WheelWindow.DurumSor();
         _wheel.SetBadge(WheelWindow.BedavaHak > 0 ? "Bedava" : "", WheelWindow.BedavaHak > 0);
+        MagazaWindow.DurumSor(() => { if (IsInstanceValid(this) && Visible) Refresh(); });
+        if (_store.Soon == MagazaWindow.Acik)
+        {
+            _store.Soon = !MagazaWindow.Acik;
+            _store.QueueRedraw();
+        }
         int req = client.Friends?.Requests.Count ?? 0;
         _friends.SetBadge(req > 0 ? $"{req} istek" : "", req > 0);
     }

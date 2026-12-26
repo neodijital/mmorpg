@@ -1,9 +1,14 @@
 # Mağaza (gerçek para). Oyuncu Google Play'den mağaza parası paketi alır; para hesabına yüklenir (bütün karakterleri kullanır).
-# - acik: false iken hiçbir satın alma işlenmez. Açmak için sunucunun config.yaml'ında google_play.key_file da olmalı.
+# - acik: false iken mağazayı yalnız GM karakterler görür ve dener (/elmas 1000 ile hesabına para ekler), gerçek para hiç
+#   işlenmez. Açmak için sunucunun config.yaml'ında google_play.key_file da olmalı.
 # - para_adi: mağaza parasının oyunda görünen adı (geçici ad, Yavuz karar verecek).
 # - paketler: urun = Play Console'da açılan ürünün kimliği (sonradan değiştirilemez), miktar = kaç tane yükleneceği.
 #   TL fiyatı burada yazmaz: Play Console'da belirlenir, telefon oradan okur.
-# Miktarlar Claude önerisi 26.12.2026, karar bekliyor.
+# - urunler: oyunda mağaza parasıyla alınanlar, ekrandaki sırayla. bolum = listedeki başlık (aynı bölümü art arda yaz).
+#   İçinde tam biri olur: esyalar ("kod adet"; çantaya girer), binek ya da yardimci ("kod GÜN"; süresi varsa üstüne eklenir).
+#   Bağlı olmayan eşya satılırsa oyuncu onu pazarda Gold'a çevirebilir.
+# - Kutu ve çark hakkı parayla satılmasın: Google şans oranlarını oyunda göstermeyi zorunlu tutar.
+# Miktarlar ve fiyatlar Claude önerisi 26.12.2026, karar bekliyor.
 
 acik: false
 para_adi: Elmas
@@ -14,3 +19,13 @@ paketler:
   - { urun: elmas_1200, miktar: 1200 }
   - { urun: elmas_2500, miktar: 2500 }
   - { urun: elmas_6500, miktar: 6500 }
+
+urunler:
+  - { kod: peri_30,  bolum: Yardımcı ve Binek, ad: Işık Perisi, fiyat: 300, yardimci: peri 30, aciklama: "Yanında uçar, 14 m içindeki sandıklarını senin yerine toplar." }
+  - { kod: at_30,    bolum: Yardımcı ve Binek, ad: Doru At, fiyat: 250, binek: at 30, aciklama: "Yürüme hızının 1,6 katı." }
+  - { kod: kartal_30, bolum: Yardımcı ve Binek, ad: Koşucu Kartal, fiyat: 250, binek: ayi 30, aciklama: "Yürüme hızının 1,5 katı." }
+  - { kod: warie_zirhi_30, bolum: Kostüm, ad: Warie Zırhı, fiyat: 600, esyalar: [warie_zirhi_30 1], aciklama: "30 gün. Zırhının üstüne giyilir; takarken bir bonus seçersin: Can +200, Defans +25 ya da Atak +%2." }
+  - { kod: warie_kaski_30, bolum: Kostüm, ad: Warie Kaskı, fiyat: 300, esyalar: [warie_kaski_30 1], aciklama: "30 gün. Kaskının üstüne giyilir; takarken bir bonus seçersin: Can +100, Defans +15 ya da Atak +%1." }
+  - { kod: atak_sc_10,   bolum: Güç Parşömeni, ad: Atak SC, fiyat: 120, esyalar: [atak_sc 10], aciklama: "Her biri 60 dakika fiziksel saldırı +%10." }
+  - { kod: defans_sc_10, bolum: Güç Parşömeni, ad: Defans SC, fiyat: 120, esyalar: [defans_sc 10], aciklama: "Her biri 60 dakika defans +150." }
+  - { kod: can_sc_10,    bolum: Güç Parşömeni, ad: Can SC, fiyat: 120, esyalar: [can_sc 10], aciklama: "Her biri 60 dakika azami can +1800." }

@@ -368,7 +368,7 @@ public partial class DevAutomation : Node
             else if (a == "--esya-kutulari") { await ItemGradeTest(ui, client); return; }
             else if (a == "--birlestir") { await SmithMergeTest(ui, client); return; }
             else if (a == "--skill-ikon") { await SkillIconTest(ui, client); return; }
-            else if (a == "--store") { await StoreMenuTest(ui); return; }
+            else if (a == "--magaza") { await MagazaTest(ui, client); return; }   // MagazaTest.cs
             else if (a == "--duello") { await DuelTest(ui, client); return; }
             else if (a == "--gorsel-olcum") { await VisualBenchmark(ui); return; }
             else if (a == "--harita-yuku") { await HaritaYukuTest(ui); return; }   // HaritaYukuTest.cs
@@ -2109,23 +2109,6 @@ public partial class DevAutomation : Node
     }
 
     /// --gorevler: menüdeki Görevler kutucuğu ve penceresi; canavar kesince sayaç ilerlemeli.
-    /// Menüde Demirci yerine Store (YAKINDA) kutucuğu: menüyü aç, Store'a bas, "yakında" bildirimini çek.
-    async Task StoreMenuTest(GameUI ui)
-    {
-        ui.Hud.ToggleMenu();
-        await Wait(0.5);
-        await Shot("menu_store");
-        MenuTile store = null, smith = null;
-        foreach (var n in ui.Hud.FindChildren("*", "", true, false))
-            if (n is MenuTile t) { if (t.Caption == "Store") store = t; else if (t.Caption == "Demirci") smith = t; }
-        if (store == null) throw new Exception("menüde Store yok");
-        if (smith != null) throw new Exception("menüde hâlâ Demirci var");
-        if (!store.Soon) throw new Exception("Store YAKINDA değil");
-        store.EmitSignal(BaseButton.SignalName.Pressed);
-        await Wait(0.4);
-        await Shot("menu_store_yakinda");
-    }
-
     // Düello Sezonu: menü → Etkinlikler → Düello penceresi → kayıt → davet → arena (geri sayım, dövüş, sonuç).
     // Sunucu ELVORAS_DUELLO_TEST=1 ile, rakip `bot -duello` ile çalışmalı.
     async Task DuelTest(GameUI ui, GameClient client)
