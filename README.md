@@ -858,6 +858,7 @@ Her 3 dakikada bir (ve VPS açılışında) SYSTEM hesabıyla çalışan bir zam
 Başarısız bir commit tekrar tekrar denenmez; `main`'e yeni commit gelince yeniden denenir.
 Log: `C:\oyun\services\logs\auto-update.log` (canlı izleme: `Get-Content C:\oyun\services\logs\auto-update.log -Wait -Tail 30`).
 Elle hemen güncellemek için: `.\scripts\update.ps1`. Kaldırmak için: `.\scripts\uninstall-auto-update.ps1`.
+Güncelleme takılırsa (`/durum` "güncelleme yapılamadı" diyorsa) Yönetici PowerShell'de: `irm https://raw.githubusercontent.com/neodijital/mmorpg/main/server/scripts/onar.ps1 | iex` (önce teşhis yazar, sonra yalnız yeniden üretilebilen dosyaları temizleyip günceller).
 `C:\oyun` içinde git'in takip ettiği dosyaları elle değiştirme: güncelleme o zaman durur ve logda yazar
 (`config.yaml` takip edilmez, onu değiştirebilirsin).
 

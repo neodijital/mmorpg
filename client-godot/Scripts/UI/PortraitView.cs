@@ -16,6 +16,9 @@ public partial class PortraitView : Control
 
     public PortraitView() : this(140) { }
 
+    public override void _EnterTree() => YuzPortre.Degisti += QueueRedraw;
+    public override void _ExitTree() => YuzPortre.Degisti -= QueueRedraw;
+
     public void Set(CharacterClass cls, int level)
     {
         if (cls == Class && level == Level) return;
@@ -27,6 +30,6 @@ public partial class PortraitView : Control
     public override void _Draw()
     {
         float r = Mathf.Min(Size.X, Size.Y) / 2 * 0.88f;
-        HudArt.Portrait(this, new Vector2(r * 1.02f, Size.Y / 2), r, Class, Level);
+        HudArt.Portrait(this, new Vector2(r * 1.02f, Size.Y / 2), r, Class, Level, YuzPortre.Resim);
     }
 }

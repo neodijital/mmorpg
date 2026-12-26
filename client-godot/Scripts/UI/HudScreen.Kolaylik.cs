@@ -51,9 +51,11 @@ public partial class HudScreen
         Oneri = new OneriKarti { Name = "Oneri" };
         _gOyuncu.AddChild(Oneri);
         UiKit.Corner(Oneri, 0f, 0f, new Vector2(20, 16 + InfoH + 10 + 106 + 10), new Vector2(InfoW, 0));
+        Oneri.OnCark = () => { CloseWindows(); Wheel.Request(); };
         Oneri.OnStats = () => { CloseWindows(); Stats.Open(); };
         _touch.Blockers.Add(Oneri);
 
+        AddChild(new YuzPortre { Name = "YuzPortre" });
         Kutlama = UiKit.Fill(new Kutlama { Name = "Kutlama" });
         AddChild(Kutlama);
         Ipuclari = UiKit.Fill(new IlkAdimlar(this) { Name = "Ipuclari" });

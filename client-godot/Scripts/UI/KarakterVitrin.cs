@@ -82,6 +82,17 @@ public partial class KarakterVitrin : SubViewportContainer
     public void Kadraj(float uzak, float bak) =>
         _kamera.Transform = new Transform3D(Basis.Identity, new Vector3(0, bak + 0.07f, uzak)).LookingAt(new Vector3(0, bak, 0), Vector3.Up);
 
+    /// Kamerayı karakterin yüzüne yaklaştırır (YuzPortre): baş kemiği karenin ortasının biraz üstünde kalır.
+    public void YuzeBak()
+    {
+        float bas = 1.62f;
+        if (Karakter.BasKemigi() is { } b) bas = b.Y;
+        var hedef = new Vector3(0, bas + 0.07f, 0);
+        if (Karakter.BasKemigi() is { } k) (hedef.X, hedef.Z) = (k.X, k.Z);
+        _kamera.Fov = 24;
+        _kamera.Transform = new Transform3D(Basis.Identity, hedef + new Vector3(0, 0.03f, 1.06f)).LookingAt(hedef, Vector3.Up);
+    }
+
     public void Goster(CharacterClass sinif, Faction irk, IEnumerable<EquippedItem> esyalar)
     {
         string silah = "";

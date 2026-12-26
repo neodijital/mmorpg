@@ -18,7 +18,7 @@ public partial class EventsWindow : GameWindow
     EventList _last;
     public Action OnOpenDuel, OnOpenCastle, OnOpenDungeon;
 
-    public EventsWindow() : base("Etkinlikler", new Vector2(1200, 900))
+    public EventsWindow() : base("Etkinlikler", new Vector2(1400, 900))
     {
         _info = UiKit.Label(Body, "Katıldıkların önce, sonra yaklaşan etkinlikler en yakından itibaren.", UiTheme.FontSmall - 2, UiTheme.TextDim);
         _info.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -119,6 +119,19 @@ public partial class EventsWindow : GameWindow
             sb.SetBorderWidthAll(2);
         }
         box.AddThemeStyleboxOverride("panel", sb);
+        // Satırın sağında etkinliğin haritasının resmi, sola doğru satırın rengine karışır.
+        int harita = e.Id == "zindan" ? 12 : 0;
+        foreach (var m in GameDB.Maps) if (harita == 0 && m.Name == e.MapName) harita = m.Id;
+        if (ResimliKart.HaritaResmi(harita) is { } resim)
+            box.Draw += () =>
+            {
+                var alan = new Rect2(box.Size.X * 0.42f, 3, box.Size.X * 0.58f - 3, box.Size.Y - 6);
+                ResimliKart.Doldur(box, resim, alan, new Color(0.8f, 0.8f, 0.85f));
+                var (dolu, acik) = (new Color(sb.BgColor, 1), new Color(sb.BgColor, 0.1f));
+                var orta = alan.Position.X + alan.Size.X * 0.55f;
+                foreach (var (x0, x1, c0, c1) in new[] { (alan.Position.X, orta, dolu, new Color(sb.BgColor, 0.58f)), (orta, alan.End.X, new Color(sb.BgColor, 0.58f), acik) })
+                    box.DrawPolygon(new[] { new Vector2(x0, 3), new Vector2(x1, 3), new Vector2(x1, alan.End.Y), new Vector2(x0, alan.End.Y) }, new[] { c0, c1, c1, c0 });
+            };
         _list.AddChild(box);
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 16);

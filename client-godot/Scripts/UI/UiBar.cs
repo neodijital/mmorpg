@@ -62,7 +62,7 @@ public partial class UiBar : Control
             if (fw < 1) return;
             HudArt.RoundRect(this, new Rect2(inset, inset, fw, ih), col, (int)Mathf.Min(ih / 2, fw / 2));
         }
-        Seg(_trail, new Color(1f, 0.92f, 0.75f, 0.75f));
+        Seg(_trail, new Color(1f, 0.72f, 0.38f, 0.8f));
         Seg(_value, Fill);
         // Üst parlaklık ve alt gölge: çubuk düz renk yerine hafif kabarık görünsün.
         float fwv = w * _value;

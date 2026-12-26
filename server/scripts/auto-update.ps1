@@ -13,6 +13,7 @@
 # öbürü de eskiye döner. (20.12.2026: exe kilitli kaldı, veri yeni exe eski kaldı, oyun açılmadı.)
 # Başarısız olan commit en çok $MaxTry kez, $RetryMinutes dakika arayla yeniden denenir (geçici bir takılma sunucuyu eskide
 # bırakmasın); main'e yeni bir commit gelince sayaç baştan başlar.
+# Disk ya da derleme klasörü yüzünden takılırsa kendini onarır (Repair-Build). O da yetmezse sunucuda: scripts\onar.ps1.
 # Son durum server\guncelleme\durum.txt'e yazılır, http://SUNUCU:7000/durum gösterir (sunucuya girmeden bakılabilsin).
 # Ayrıca her çalışmada GitHub'daki en yeni Release'teki telefon APK'sını server\guncelleme'ye indirir (Sync-Apk).
 # Yeni commit'in telefon sürümü de yeniyse (project.godot → config/version_code) sunucu onun APK'sı hazır olmadan
@@ -37,6 +38,9 @@ $Branch     = "main"
 $GameServices = @("mmo-login", "mmo-game")
 # Yeni sürümün APK'sı en çok bu kadar beklenir (GitHub Actions derleyemediyse sunucu yine de güncellensin).
 $ApkWaitMinutes = 30
+$FetchFailFile = Join-Path $RootDir "services\fetch-hatasi.state"   # derleme klasörü art arda kaç kez güncellenemedi
+$MinFreeGB = 5      # altında kendi önbellekleri temizlenir (bir güncelleme: APK 0,7 GB, derleme ve testler birkaç GB)
+$script:Step = "başlangıç"   # hata olursa /durum'da hangi adımda kaldığı yazsın
 $ApkWaitFile = Join-Path $RootDir "services\apk-bekleme.state"   # beklemenin başladığı an
 
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
@@ -78,6 +82,31 @@ function Set-Status($text) {
         [IO.File]::WriteAllText($f, ("{0:yyyy-MM-dd HH:mm} {1}`n" -f (Get-Date), $text), (New-Object Text.UTF8Encoding $false))
     }
     catch { Log "durum.txt yazılamadı: $_" }
+}
+
+function Get-FreeGB { return [Math]::Round((Get-Item $RootDir).PSDrive.Free / 1GB, 1) }
+
+# Disk dolmaya yakınsa yalnız kendi ürettiklerini siler: yarım/yayımlanmamış APK'lar ve Go önbelleği. Hepsi yeniden oluşur.
+function Clear-Own {
+    if ((Get-FreeGB) -ge $MinFreeGB) { return }
+    Log "!!! Boş disk $(Get-FreeGB) GB: yarım APK'lar ve Go önbelleği siliniyor"
+    Get-ChildItem $ApkDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "*.part" -or $_.Name -like "*.hazir" } |
+        Remove-Item -Force -ErrorAction SilentlyContinue
+    if (Test-Path $env:GOCACHE) { Remove-Item $env:GOCACHE -Recurse -Force -ErrorAction SilentlyContinue }
+    Log "   şimdi boş: $(Get-FreeGB) GB"
+}
+
+# Derleme klasörü güncellenemedi. GitHub'a ulaşılıyorsa sorun klasördedir (yarıda kesilen git'in kilidi, bozuk paket): üçüncü
+# hatada silinir ve bir sonraki çalışmada yeniden iner. Çalışan sunucunun klasörü (C:\oyun) değildir.
+function Repair-Build {
+    $n = 1
+    if (Test-Path $FetchFailFile) { $n = [int](Get-Content $FetchFailFile -Raw).Trim() + 1 }
+    Set-Content -Path $FetchFailFile -Value $n
+    if ($n -lt 3) { return }
+    if ((Run git @("ls-remote", "--quiet", $repoUrl, "refs/heads/$Branch") -Quiet) -ne 0) { return }   # ağ sorunu: silmek çare değil
+    Log "Derleme klasörü $n kez güncellenemedi ama GitHub'a ulaşılıyor: silinip yeniden indirilecek"
+    Remove-Item $BuildDir -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item $FetchFailFile -Force
 }
 
 # Durum dosyasındaki "<commit> <deneme>" satırını okur (eski biçimde yalnız commit yazar: 1 deneme).
@@ -143,6 +172,8 @@ function Sync-Apk {
             throw "indirilen dosyanın boyutu tutmadı"
         }
         Move-Item $part "$dest.hazir" -Force
+        # Beklerken art arda sürüm çıkarsa hazırlar birikmesin (her biri ~0,6 GB): yalnız en yenisi yayımlanır.
+        Get-ChildItem $ApkDir -File -Filter "*.apk.hazir" | Where-Object { $_.Name -ne "$($asset.name).hazir" } | Remove-Item -Force
         Log "APK indi: $($asset.name)"
     }
     catch {
@@ -244,16 +275,22 @@ try { $locked = $mutex.WaitOne(0) } catch [System.Threading.AbandonedMutexExcept
 if (-not $locked) { Write-Host "Başka bir güncelleme sürüyor, çıkılıyor."; exit 0 }
 
 try {
+    Clear-Own
+    $script:Step = "derleme klasörü GitHub'dan alınamadı"
     $repoUrl = RunOut git @("-C", $RootDir, "remote", "get-url", "origin")
 
     # ---------- 1. Derleme klasörünü güncelle ----------
     if (-not (Test-Path (Join-Path $BuildDir ".git"))) {
         Log "Derleme klasörü oluşturuluyor: $BuildDir"
+        if (Test-Path $BuildDir) { Remove-Item $BuildDir -Recurse -Force }   # yarım kalmış klasörün üstüne klonlanamaz
         if ((Run git @("clone", "--quiet", "--branch", $Branch, $repoUrl, $BuildDir)) -ne 0) { throw "git clone başarısız" }
     }
     if ((Run git @("-C", $BuildDir, "fetch", "--quiet", "origin", $Branch) -Quiet) -ne 0) {
+        Repair-Build
         throw "git fetch başarısız (internet / GitHub erişimi?)"
     }
+    if (Test-Path $FetchFailFile) { Remove-Item $FetchFailFile -Force }
+    $script:Step = "yeni sürüm hazırlanamadı"
     $target  = RunOut git @("-C", $BuildDir, "rev-parse", "FETCH_HEAD")
     $current = if (Test-Path $DeployedFile) { (Get-Content $DeployedFile -Raw).Trim() } else { "bilinmiyor" }
 
@@ -365,7 +402,7 @@ try {
 }
 catch {
     Log "!!! Hata: $_"
-    if (-not (Get-Failed).Commit) { Set-Status "güncelleme denetlenemedi (GitHub'a erişim?), birazdan yeniden denenecek" }
+    if (-not (Get-Failed).Commit) { Set-Status "güncelleme yapılamadı: $script:Step (boş disk $(Get-FreeGB) GB), birazdan yeniden denenecek" }
     exit 1
 }
 finally {

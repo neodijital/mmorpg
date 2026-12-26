@@ -37,7 +37,7 @@ public partial class InventoryWindow : GameWindow
         trash.Tapped += () => GameUI.Instance?.Toast("Silmek istediğin eşyayı basılı tutup çöp kutusuna sürükle.");
         bottom.AddChild(trash);
         trash.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        var hint = UiKit.Label(bottom, "Eşyayı silmek için basılı tutup\nçöp kutusuna sürükle", UiTheme.FontSmall - 2, UiTheme.TextDim);
+        var hint = UiKit.Label(bottom, "Basılı tutup sürükle: taşı\nÇöp kutusuna bırak: sil", UiTheme.FontSmall - 2, UiTheme.TextDim);
         hint.AutowrapMode = TextServer.AutowrapMode.Off;
         hint.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         // İkonların yazarları (CC BY 3.0): Ayarlar → Teşekkürler (SettingsPanel.TesekkurMetni).
@@ -51,11 +51,16 @@ public partial class InventoryWindow : GameWindow
         _doluluk.AutowrapMode = TextServer.AutowrapMode.Off;
         _doluluk.VerticalAlignment = VerticalAlignment.Center;
         _doluluk.SizeFlagsVertical = SizeFlags.Fill;
-        var ipucu = UiKit.Label(ust, "Dokun: kullan, tak, sat  ·  Basılı tut: taşı", UiTheme.FontSmall - 4, UiTheme.TextDim, HorizontalAlignment.Center);
-        ipucu.AutowrapMode = TextServer.AutowrapMode.Off;
-        ipucu.VerticalAlignment = VerticalAlignment.Center;
-        ipucu.SizeFlagsVertical = SizeFlags.Fill;
-        ipucu.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _doluluk.CustomMinimumSize = new Vector2(120, 0);
+        ust.AddThemeConstantOverride("separation", 8);
+        for (int i = 0; i < Turler.Length; i++)
+        {
+            int no = i;
+            var b = UiKit.Button(ust, Turler[i].ad, () => TurSec(no), null, UiTheme.FontSmall - 2, 70);
+            b.CustomMinimumSize = new Vector2(112, 70);
+            b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            _turBtn.Add(b);
+        }
         _sirala = SmallButton(ust, "Sırala", Sirala);
         var sc = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         right.AddChild(sc);
@@ -63,6 +68,31 @@ public partial class InventoryWindow : GameWindow
         _grid.AddThemeConstantOverride("h_separation", 8);
         _grid.AddThemeConstantOverride("v_separation", 8);
         sc.AddChild(_grid);
+        _bos = UiKit.Label(right, "", UiTheme.FontSmall, UiTheme.TextDim, HorizontalAlignment.Center);
+    }
+
+    // Üstteki süzgeç: yalnız seçili türün kareleri görünür. Yuvaların numarası değişmez, sunucuya istek gitmez.
+    static readonly (string ad, Func<ItemDef, bool> uyar)[] Turler =
+    {
+        ("Hepsi", _ => true),
+        ("Giyim", Giyilir),
+        ("İksir", it => it?.Type is "iksir" or "sc"),
+        ("Diğer", it => !Giyilir(it) && it?.Type is not ("iksir" or "sc")),
+    };
+    static bool Giyilir(ItemDef it) => it != null && (it.EquipSlot != EquipSlot.EquipNone || it.Costume != null);
+    readonly List<Button> _turBtn = new();
+    int _tur;
+    Label _bos;
+
+    public void TurSec(int i) { _tur = i; Refresh(); }
+
+    public override void _Notification(int what)
+    {
+        base._Notification(what);
+        // Kapanınca süzgeç başa döner, "YENİ" işaretleri görülmüş sayılır.
+        if (what != NotificationVisibilityChanged || Visible) return;
+        _tur = 0;
+        GanimetAkisi.Yeniler.Clear();
     }
 
     Label _doluluk;
@@ -197,7 +227,7 @@ public partial class InventoryWindow : GameWindow
         var inv = Client.Inventory;
         int size = inv?.Size > 0 ? inv.Size : 30;
         EnsureSlots(size);
-        foreach (var s in _slots) s.Set(null, 0);
+        foreach (var s in _slots) { s.Set(null, 0); s.Yeni = false; }
         if (inv != null)
         {
             foreach (var st in inv.Items)
@@ -206,9 +236,16 @@ public partial class InventoryWindow : GameWindow
                     _slots[st.Slot].Set(st.ItemId, st.Count, st.Plus);
                     _slots[st.Slot].Wear = st.Wear;
                     _slots[st.Slot].Kilitli = st.Locked;
+                    _slots[st.Slot].Yeni = GanimetAkisi.Yeniler.Contains(st.ItemId);
                     _slots[st.Slot].DahaIyi = OneriKarti.Fayda(GameDB.Item(st.ItemId), st.Plus, inv, out _) > 0;
                 }
         }
+        int gorunen = 0;
+        for (int i = 0; i < size && _tur > 0; i++)
+            if (_slots[i].Visible = !string.IsNullOrEmpty(_slots[i].ItemId) && Turler[_tur].uyar(GameDB.Item(_slots[i].ItemId))) gorunen++;
+        _bos.Visible = _tur > 0 && gorunen == 0;
+        _bos.Text = _tur switch { 1 => "Çantanda giyilecek eşya yok.", 2 => "Çantanda iksir ya da scroll yok.", _ => "Çantanda başka eşya yok." };
+        for (int i = 0; i < _turBtn.Count; i++) UiKit.SetButtonColor(_turBtn[i], i == _tur ? UiTheme.AccentDark : UiTheme.Button);
         int dolu = inv?.Items.Count ?? 0;
         _doluluk.Text = $"{dolu} / {size}";
         _doluluk.AddThemeColorOverride("font_color", dolu >= size ? UiTheme.Error : dolu >= size - 3 ? UiTheme.Accent : UiTheme.Text);
