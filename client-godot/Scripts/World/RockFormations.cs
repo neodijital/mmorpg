@@ -26,7 +26,7 @@ public static class RockFormations
 
     /// Parçanın kenarı (m). Parça tek çizimdir: ya hepsi çizilir ya hiçbiri, ayrıntısı da en yakın köşesine göre seçilir.
     /// 256 m iken arkadaki ve uzaktaki kayalar da en ayrıntılı halleriyle çiziliyordu.
-    const float Hucre = 96f;
+    const float Hucre = 165f;
 
     public static void Build(Node3D parent, int mapId, Nature.Theme th, Rect2 area, ulong seed, TerrainMap terrain,
         System.Func<Vector2, bool> keepOut)

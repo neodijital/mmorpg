@@ -152,31 +152,16 @@ haritalar:
     kaya: "#a0583a"
     sis: "#c0906a"
     sik: 1.4
-    arazi:
-      engebe: 5
-      dag: 60
-      dag_kalinlik: 64
-      tepe: 5
-      ic_dag: 3
-      yayla: 14
-      ozel:
-        # Akbaba ve harpi kayaları: çevrelerinde akbaba/harpi paketleri (bolgeler.yaml).
-        - { tur: yayla, x: 232, z: 173, yaricap: 22, yukseklik: 14 }
-        - { tur: yayla, x: 616, z: 181, yaricap: 22, yukseklik: 14 }
-        - { tur: yayla, x: 264, z: 710, yaricap: 22, yukseklik: 16 }
-        - { tur: yayla, x: 560, z: 710, yaricap: 22, yukseklik: 16 }
+    # Arazi formülden değil dosyadan gelir (server/data/arazi/kanyon.ada, istemcide client-godot/Harita/kanyon.ada; aynı
+    # dosya): kat kat kaya masaları, kıvrılan yollar, haritayı bölen sığ nehir, ork kampları, maden ve harabeler.
+    # Tarifi tools/meshy/arazi_tarif.py, üretimi tools/meshy/OKU.md → "Yontulan araziler".
+    arazi: { yukseklik_haritasi: kanyon.ada }
     tuccar: { ad: "Ptolemaios", x: 426, z: 82, mallar: [iksir] }
-    # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
-    # önü yola dönük). Modeli olmayanlar oyunda atlanır.
-    isaretler:
-      - { yapi: tas_kemer, x: 336, z: 133, yon: 90 }
-      - { yapi: tas_kemer, x: 538, z: 147, yon: 270 }
-      - { yapi: cokmus_kule, x: 500, z: 569, yon: 270 }
     gecitler:
       - { x: 410, z: 45 }
 
   # Kül Dağları (kurgu belgesi 14. bölüm): 34-60 tek bölge, güneyden kuzeye dört kuşak (Kül Etekleri 34-41,
-  # Kara Cam Sırtları 42-49, İblis Kapısı 50-55, Kor Zirvesi 55-60). Çukurlar lav gölüdür (istemci 0.34.0+).
+  # Kara Cam Sırtları 42-49, İblis Kapısı 50-55, Kor Zirvesi 55-60). Lav ırmakları arazi dosyasında.
   # id 5 Er Meydanı'nın; bu yüzden 6.
   - kod: kul
     id: 6
@@ -189,16 +174,12 @@ haritalar:
     kaya: "#2c2826"
     sis: "#6a5048"
     sik: 1.0
-    # lav: çukurlardaki lav göllerini sunucu da bilir (server/internal/gamedata/lav.go): sıradan canavar lavda doğmaz,
-    # "ortam: lav" yazan canavar lav kıyısında doğar. İstemcide lavı zemin gölgelendiricisi çizer (aynı formül).
+    # lav: lavın yerini sunucu da bilir (server/internal/gamedata/lav.go): "ortam: lav" yazan canavar lav kıyısında doğar.
     lav: true
-    arazi: { engebe: 7, dag: 80, dag_kalinlik: 68, tepe: 8, ic_dag: 6, yayla: 6, cukur: 14, tohum: 34 }
+    # Arazi dosyadan gelir (arazi/kul.ada; Kızıl Kanyon gibi, tools/meshy/OKU.md → "Yontulan araziler"). Lav ırmakları ve
+    # gölleri de o dosyada: içinden yürünmez, üstünden taş geçitlerle geçilir.
+    arazi: { yukseklik_haritasi: kul.ada }
     tuccar: { ad: "Vulcanus", x: 426, z: 82, mallar: [iksir] }
-    # Uzaktan görünen işaret yapıları (yukarıdaki isaret_yapilari; yer seçimi: yola 40-170 m, çevresinden yüksek,
-    # önü yola dönük). Modeli olmayanlar oyunda atlanır.
-    isaretler:
-      - { yapi: kul_tapinagi, x: 466, z: 730, yon: 270 }
-      - { yapi: cokmus_kule, x: 351, z: 598, yon: 90 }
     gecitler:
       - { x: 410, z: 45 }
 
