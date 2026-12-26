@@ -1,6 +1,6 @@
-// Karakter hareketleri (selam, dans, oturma...; sunucu: server/data/basarimlar.yaml → hareketler): yalnız görsel.
+// Karakter hareketleri (selam, alkış, zafer; sunucu: server/data/basarimlar.yaml → hareketler): yalnız görsel.
 // Klipler Animasyonlar/<sınıf>_<ırk>.glb içinde "jest_<kod>" (tools/tripo/karakter_jest.py yazar). Süren hareket
-// yürüyene, vurana, darbe alana ya da ölene kadar döner; başlangıcı olan harekette ("jest_otur" → "jest_otur_dongu")
+// yürüyene, vurana, darbe alana ya da ölene kadar döner; başlangıcı olan harekette ("jest_x" → "jest_x_dongu")
 // önce başlangıç bir kez oynar. Hareket sürerken eldeki silah görünmez.
 
 using Godot;
@@ -74,7 +74,7 @@ public partial class CharacterView
         _jestBit = Now + a.Length;
     }
 
-    /// Dans ederken, alkışlarken elde silah olmasın. Hareket sürerken silah değişirse yenisi de gizlenir (ApplyWeapon).
+    /// Alkışlarken, selam verirken elde silah olmasın. Hareket sürerken silah değişirse yenisi de gizlenir (ApplyWeapon).
     void SilahGizle()
     {
         if (!_silahGizli) _stdVardi = _stdWeapon?.Visible ?? false;

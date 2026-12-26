@@ -1,9 +1,9 @@
-# Oyuncu karakterlerinin hareket (selam, dans, oturma...) kliplerini yazar. Kredi harcamaz, hazır klip kullanmaz:
+# Oyuncu karakterlerinin hareket (selam, alkış, zafer) kliplerini yazar. Kredi harcamaz, hazır klip kullanmaz:
 # pozlar burada elle tasarlanır, sekiz karakterin iskeletine aynı dünya yönleriyle uygulanır (pip install numpy pillow).
 #   python karakter_jest.py                       hepsi → client-godot/Animasyonlar/<sinif>_<irk>.glb içine "jest_<ad>"
 #   python karakter_jest.py --onizleme klasör     klip yazmaz, savasci_insan ve buyucu_elf'ten kare kare resim çizer
 # Yeni hareket: POZ'a bir işlev ekle, server/data/basarimlar.yaml → hareketler'e satır yaz.
-# "surer" olan hareketin klibi döngüdür (ilk ve son kare aynı); başlangıcı olan (oturma) iki kliptir: jest_otur, jest_otur_dongu.
+# "surer" olan hareketin klibi döngüdür (ilk ve son kare aynı); başlangıcı olan iki kliptir: jest_<kod>, jest_<kod>_dongu.
 # Eksenler: +X karakterin solu, +Y yukarı, +Z önü. Kol ve bacak yönleri gövdenin dönüşüyle birlikte döner.
 import os, sys
 import numpy as np
@@ -13,7 +13,6 @@ from glb_iskelet import Glb, m2q
 from karakter_bekleme import IskeletGlb, donusler
 
 FPS = 20
-AGIR = {'zeybek', 'otur_dongu'}          # ağır hareketler 10 karede saklanır (dosya küçük kalsın, arası yumuşak)
 KOK = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'client-godot'))
 KARAKTER = [f'{s}_{i}' for s in ('savasci', 'cevik', 'buyucu', 'saglikci') for i in ('insan', 'elf')]
 TAU = 2 * np.pi
@@ -40,13 +39,6 @@ def selam(t):
                 sag=(yon(-.80, .28, .40), yon(-.10 - .42 * s, 1, .22), a), el_sag=don(z=16 * s))
 
 
-def reverans(t):
-    a = float(e(t, (0, 0), (.75, 1), (1.6, 1), (2.4, 0)))
-    return dict(kalca=(0, -.035 * a, -.05 * a), don=don(x=14 * a), bel=don(x=30 * a), bas=don(x=10 * a),
-                sag=(yon(-.45, -.80, .45), yon(.78, .05, .55), a), sol=(yon(.85, -.45, -.35), yon(.80, -.30, -.55), a),
-                ayak_sol=(.01 * a, 0, -.13 * a))
-
-
 def alkis(t):
     a = float(e(t, (0, 0), (.35, 1), (2.15, 1), (2.6, 0)))
     v = .5 - .5 * np.cos(max(0, min(t, 2.15) - .35) * TAU / .30)      # 0 eller birlikte, 1 açık
@@ -67,58 +59,7 @@ def zafer(t):
                 ayak_sag=(-.02 * a, .11 * zip_, 0), ayak_sol=(.02 * a, .11 * zip_, 0))
 
 
-def dans(t):
-    """4 sn, 8 vuruş: kalça sağa sola, kollar sırayla yukarı, her vuruşta diz yaylanır."""
-    b = t / .5                                   # vuruş
-    s = np.sin(b * np.pi)                        # +1 sola, -1 sağa
-    yay = abs(np.cos(b * np.pi))
-    yar = .5 - .5 * np.cos(np.clip((b % 8 - 3.5), 0, 1) * np.pi) - (.5 - .5 * np.cos(np.clip((b % 8 - 7.5) * 2, 0, 1) * np.pi))
-    # İlk yarıda kollar göğüs önünde yumruk çevirir, ikinci yarıda sırayla havaya kalkar.
-    c, d = np.cos(b * TAU), np.sin(b * TAU)
-    sag1 = (yon(-.42, -.80, .42), yon(.45, .22 + .30 * c, .75 + .22 * d)); sol1 = (yon(.42, -.80, .42), yon(-.45, .22 - .30 * c, .75 - .22 * d))
-    u = .5 + .5 * s
-    sag2 = (kar((-.75, -.55, .30), (-.55, .75, .25), 1 - u), kar((.05, .30, .95), (.05, 1, .15), 1 - u))
-    sol2 = (kar((.75, -.55, .30), (.55, .75, .25), u), kar((-.05, .30, .95), (-.05, 1, .15), u))
-    return dict(kalca=(.035 * s, -.028 * (1 - yay) - .010, 0), don=don(y=13 * s, z=-5 * s), bel=don(y=-17 * s, z=7 * s, x=2),
-                bas=don(y=6 * s, z=5 * s, x=-3 + 5 * yay),
-                sag=(kar(sag1[0], sag2[0], yar), kar(sag1[1], sag2[1], yar), 1), sol=(kar(sol1[0], sol2[0], yar), kar(sol1[1], sol2[1], yar), 1),
-                ayak_sag=(-.035, .030 * max(0, s) ** 2, 0), ayak_sol=(.035, .030 * max(0, -s) ** 2, 0))
-
-
-def zeybek(t):
-    """8 sn, ağır: kollar kartal kanadı gibi açık, dizler sırayla kalkar, sonunda diz yere iner ve kalkar."""
-    s = np.sin(t * TAU / 4)
-    k1 = float(e(t, (.4, 0), (1.1, 1), (1.7, 1), (2.3, 0)))          # sağ diz kalkar
-    k2 = float(e(t, (2.4, 0), (3.1, 1), (3.7, 1), (4.3, 0)))         # sol diz kalkar
-    cok = float(e(t, (4.7, 0), (5.6, 1), (6.3, 1), (7.2, 0)))        # diz vurma
-    don_ = 0.0
-    kan = 6 * s
-    return dict(kalca=(.030 * k1 - .030 * k2, -.012 - .235 * cok, .02 * cok), don=don(y=don_ + 8 * k1 - 8 * k2, z=3 * k1 - 3 * k2),
-                bel=don(z=.7 * kan - 3 * k1 + 3 * k2, x=-5 + 8 * cok), bas=don(x=-5 + 6 * cok, y=14 * s, z=0),
-                sag=(yon(-1, .12 - .10 * s, .16), yon(-.42, .88 + .1 * s, .16), 1), sol=(yon(1, .12 + .10 * s, .16), yon(.42, .88 - .1 * s, .16), 1),
-                el_sag=don(z=14 * np.sin(t * TAU / 1.0)), el_sol=don(z=-14 * np.sin(t * TAU / 1.0)),
-                ayak_sag=(-.02, .155 * k1 + .03 * cok, .13 * k1 - .20 * cok), ayak_sol=(.02, .155 * k2, .13 * k2 + .10 * cok),
-                topuk_sag=48 * cok)
-
-
-OTUR = dict(bacak_sag=(yon(-.80, -.10, .62), yon(.86, -.26, .30)), bacak_sol=(yon(.80, -.10, .62), yon(-.86, -.30, .14)),
-            sag=(yon(-.42, -.80, .42), yon(-.10, -.28, .95)), sol=(yon(.42, -.80, .42), yon(.10, -.28, .95)))
-
-
-def oturma(a, n):
-    """a: 0 ayakta, 1 bağdaş; n: soluk."""
-    p = dict(kalca=(0, 0, -.05 * a), don=don(x=10 * np.sin(a * np.pi)), bel=don(x=5 * a + 24 * np.sin(a * np.pi) + .9 * n), bas=don(x=-3 * a - 1.0 * n),
-             sag=(*OTUR['sag'], a), sol=(*OTUR['sol'], a), otur=a)
-    p['bacak_sag'] = (*OTUR['bacak_sag'], a); p['bacak_sol'] = (*OTUR['bacak_sol'], a)
-    return p
-
-
-def otur(t): return oturma(float(e(t, (0, 0), (1.1, 1))), 0.0)
-def otur_dongu(t): return oturma(1.0, np.sin(t * TAU / 4))
-
-
-POZ = {'selam': (selam, 2.2), 'reverans': (reverans, 2.4), 'alkis': (alkis, 2.6), 'zafer': (zafer, 2.4), 'dans': (dans, 4.0),
-       'zeybek': (zeybek, 8.0), 'otur': (otur, 1.1), 'otur_dongu': (otur_dongu, 4.0)}
+POZ = {'selam': (selam, 2.2), 'alkis': (alkis, 2.6), 'zafer': (zafer, 2.4)}
 
 
 class Jest:
@@ -127,11 +68,7 @@ class Jest:
         s.ad = [g.names[j] for j in g.joints]; s.no = {a: k for k, a in enumerate(s.ad)}
         ch, _ = g.clip('Idle'); s.Q0 = donusler(s.i, g, ch, 0.0)
         s.H = g.H
-        s.kemik = np.array(s.ad)[g.J[np.arange(len(g.J)), g.W.argmax(1)]]
         M = g.fk(*g.pose(ch, 0.0)); s.p1 = M[g.joints][:, :3, 3]
-        s.taban = np.flatnonzero(np.isin(s.kemik, ['LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase']))
-        s.govde = np.flatnonzero(np.isin(s.kemik, ['Hips', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftFoot', 'RightFoot']))
-        s.kay0 = s._kur({})                     # duruşta tabanın yerden yüksekliği
 
     def _kur(s, v, y=0.0):
         k, no, Q0, H = s.i, s.no, s.Q0, s.H
@@ -187,23 +124,14 @@ class Jest:
             D[a], D[b], D[c], D[d] = Ra, Rb, Rc, Rc @ Q0[c].T @ Q0[d]
             p[b], p[c] = diz, bilek; p[d] = bilek + Rc @ (k.p0[d] - k.p0[c])
         s.D, s.p = D, p
-        return s._alt(s.taban if not v.get('otur') else s.govde)
-
-    def _alt(s, kos):
-        M = s.i.dunya(*s.i.yerel(s.D, s.p)); g = s.g
-        return g.skin(M, g.P[kos], g.J[kos], g.W[kos])[:, 1].min()
 
     def poz(s, v):
-        """Karenin (kök konumu, dönüşler)'i. Otururken gövdenin en alt noktası yere değecek kadar iner."""
-        a = v.get('otur', 0)
-        if a:
-            for _ in range(3): y = s._kur(v, getattr(s, '_y', 0.0)); s._y = getattr(s, '_y', 0.0) - (y - s.kay0)
-            s._kur(v, s._y)
-        else: s._kur(v)
+        """Karenin (kök konumu, dönüşler)'i."""
+        s._kur(v)
         return s.i.yerel(s.D, s.p)
 
     def klip(s, ad):
-        f, sure = POZ[ad]; fps = 10 if ad in AGIR else FPS; n = int(round(sure * fps)) + 1; s._y = 0.0
+        f, sure = POZ[ad]; fps = FPS; n = int(round(sure * fps)) + 1
         T, R = zip(*[(lambda r: (r[0], r[1]))(s.poz(f(sure * i / (n - 1)))) for i in range(n)])
         T, R = np.array(T)[:, s.g.joints], np.array(R)[:, s.g.joints]
         for i in range(1, n):

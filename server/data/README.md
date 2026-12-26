@@ -33,7 +33,7 @@ Dosyalar:
 | `kostumler.yaml` | Süreli kostüm seti (Warie): parçalar, seçilebilen bonuslar, kaç gün sürdüğü |
 | `klanlar.yaml` | Klan (lonca): kurma şartları, roller, seviyeler ve üye yeri, günlük bağış kademeleri, klan dükkânı |
 | `setler.yaml` | Temel, Kahraman, Efsane unique setlerinin parçaları ve 2-5 parça bonusları |
-| `basarimlar.yaml` | Başarımlar (adım, puan, unvan) ve oyuncu hareketleri (selam, zeybek, oturma…) |
+| `basarimlar.yaml` | Başarımlar (adım, puan, unvan) ve oyuncu hareketleri (selam, alkış, zafer) |
 | `mevsim.yaml` | Mevsim etkinliği (Yılbaşı): tarihler, kar yağan haritalar, havai fişek saatleri, hediye mektubu. `acik: false` hepsini kapatır |
 
 İçerik planı (kurgu belgesi 13. bölüm): kademe eşyaları, takılar, Bölge 1-4 canavarları ve nadir

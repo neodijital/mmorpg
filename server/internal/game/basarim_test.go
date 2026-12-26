@@ -95,10 +95,11 @@ func TestHareket(t *testing.T) {
 	a, _ := join(t, w, 1, "Ayse", 100, 100)
 	_, cb := join(t, w, 2, "Bora", 105, 100)
 	a.loadingUntil = time.Time{}
+	w.data.Hareketler = []gamedata.Hareket{{Kod: "surer", Ad: "Süren", Surer: true}} // oyunda şu an süren hareket yok
 	w.handleEmote(a, &pb.EmoteRequest{Id: "boyle_sey_yok"})
-	w.handleEmote(a, &pb.EmoteRequest{Id: "dans"})
-	if a.Pose != "dans" || a.progress.basarim().Sayac[gamedata.OlcuHareket] != 1 {
-		t.Fatalf("dans: %q %v", a.Pose, a.progress.basarim().Sayac)
+	w.handleEmote(a, &pb.EmoteRequest{Id: "surer"})
+	if a.Pose != "surer" || a.progress.basarim().Sayac[gamedata.OlcuHareket] != 1 {
+		t.Fatalf("süren: %q %v", a.Pose, a.progress.basarim().Sayac)
 	}
 	w.doTick()
 	u := sonPaket(t, cb, func(e *pb.Envelope) *pb.WorldUpdate {
@@ -107,7 +108,7 @@ func TestHareket(t *testing.T) {
 		}
 		return nil
 	})
-	if u.Emotes[0].Id != "dans" || u.Emotes[0].EntityId != a.ID {
+	if u.Emotes[0].Id != "surer" || u.Emotes[0].EntityId != a.ID {
 		t.Fatalf("olay: %v", u.Emotes)
 	}
 	a.lastMove = time.Now().Add(-time.Second)
@@ -116,9 +117,9 @@ func TestHareket(t *testing.T) {
 		t.Fatal("yürüyünce hareket bitmeli")
 	}
 	a.lastEmote, a.lastCombat = time.Time{}, time.Now()
-	w.handleEmote(a, &pb.EmoteRequest{Id: "otur"})
+	w.handleEmote(a, &pb.EmoteRequest{Id: "surer"})
 	if a.Pose != "" {
-		t.Fatal("dövüşte oturulmaz")
+		t.Fatal("dövüşte hareket yapılmaz")
 	}
 }
 
