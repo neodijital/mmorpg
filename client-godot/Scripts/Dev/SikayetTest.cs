@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Mmo.Net;
@@ -83,12 +84,12 @@ public partial class DevAutomation
         await PollWait(1);
         Gm("/sikayet " + no);
         Must(await Until(() => Gordu("siktir git"), 5), "kanıtta sohbet satırı var, kayıt " + no);
-        await PollWait(0.5);
+        await PollWait(1.2);   // sunucu art arda komutu geri çevirir (sohbet aralığı)
         await Shot("gm_kayit");
 
         // Sustur.
         Gm($"/sustur {ad} 60 Genel sohbette küfür");
-        Must(await Until(() => Gordu("sustur kaydedildi"), 5), "susturuldu");
+        if (!await Until(() => Gordu("sustur kaydedildi"), 5)) throw new Exception("susturulamadı: " + string.Join(" / ", bilgi.TakeLast(3)));
         boraHata.Clear();
         await PollWait(1);
         _bora.SendChat(ChatChannel.ChatGlobal, "yazabiliyor muyum", "");
