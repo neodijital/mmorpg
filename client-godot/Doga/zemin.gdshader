@@ -63,9 +63,9 @@ void vertex() {
 
 void fragment() {
 	float uzak = distance(vec3(wpos.x, wy, wpos.y), CAMERA_POSITION_WORLD);
-	ZeminOrnek z = zemin_ornek(wpos, wy, wnorm, uzak);
+	ZeminOrnek z = zemin_ornek(wpos, wy, wnorm, uzak, COLOR.gb);
 	ALBEDO = stil_renk(z.col) * mix(1.0, 0.45 + 0.55 * COLOR.r, z.m_kaya);   // oluk dibi koyu (DagBicimi.cs)
-	ALBEDO = cimen_boya(ALBEDO, (1.0 - 0.6 * z.m_b) * (1.0 - z.m_kaya) * (1.0 - z.m_su) * (1.0 - z.m_yol) * (1.0 - z.m_meydan),
+	ALBEDO = cimen_boya(ALBEDO, (1.0 - z.yanik) * (1.0 - 0.6 * z.m_b) * (1.0 - z.m_kaya) * (1.0 - z.m_su) * (1.0 - z.m_yol) * (1.0 - z.m_meydan),
 		z.n_mid, z.n_small, uzak);
 	ROUGHNESS = z.rough;
 	SPECULAR = z.spec;
@@ -228,6 +228,13 @@ void fragment() {
 		ALBEDO = mix(ALBEDO, mix(kabuk, hot * 0.35, sicak), z.lava);
 		EMISSION = hot * (catlak * 0.55 + erimis * 0.32 + cekirdek * 0.25) * water_glow * pulse * z.lava;
 		ROUGHNESS = mix(ROUGHNESS, mix(0.92, 0.55, sicak), z.lava);
+	}
+	// Yontulan külde lav kıyısının toprağı çatlak çatlak kızarır (Yontu.cs; doku okumaz).
+	if (yol_kose > 0.5 && z.lava_kiyi > 0.02) {
+		vec2 cp = wpos * 0.55 + (vec2(vnoise(wpos * 0.9), vnoise(wpos * 0.9 + 31.0)) - 0.5) * 1.3;
+		float c1 = abs(vnoise(cp) - 0.5), c2 = abs(vnoise(cp * 2.1 + 9.0) - 0.5);
+		float cat = max(smoothstep(0.026, 0.0, c1), smoothstep(0.022, 0.0, c2) * 0.6) * z.lava_kiyi * (1.0 - z.m_yol);
+		EMISSION += mix(vec3(0.55, 0.07, 0.02), water_color, cat) * cat * (0.55 + 0.15 * sin(TIME * 0.8 + wpos.x * 0.2));
 	}
 	// Lavın hemen çevresindeki toprak çok hafif kızıl (sıcaklık); geniş hale yapmasın diye zayıf.
 	if (z.lava_kiyi > 0.0)

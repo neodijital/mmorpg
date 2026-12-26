@@ -51,13 +51,20 @@ public sealed partial class TerrainMap
     ushort[] _hmRaw;
     byte[] _hmMask;
     public string HeightmapName { get; private set; }
-    public bool HasHeightmap => _hmRaw != null;
+    /// Hazır modelli harita (Meshy adası: zemin modelin kendisi, Island.cs). Yontulan arazi (Yontu) bunlardan değildir.
+    public bool HasHeightmap => _hmRaw != null && !Yontu;
+    /// Elle yontulan arazi (ADA2, tools/meshy/arazi_yontu.py; Kızıl Kanyon ve Kül Dağları): yüksekliği dosyadan gelir ama
+    /// öbür haritalar gibi kendi ızgarasından çizilir. Yolları, sıvısı ve zemin tonu da dosyadadır (Yontu.cs).
+    public bool Yontu { get; private set; }
+    byte[] _yol, _ton;                 // (N+1)²: yola uzaklık (0,125 m), zemin tonu (0..255)
+    const int MaskeEngel = 1, MaskeSivi = 2 | 4;
+    public const float YolMenzil = 32f; // yola uzaklık bundan sonra hep bu
 
     void LoadHeightmap(string name, uint crc)
     {
         var path = "res://Harita/" + name;
         var b = Godot.FileAccess.GetFileAsBytes(path);
-        if (b == null || b.Length < 12 || b[0] != 'A' || b[1] != 'D' || b[2] != 'A' || b[3] != '1')
+        if (b == null || b.Length < 12 || b[0] != 'A' || b[1] != 'D' || b[2] != 'A' || (b[3] != '1' && b[3] != '2'))
         {
             GD.PrintErr($"[Arazi] {path} yok ya da bozuk: uygulamayı güncelle");
             return;
@@ -68,7 +75,9 @@ public sealed partial class TerrainMap
             return;
         }
         int n = (int)BitConverter.ToUInt32(b, 4), v = n + 1;
-        if (BitConverter.ToSingle(b, 8) != (float)CellSize || b.Length != 12 + v * v * 2 + n * n) return;
+        bool yontu = b[3] == '2';
+        int son = 12 + v * v * 2 + n * n;
+        if (BitConverter.ToSingle(b, 8) != (float)CellSize || b.Length != son + (yontu ? 2 * v * v : 0)) return;
         var raw = new ushort[v * v];
         for (int i = 0; i < raw.Length; i++) raw[i] = BitConverter.ToUInt16(b, 12 + i * 2);
         var mask = new byte[n * n];
@@ -77,6 +86,10 @@ public sealed partial class TerrainMap
         _hmRaw = raw;
         _hmMask = mask;
         HeightmapName = name;
+        if (!yontu) return;
+        _yol = b[son..(son + v * v)];
+        _ton = b[(son + v * v)..];
+        Yontu = true;
     }
 
     static uint[] _crcTable;
@@ -99,6 +112,28 @@ public sealed partial class TerrainMap
     }
 
     double HmAt(int i, int j) => (double)_hmRaw[j * (_hmN + 1) + i] / 50.0 - 200.0;
+
+    float Katman(byte[] k, float x, float z)
+    {
+        float gx = Mathf.Clamp(x / (float)CellSize, 0, _hmN - 0.001f), gz = Mathf.Clamp(z / (float)CellSize, 0, _hmN - 0.001f);
+        int i = (int)gx, j = (int)gz, v = _hmN + 1;
+        float fx = gx - i, fz = gz - j;
+        return Mathf.Lerp(Mathf.Lerp(k[j * v + i], k[j * v + i + 1], fx), Mathf.Lerp(k[(j + 1) * v + i], k[(j + 1) * v + i + 1], fx), fz);
+    }
+
+    /// Yontulan arazide en yakın yolun ekseni (m, en çok YolMenzil); öbürlerinde YolMenzil.
+    public float YolUzakligi(float x, float z) => _yol == null ? YolMenzil : Katman(_yol, x, z) * 0.125f;
+
+    /// Yontulan arazide zemin tonu (0..1): Kızıl Kanyon'da nehir kıyısının yeşili, Kül Dağları'nda lav kıyısının yanığı.
+    public float ZeminTonu(float x, float z) => _ton == null ? 0f : Katman(_ton, x, z) / 255f;
+
+    /// Yontulan arazide bu nokta nehrin ya da lavın içinde mi.
+    public bool Sivi(float x, float z)
+    {
+        if (!Yontu || x < 0 || z < 0) return false;
+        int i = (int)(x / (float)CellSize), j = (int)(z / (float)CellSize);
+        return i < _hmN && j < _hmN && (_hmMask[j * _hmN + i] & MaskeSivi) != 0;
+    }
 
     double HmHeight(double x, double z)
     {
@@ -277,7 +312,7 @@ public sealed partial class TerrainMap
             }
         if (_hmRaw != null && _hmN == n)
             for (int k = 0; k < _hmMask.Length; k++)
-                if (_hmMask[k] != 0) blocked[k] = true;
+                if ((_hmMask[k] & MaskeEngel) != 0) blocked[k] = true;
         foreach (var bx in d.Blocks)
         {
             int i0 = (int)Math.Floor(bx.MinX / CellSize), i1 = (int)Math.Floor(bx.MaxX / CellSize);
@@ -309,7 +344,7 @@ public sealed partial class TerrainMap
         MeshN = mn;
         MeshH = mh;
         _blocked = blocked;
-        if (_hmRaw == null) DagKabartma();   // yalnız görüntü, yalnız yürünmez yerde (DagBicimi.cs)
+        if (!HasHeightmap) DagKabartma();   // yalnız görüntü, yalnız yürünmez yerde (DagBicimi.cs)
     }
 
     public bool Ready => _blocked != null;
@@ -331,7 +366,7 @@ public sealed partial class TerrainMap
     public float SurfaceLocal(float x, float z)
     {
         // Hazır yükseklik haritasında görünen yüzey modelin kendisi; 2 m'lik ızgara ona daha yakın.
-        if (_hmRaw != null) return (float)Height(x, z);
+        if (HasHeightmap) return (float)Height(x, z);
         if (MeshH == null) return 0f;
         float gx = (x + Skirt) / MeshStep, gz = (z + Skirt) / MeshStep;
         int i = Mathf.Clamp((int)Mathf.Floor(gx), 0, MeshN - 2), j = Mathf.Clamp((int)Mathf.Floor(gz), 0, MeshN - 2);
@@ -373,6 +408,7 @@ public sealed partial class TerrainMap
     public Texture2D Relief(Color baseColor)
     {
         // Hazır haritada üstten çekilmiş görüntü (ada_kur.py: <ad>_harita.jpg).
+        if (Yontu) return _relief ??= YontuKabartma(baseColor);
         if (_hmRaw != null)
         {
             var p = "res://Harita/" + System.IO.Path.GetFileNameWithoutExtension(HeightmapName) + "_harita.jpg";
@@ -401,6 +437,33 @@ public sealed partial class TerrainMap
         _relief = ImageTexture.CreateFromImage(img);
         _reliefBase = baseColor;
         return _relief;
+    }
+
+    /// Yontulan arazinin haritası: gölgeli kabartma, yürünmez kayalar koyu, yollar açık, nehir / lav kendi renginde.
+    ImageTexture YontuKabartma(Color taban)
+    {
+        int n = _hmN;
+        var px = new byte[n * n * 3];
+        var isik = new Vector3(-0.6f, 0.75f, -0.4f).Normalized();
+        var kaya = taban.Darkened(0.45f);
+        var yol = taban.Lerp(new Color(0.93f, 0.84f, 0.66f), 0.72f);
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                float hl = (float)HmAt(Math.Max(i - 1, 0), j), hr = (float)HmAt(i + 1, j), hd = (float)HmAt(i, Math.Max(j - 1, 0)), hu = (float)HmAt(i, j + 1);
+                float g = Mathf.Clamp(0.30f + 0.95f * new Vector3(hl - hr, 4f, hd - hu).Normalized().Dot(isik), 0.28f, 1.25f);
+                int m = _hmMask[j * n + i], v = j * (n + 1) + i;
+                Color c;
+                if ((m & 2) != 0) { c = new Color(1f, 0.42f, 0.10f); g = 1f; }
+                else if ((m & 4) != 0) { c = new Color(0.22f, 0.60f, 0.66f); g = 1f; }
+                else if (_yol[v] < 26) { c = yol; g = Mathf.Lerp(g, 1f, 0.6f); }
+                else c = (m & 1) != 0 ? kaya : taban.Lightened(0.10f);
+                int k = (j * n + i) * 3;
+                px[k] = (byte)(Mathf.Clamp(c.R * g, 0f, 1f) * 255f);
+                px[k + 1] = (byte)(Mathf.Clamp(c.G * g, 0f, 1f) * 255f);
+                px[k + 2] = (byte)(Mathf.Clamp(c.B * g, 0f, 1f) * 255f);
+            }
+        return ImageTexture.CreateFromImage(Image.CreateFromData(n, n, false, Image.Format.Rgb8, px));
     }
 
     // ------------------------------------------------------------ görüntü
@@ -477,7 +540,8 @@ public sealed partial class TerrainMap
                 float hl = MeshH[gj * MeshN + Math.Max(gi - 1, 0)], hr = MeshH[gj * MeshN + Math.Min(gi + 1, MeshN - 1)];
                 float hd = MeshH[Math.Max(gj - 1, 0) * MeshN + gi], hu = MeshH[Math.Min(gj + 1, MeshN - 1) * MeshN + gi];
                 norms[j * vw + i] = new Vector3(hl - hr, 2 * MeshStep, hd - hu).Normalized();
-                renk[j * vw + i] = new Color(Oyuk(gi, gj), 1f, 1f);
+                // g: yola uzaklık (YolMenzil'e bölünmüş), b: zemin tonu; yalnız yontulan arazide okunur (Yontu.cs).
+                renk[j * vw + i] = Yontu ? new Color(Oyuk(gi, gj), YolUzakligi(x, z) / YolMenzil, ZeminTonu(x, z)) : new Color(Oyuk(gi, gj), 1f, 1f);
             }
         var idx = new int[qi * qj * 6];
         int k = 0;

@@ -179,3 +179,12 @@ malzemesi şehir ağaçlarının yaprak gölgelendiricisidir (`Doga/Agac/agac_ya
 
 `Bitki/Kart_Cam.png` (dört çeşit yan yana) ve `Kart_Cam.obj` (8 üçgen): Poly Haven [fir_tree_01](https://polyhaven.com/a/fir_tree_01)
 (CC0; Rob Tuytel, Rico Cilliers) modelinin `tools/meshy/kart_ciz.py` ile çizilmiş görünüşleri. Orman'ın çamları ve dağ yamaçları.
+
+## Yontulan haritaların modelleri (0.280.0)
+
+| Dosya | Kaynak |
+|---|---|
+| `Bitki/Kit_SadakAgac` | Poly Haven [quiver_tree_02](https://polyhaven.com/a/quiver_tree_02) (CC0), sadeleştirildi |
+| `Bitki/Kit_ColCali` | Poly Haven [shrub_02](https://polyhaven.com/a/shrub_02) (CC0), sadeleştirildi |
+| `Bitki/Kit_Kazik` | `tools/meshy/yontu_kit.py`; kabuk dokusu Poly Haven [bark_brown_02](https://polyhaven.com/a/bark_brown_02) (CC0) |
+| `Bitki/Kit_Kaburga`, `Kit_SancakOrk`, `Kit_SancakIblis`, `Kit_BazaltSutun` | `tools/meshy/yontu_kit.py`: biçim de doku da hesapla üretilir |

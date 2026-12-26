@@ -32,11 +32,11 @@
     "parcacik": [{"tur": "atesbocegi", "pay": 1}]
   },
   "4": {
-    "ad": "Kızıl Kanyon", "saat": 1, "hava": {"kum": 0.28}, "gok_renk": "#fff4e8", "gok_doygunluk": 0.9, "gok_pus": 0.35, "ufuk": "#d8b796",
-    "ortam_alt": "#7a5040", "sis": "#c4a183", "sis_yogunluk": 0.0024, "sis_yukseklik": -3.0,
-    "sis_yukseklik_yogunluk": 0.015, "sis_gunes": 0.3, "gunes": "#ffcf96", "gunes_guc": 3.6, "gunes_yukseklik": 26,
-    "doygunluk": 0.8, "gunes_yon": -70,
-    "cimen": {"renk": "#857a5c", "kuru": "#b3a282", "siklik": 0.45, "boy": 0.9}, "parcacik": [{"tur": "toz", "pay": 1}]
+    "ad": "Kızıl Kanyon", "saat": 1, "hava": {"kum": 0.28}, "gok_renk": "#eaf2ff", "gok_doygunluk": 1.15, "gok_pus": 0.22, "ufuk": "#dcbf9c",
+    "ortam_alt": "#7a5040", "sis": "#cba586", "sis_yogunluk": 0.0016, "sis_yukseklik": -3.0,
+    "sis_yukseklik_yogunluk": 0.008, "sis_gunes": 0.3, "gunes": "#ffcf96", "gunes_guc": 3.6, "gunes_yukseklik": 34,
+    "doygunluk": 1.0, "gunes_yon": -70,
+    "cimen": {"renk": "#76854a", "kuru": "#b0a06c", "siklik": 0.8, "boy": 1.0}, "parcacik": [{"tur": "toz", "pay": 1}]
   },
   "5": {
     "ad": "Er Meydanı", "gok_pus": 0.35, "ufuk": "#cdbda4", "ortam_alt": "#6a5a44", "sis": "#b5a78f",
@@ -44,11 +44,11 @@
   },
   "6": {
     "_not": "Kül Dağları karanlık kalmasın (Yavuz 19.12.2026): ortam ışığı öbür bölgelerden güçlü.",
-    "ad": "Kül Dağları", "saat": 1, "hava": {"kul": 0.28}, "gok_renk": "#d2bcb0", "gok_doygunluk": 0.12, "gok_guc": 0.75, "gok_pus": 0.6,
-    "ufuk": "#80736c", "ortam_alt": "#54463e", "sis": "#766b66", "sis_yogunluk": 0.0042, "sis_yukseklik": 0.0,
-    "sis_yukseklik_yogunluk": 0.012, "sis_gunes": 0.35, "gunes": "#ffcaa2", "gunes_guc": 3.0, "gunes_yukseklik": 32,
-    "gunes_yon": -45, "ortam_guc": 1.0, "doygunluk": 0.65, "bulut": 0.25,
-    "cimen": {"renk": "#5a544f", "kuru": "#8f867e", "siklik": 0.4, "boy": 0.75},
+    "ad": "Kül Dağları", "saat": 1, "hava": {"kul": 0.28}, "gok_renk": "#cfd6e4", "gok_doygunluk": 0.6, "gok_guc": 0.85, "gok_pus": 0.5,
+    "ufuk": "#d9a27a", "ortam_alt": "#5c5a54", "sis": "#8e8c98", "sis_yogunluk": 0.0020, "sis_yukseklik": 0.0,
+    "sis_yukseklik_yogunluk": 0.012, "sis_gunes": 0.2, "gunes": "#ffe6cc", "gunes_guc": 3.0, "gunes_yukseklik": 32,
+    "gunes_yon": -45, "ortam_guc": 1.7, "doygunluk": 1.05, "bulut": 0.25,
+    "cimen": {"renk": "#617039", "kuru": "#8a8655", "siklik": 0.8, "boy": 0.85},
     "parcacik": [{"tur": "kul", "pay": 0.65}, {"tur": "kivilcim", "pay": 0.35}]
   },
   "7": {
