@@ -103,6 +103,7 @@ func (w *World) handleUpgrade(p *Player, seq uint32, req *pb.UpgradeRequest) {
 	if target < u.YanmaBaslangici || w.rng.Float64()*100 < float64(chance) {
 		s.Plus = target
 		resp.Success, resp.Plus = true, int32(target)
+		w.after(upgradeRevealDelay, func() { p.basarimEn(gamedata.OlcuArti, int64(target)) }) // efekt bitmeden sonucu ele vermesin
 		resp.Message = fmt.Sprintf("Başarılı! %s artık +%d", it.Ad, target)
 		if target >= u.DuyuruEsigi {
 			text, kod := fmt.Sprintf("%s, %s eşyasını +%d yaptı!", p.Name, it.Ad, target), it.Kod
@@ -114,6 +115,7 @@ func (w *World) handleUpgrade(p *Player, seq uint32, req *pb.UpgradeRequest) {
 		resp.Message = fmt.Sprintf("Başarısız: Koruma Tılsımı %s eşyasını kurtardı, +%d oldu", it.Ad, s.Plus)
 	} else {
 		resp.Burned = true
+		w.after(upgradeRevealDelay, func() { p.basarimSay(gamedata.OlcuYanan, 1) })
 		resp.Message = fmt.Sprintf("Başarısız: +%d %s yandı", s.Plus, it.Ad)
 		*s = Slot{}
 	}

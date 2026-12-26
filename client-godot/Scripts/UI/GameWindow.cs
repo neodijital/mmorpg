@@ -22,17 +22,39 @@ public partial class KapatDugmesi : Button
 
     public KapatDugmesi() : this(null) { }
 
+    protected static readonly Color SimgeRenk = new Color(1f, 0.93f, 0.8f);
+    protected virtual Color Koyu => new Color(0.28f, 0.05f, 0.05f);
+    protected virtual Color Acik => new Color(0.72f, 0.2f, 0.17f);
+
     public override void _Draw()
     {
         var c = Size / 2;
         float r = 32;
         bool bas = GetDrawMode() == DrawMode.Pressed;
         DrawCircle(c + new Vector2(0, 3), r + 1, new Color(0, 0, 0, 0.4f));
-        HudArt.Orb(this, c, r, new Color(0.28f, 0.05f, 0.05f), bas ? new Color(0.45f, 0.1f, 0.09f) : new Color(0.72f, 0.2f, 0.17f));
+        HudArt.Orb(this, c, r, Koyu, bas ? Acik.Darkened(0.4f) : Acik);
         HudArt.GoldRing(this, c, r + 2);
-        foreach (int y in new[] { 1, -1 })
-            DrawLine(c + new Vector2(-10, -10 * y), c + new Vector2(10, 10 * y), new Color(1f, 0.93f, 0.8f), 5.5f, true);
+        Simge(c);
     }
+
+    protected virtual void Simge(Vector2 c)
+    {
+        foreach (int y in new[] { 1, -1 })
+            DrawLine(c + new Vector2(-10, -10 * y), c + new Vector2(10, 10 * y), SimgeRenk, 5.5f, true);
+    }
+}
+
+/// Pencereyi küçülten yuvarlak tire düğmesi (çarpının yanında durur).
+public partial class KucultDugmesi : KapatDugmesi
+{
+    public KucultDugmesi(Action kucult) : base(kucult) { }
+
+    public KucultDugmesi() : this(null) { }
+
+    protected override Color Koyu => new Color(0.09f, 0.1f, 0.13f);
+    protected override Color Acik => new Color(0.36f, 0.39f, 0.47f);
+
+    protected override void Simge(Vector2 c) => DrawLine(c + new Vector2(-12, 0), c + new Vector2(12, 0), SimgeRenk, 5.5f, true);
 }
 
 /// Ortada açılan, başlıklı ve kapatma butonlu pencere tabanı.

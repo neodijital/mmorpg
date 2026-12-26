@@ -426,6 +426,7 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 			w.emitCombat(m.ID, p.ID, "", amount, kind, p.X, p.Z)
 			p.lastCombat = now
 			if kind != pb.CombatKind_MISS {
+				p.hasarYaz(&m.Entity, "", amount, now)
 				w.damagePlayer(p, amount, now)
 			}
 		}
