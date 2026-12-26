@@ -127,6 +127,9 @@ func TestSiradakiler(t *testing.T) {
 			t.Errorf("%s.webp yok", r)
 		}
 	}
+	if h := v.Hazine; h == nil || len(h.Yerler) != 5 || h.Sandik == "" || h.KadimSandi == "" || !resimVar("hazine_sandik") {
+		t.Errorf("hazine bölümünün verisi ya da resmi eksik: %+v", h)
+	}
 	for _, k := range v.Kutular {
 		if k.Resim == "" || len(k.Icerik) < 2 {
 			t.Errorf("kutu eksik: %+v", k)

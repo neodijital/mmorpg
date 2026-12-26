@@ -54,6 +54,7 @@ type Monster struct {
 	fightAt time.Time  // boss: bu dövüşte ilk vurulduğu an (öfke süresi buradan sayılır; sıfır = dövüşmüyor)
 	ofkeli  bool       // öfkelendiği duyuruldu
 	buyuk   buyukDurum // önceden görünen büyük saldırı (uyari.go)
+	hazine  *hazineIs  // hazine nöbetçisi (hazine.go): ödülü yoktur, sahibi bırakınca toprağa döner
 	hizMul  float32    // yürüme hızının katı (0: 1)
 	event   *eventRun  // etkinlik canavarı: yeniden doğmaz, ölünce dünyadan silinir
 }
@@ -367,7 +368,7 @@ func (w *World) updateMonster(m *Monster, now time.Time, dt float32) {
 			w.grid.Remove(&m.Entity)
 			m.inGrid = false
 		}
-		if m.event != nil {
+		if m.event != nil || m.hazine != nil {
 			if !m.inGrid {
 				delete(w.monsters, m.ID)
 			}
@@ -535,6 +536,10 @@ func (w *World) killMonster(m *Monster, now time.Time) {
 		m.respawnAt = w.guardianSpawnTime(now, 1)
 	}
 
+	if m.hazine != nil {
+		clear(m.dmg)
+		return // ödül sandıktadır
+	}
 	if m.event != nil && m.event.kule != nil {
 		clear(m.dmg)
 		w.kuleKill(m, now)

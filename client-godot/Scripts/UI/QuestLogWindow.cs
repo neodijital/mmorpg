@@ -380,6 +380,8 @@ public partial class QuestLogWindow : GameWindow
 public partial class QuestTracker : PanelContainer
 {
     public Action OnOpen;
+    /// Yerinde hazine göstergesi var (HazineGostergesi.cs).
+    public bool Kapali;
     Label _head, _goal;
     Button _git;
     ProgressBar _bar;
@@ -430,6 +432,7 @@ public partial class QuestTracker : PanelContainer
 
     public override void _Process(double delta)
     {
+        if (Kapali) { Visible = false; _shown = ""; _since = 1; return; }
         _since += delta;
         if (_since < 0.5) return;
         _since = 0;
