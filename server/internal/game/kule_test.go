@@ -119,6 +119,10 @@ func TestKuleAkisi(t *testing.T) {
 	w.updateKuleler(now)
 	exp := p.exp
 	w.damagePlayer(p, 1<<30, now)
+	if k.phase == kuleDovus {
+		// Lütuflar rastgele: Son Nefes çıktıysa ilk ölümcül vuruşu o tüketir.
+		w.damagePlayer(p, 1<<30, now)
+	}
 	if p.Dead || k.phase != kuleBitti || p.HP != p.MaxHP || p.exp != exp || p.gold <= gold0 || p.inv.EquipWear != dayak {
 		t.Fatalf("yenilgi cezasız bitmeli: ölü %v evre %d can %d/%d", p.Dead, k.phase, p.HP, p.MaxHP)
 	}

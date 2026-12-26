@@ -6,12 +6,15 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 
 #include "res://Stil/bulut.gdshaderinc"
+#include "res://Stil/hava.gdshaderinc"
+#include "res://Stil/yapay_isik.gdshaderinc"
 
 uniform vec3 oyuncu = vec3(0.0, -1000.0, 0.0);   // karakterin yeri: seyrelme buraya göre, bastığı yerde çimen yana yatar
 uniform float mesafe = 22.0;                     // çimenin bittiği uzaklık (m)
 
 varying vec3 renk;
 varying float boy;
+varying vec3 yapay;
 
 void vertex() {
 	boy = UV.y;
@@ -31,6 +34,7 @@ void vertex() {
 	it.xz += kac / max(u, 0.05) * bas * 0.28 * boy;
 	it.y -= bas * 0.18 * boy;
 	VERTEX += it * mat3(MODEL_MATRIX) / max(dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[1].xyz), 0.0001);   // dünya → örnek
+	yapay = stil_hava.w > 0.0 ? yapay_isik(w, vec3(0.0, 1.0, 0.0)) : vec3(0.0);
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), 0.75));
 	renk = COLOR.rgb * mix(1.0, bulut_golgesi(taban.xz, TIME), 0.7);   // gökten gelen ışık kalır
 }
@@ -42,6 +46,7 @@ void fragment() {
 	c = pow(c, vec3(1.0 / 2.2)) * 0.86;
 #endif
 	ALBEDO = c;
+	EMISSION = renk * mix(0.30, 1.0, boy) * yapay;
 	AO = mix(0.35, 1.0, boy);
 	ROUGHNESS = 0.9;
 	BACKLIGHT = renk * mix(0.30, 1.0, boy) * 0.28 * boy;     // güneş yaprağın içinden geçer

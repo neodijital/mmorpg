@@ -119,11 +119,31 @@ public partial class DevAutomation : Node
         return on;
     }
 
+    /// Günün saatini ve havayı sabitler: "21.5", "12:yagmur", "canli".
+    static void AnSabitle(string an)
+    {
+        var p = an.Split(':');
+        GunDongusu.SabitSaat = an == "canli" ? null : float.Parse(p[0], System.Globalization.CultureInfo.InvariantCulture);
+        if (an == "canli") { HavaDurumu.Sabit = null; return; }
+        var d = new HavaDurumu.Durum();
+        Hava.Dev = p.Length > 1 && p[1] == "kar" ? Hava.Yagis.Kar : null;
+        if (p.Length > 1 && p[1] == "gokkusagi") { d.Gokkusagi = 1f; d.Islak = 0.6f; }
+        else if (p.Length > 1 && Hava.Dev == null)
+        {
+            d.Tur = Enum.Parse<HavaDurumu.Turu>(p[1], true);
+            d.Siddet = 1f;
+            d.Islak = d.Yagmurlu ? 1f : 0f;
+        }
+        HavaDurumu.Sabit = d;
+    }
+
     public override async void _Ready()
     {
         Requested(out var dir, out var host);
         if (!string.IsNullOrEmpty(dir)) _out = dir;
         DirAccess.MakeDirRecursiveAbsolute(_out);
+        // Denemeler hep aynı ışıkta: öğlen ve açık hava (--an=21.5:firtina başkasını, --an=canli gerçek saati seçer).
+        AnSabitle(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--an="))?[5..] ?? "12");
         try
         {
             await Run(host);
@@ -6412,7 +6432,7 @@ public partial class DevAutomation : Node
             string r = await Attempt($"arti{i + 1}");
             Check(r == "basari", $"+{i + 1} kesin başarı");
             Check(smith.SlotOf(SmithWindow.SlotKind.Item).Plus == i + 1, $"eşya yuvada +{i + 1} olarak kaldı");
-            Check(string.IsNullOrEmpty(smith.SlotOf(SmithWindow.SlotKind.Scroll).ItemId), "parşömen yuvası boşaldı");
+            Check(smith.SlotOf(SmithWindow.SlotKind.Scroll).ItemId == "hafif_parsomen", "sıradaki parşömen kendiliğinden kondu");
             if (i == 0) await Shot("sonuc_basari_arti1");
             if (i == 0 && Array.IndexOf(OS.GetCmdlineUserArgs(), "--kisa") >= 0)
             {

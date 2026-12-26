@@ -4,6 +4,7 @@ render_mode unshaded, fog_disabled, cull_disabled, shadows_disabled, depth_draw_
 
 #include "res://Stil/yanardag_ortak.gdshaderinc"
 #include "res://Doga/arazi_ortak.gdshaderinc"
+#include "res://Stil/hava.gdshaderinc"
 
 uniform vec3 duman : source_color = vec3(0.21, 0.18, 0.17);
 uniform vec3 acik : source_color = vec3(0.44, 0.39, 0.365);
@@ -27,6 +28,6 @@ void fragment() {
 	float a = smoothstep(1.0, 0.25, abs(x) + (0.5 - n) * 1.1) * smoothstep(1.0, 0.45, y) * smoothstep(0.0, 0.05, y);
 	vec3 c = mix(duman, acik, clamp(n * 1.1 + x * 0.25 - 0.1 + y * 0.25, 0.0, 1.0));
 	c += lav * 0.20 * smoothstep(0.22, 0.0, y) * n;      // dibi lavdan aydınlanır
-	ALBEDO = c;
+	ALBEDO = c * mix(1.0, 0.28, stil_hava.x);
 	ALPHA = a * 0.92;
 }

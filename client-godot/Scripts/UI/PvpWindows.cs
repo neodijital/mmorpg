@@ -104,6 +104,7 @@ public partial class PvpWindow : GameWindow
 
     public PvpWindow() : base("PvP", new Vector2(1200, 900))
     {
+        Kisi("pvp_tuccar");
         _info = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.TextDim);
         _info.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _list = Scroll(Body);
@@ -114,6 +115,10 @@ public partial class PvpWindow : GameWindow
         };
         Listen(c => c.OnPvpRanking += h, c => c.OnPvpRanking -= h);
     }
+
+    /// Denemeler için: örnek sıralama.
+    public void DevGoster(PvpRankingResponse r) { Ornek = true; Open(); _last = r; Refresh(); }
+    public bool Ornek { get; private set; }
 
     public void Request()
     {
@@ -158,7 +163,7 @@ public partial class PvpWindow : GameWindow
         UiKit.Label(_list, "Haftanın sıralaması" + (DateTime.TryParse(r.Week, System.Globalization.CultureInfo.InvariantCulture, out var hafta) ? $" ({hafta.ToString("d MMMM", UiKit.Tr)} haftası)" : ""), UiTheme.FontNormal, UiTheme.Accent);
         if (r.Top.Count == 0) UiKit.Label(_list, "Bu hafta henüz puan yok.", UiTheme.FontSmall, UiTheme.TextDim);
         foreach (var e in r.Top)
-            UiKit.Label(_list, $"{e.Rank}. {e.Name}  ·  {GameTexts.FactionName(e.Faction)}  ·  Sv {e.Level}  ·  {e.Points} puan",
-                UiTheme.FontSmall + 2, e.Rank <= 3 ? UiTheme.Accent : Colors.White);
+            _list.AddChild(new SiralamaSatiri(e.Rank, e.Name, e.Class, $"{GameTexts.FactionName(e.Faction)} · Sv {e.Level}",
+                UiKit.Sayi(e.Points) + " puan", e.Name == Client.World?.Character?.Name));
     }
 }

@@ -21,6 +21,7 @@ public partial class KahyaWindow : GameWindow
 
     public KahyaWindow() : base("Ödüller ve Görevler", new Vector2(1600, 940))
     {
+        Kisi("kahya");
         // Sayfanın tamamı tek parça kayar: kartların ve butonların üstünden de sürüklenebilir. Önce yalnız görev listesi
         // kendi küçük kutusunda kayıyordu; süreli ödül yazısı uzayınca pencere ekrandan taşıp alttaki buton görünmüyordu.
         var page = Scroll(Body);

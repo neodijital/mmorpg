@@ -8,6 +8,8 @@ using Mmo.Net.Proto;
 
 public static class CityDecor
 {
+    /// Fener modelinde asılı lambanın ortası (modelin kendi birimiyle).
+    public static readonly Vector3 FenerAlevi = new(0f, 2.05f, 0.85f);
     public const string LanternPath = "res://Doga/Sehir/fener.glb";
 
     public static void Build(Node3D parent, Vector2 city, float plazaR, float pathWidth, CityDef def, CastleDef castle,
@@ -79,6 +81,10 @@ public static class CityDecor
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             VisibilityRangeEnd = 260f,
         });
+        var alevler = new List<Vector3>();
+        foreach (var xf in xfs) alevler.Add(xf * FenerAlevi);
+        foreach (var a in alevler) YapayIsik.Fener(parent, a);
+        YapayIsik.Haleler(parent, "FenerHale", alevler);
         GD.Print($"[Şehir] fener: {xfs.Count}");
     }
 
