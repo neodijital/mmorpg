@@ -83,6 +83,8 @@ public partial class WorldBuilder
         for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }
 
+    bool _kurulmus;   // bu açılışta en az bir harita kuruldu (önbelleklerde onun dosyaları var)
+
     async Task Yukle(MapDef m)
     {
         _yukleniyor = true;
@@ -95,10 +97,13 @@ public partial class WorldBuilder
             await Kare(2);   // ekran görünsün
 
             _aktif = 0;
-            _built.Clear();
-            HaritalariSil();
-            await Kare(2);   // silinen düğümler gerçekten gitsin
-            await OnbellekleriBosalt();
+            if (_kurulmus)   // açılıştaki ilk harita: boşaltılacak bir şey yok, ~0,2 sn boşa beklenmez
+            {
+                _built.Clear();
+                HaritalariSil();
+                await Kare(2);   // silinen düğümler gerçekten gitsin
+                await OnbellekleriBosalt();
+            }
             long bos = saat.ElapsedMilliseconds;
 
             // Dosyalar arka planda okunur; kurulum bitene kadar elde tutulur ki yeniden okunmasın.
@@ -114,6 +119,7 @@ public partial class WorldBuilder
             GameUI.Instance?.Yukleme.Ilerle(0.85f);
             await Kare(2);
 
+            _kurulmus = true;
             if (_built.Add(m.Id)) BuildMap(m, Terrain.ForMap(m.Id));
             foreach (var sp in m.Spawns) MonsterView.OnYukle(sp.MonsterId);
             tut.Clear();
@@ -192,6 +198,23 @@ public partial class WorldBuilder
 
     static bool _okunuyor;
 
+    /// Yükleme ekranı açıkken bir karede okuma için en çok bu kadar beklenir (ms); ekran o sırada ~30 kare/sn akar.
+    const long OkumaPayiMs = 20;
+    static ulong _payKare;
+    static long _payBasi;
+
+    /// Dosyaların çoğu 1-5 ms'de okunur. Her dosyadan sonra kare beklenince (30 FPS'te 33 ms) yüklemenin çoğu boş geçiyordu:
+    /// yükleme ekranı açıkken aynı karede sıradaki dosyaya geçilir. Payı biten kare (false) çizime bırakılır.
+    static bool KaredeBekle()
+    {
+        if (!YuklemeEkraniAcik) return false;   // giriş ekranında ve oyunda akıcılık önce gelir
+        ulong kare = Engine.GetProcessFrames();
+        if (kare != _payKare) { _payKare = kare; _payBasi = System.Environment.TickCount64; }
+        if (System.Environment.TickCount64 - _payBasi >= OkumaPayiMs) return false;
+        System.Threading.Thread.Sleep(1);
+        return true;
+    }
+
     /// Bir dosyayı arka planda okur; dosyalar birer birer okunur (bkz. OnYukle). Bellekteyse ya da okunamazsa null.
     public static async Task<Resource> ArkadaOku(string yol)
     {
@@ -204,7 +227,7 @@ public partial class WorldBuilder
         try
         {
             while (ResourceLoader.LoadThreadedGetStatus(yol) == ResourceLoader.ThreadLoadStatus.InProgress)
-                await agac.ToSignal(agac, SceneTree.SignalName.ProcessFrame);
+                if (!KaredeBekle()) await agac.ToSignal(agac, SceneTree.SignalName.ProcessFrame);
             return ResourceLoader.LoadThreadedGetStatus(yol) == ResourceLoader.ThreadLoadStatus.Loaded ? ResourceLoader.LoadThreadedGet(yol) : null;
         }
         finally { _okunuyor = false; }
