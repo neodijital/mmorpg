@@ -370,12 +370,10 @@ def kul_kurdu(v):
 
 
 def kara_ayi(v):
-    """Kaya zırhlı, kan kırmızı gözlü kara ayı"""
-    v.boya((44, 38, 40), .85); v.boya((110, 84, 60), .6, yumusak(v.P3[..., 2], .82, 1.05)); r = v.r; tas = v.renk_yeri(v.gecis((64, 62, 66), (104, 102, 104), (140, 138, 136), benek=.5)); kemik = v.renk_yeri(v.gecis((150, 135, 105), (235, 226, 200)), 20, 32)
+    """Sırtı kaya zırhlı kara ayı"""
+    v.boya((44, 38, 40), .85); v.boya((110, 84, 60), .6, yumusak(v.P3[..., 2], .82, 1.05)); r = v.r; tas = v.renk_yeri(v.gecis((64, 62, 66), (104, 102, 104), (140, 138, 136), benek=.5))
     for k, z in (('tripo::Spine_0', 0), ('tripo::Spine_1', 1), ('tripo::Spine_2', 2), ('tripo::Head_0', 3)):
         for x in (-.26, -.09, .09, .26): p = v.yuzey(v.yer[k] + [x, 0, r.uniform(-.04, .04)], (x * 1.2, 1, 0)); v.kristal(p - [0, .10, 0], (x * 2.2, 1, -.35), r.uniform(.26, .38), r.uniform(.10, .13), k, tas, 6)
-    b = v.yer['tripo::Head_2']
-    for d in (-1, 1): v.boynuz(v.yuzey(b + [d * .07, -.06, .1], (0, 0, 1)) - [0, 0, .05], (d * .5, -.1, 1), .20, .028, 'tripo::Head_2', kemik, (0, .9, 0), halka=6)
 
 
 def orumcek_sirt(v, n=26, aralik=.085):
