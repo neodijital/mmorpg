@@ -134,3 +134,15 @@ stil_parla2_renk={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 6)
 }
+stil_vurus_yon={
+"type": "vec4",
+"value": Vector4(1, 0, 0, 0)
+}
+stil_vurus={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+stil_vurus_renk={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
