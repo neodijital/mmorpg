@@ -157,7 +157,7 @@ public partial class InventoryWindow : GameWindow
     }
 
     static readonly string[] TurSirasi =
-        { "iksir", "sc", "silah", "zirh", "kask", "eldiven", "cizme", "kemer", "kolye", "kupe", "yuzuk", "kostum", "binek", "parsomen" };
+        { "iksir", "sc", "silah", "zirh", "kask", "eldiven", "cizme", "kemer", "kolye", "kupe", "yuzuk", "kostum", "sureli", "parsomen" };
 
     static bool Once((string id, int adet, int arti) a, (string id, int adet, int arti) b)
     {
@@ -263,7 +263,7 @@ public partial class InventoryWindow : GameWindow
         string stored = GameDB.StoredCostumeText(Client.Inventory?.Items, idx); // çıkarılmış kostüm: bonusu seçilmiş, süresi işliyor
         if (it != null && it.Type == "iksir") acts.Add(("Kullan", () => Client.UseItem(idx)));
         // Kutular çantadan açılmaz: Hazinedar'a götürülür (TreasuryWindow).
-        else if (it != null && it.Type == "binek") acts.Add(("Bineği Öğren", () => Client.UseItem(idx)));
+        else if (it?.Timed != null) acts.Add((TimedUntil(it) != null ? $"Süreye {it.Timed.Days} gün ekle" : $"Kullan ({it.Timed.Days} gün başlar)", () => AskTimed(idx)));
         else if (it != null && it.Type == "sc") acts.Add(("Oku (60 dk buff)", () => Client.UseItem(idx))); // süre: genel.yaml → buff.sc_sure_dk
         else if (stored != null) acts.Add(("Giy", () => Client.WearCostume(idx, "")));
         else if (it?.Costume != null)
@@ -289,7 +289,7 @@ public partial class InventoryWindow : GameWindow
             acts.Add(("Tüccara Sat", () => Client.ShopSell(idx, count)));
         }
         // Pazar her yerden açılır (Menü → Pazar); tezgâh şehrin pazar meydanında kurulur.
-        if (OnSellToMarket != null && !kilitli && it?.Bound != true) acts.Add(("Pazara Koy", () => OnSellToMarket(idx)));
+        if (OnSellToMarket != null && !kilitli && stored == null && it?.Bound != true) acts.Add(("Pazara Koy", () => OnSellToMarket(idx)));
         bool nearSmith = !kilitli && (PlayerCombat.Instance?.NearNpc("demirci") ?? false);
         if (nearSmith && GameDB.Upgradable(it)) acts.Add(("Yükselt", () => GameUI.Instance?.Hud?.OpenSmith(idx)));
         else if (nearSmith && GameDB.Mergeable(it) && s.Plus < GameDB.MergeMax(it)) acts.Add(("Birleştir", () => GameUI.Instance?.Hud?.OpenSmith(idx)));
@@ -304,6 +304,21 @@ public partial class InventoryWindow : GameWindow
         foreach (var st in Client.Inventory.Items)
             if (st.ExpiresMs > 0 && GameDB.Item(st.ItemId)?.Costume?.Slot == slot) return true;
         return false;
+    }
+
+    DateTimeOffset? TimedUntil(ItemDef it) => GameDB.TimedUntil(Client.Mounts, it.Timed.Kind, it.Timed.Id);
+
+    /// Süreli binek ya da yardımcı kullanılmadan önce sorar: süre hemen başlar, eşya bir daha satılamaz.
+    void AskTimed(int idx)
+    {
+        string id = _slots[idx].ItemId;
+        if (GameDB.Item(id) is not { Timed: not null } it) return;
+        GameUI.Instance?.ShowConfirm(it.Name,
+            (TimedUntil(it) is { } t ? $"Şu anki süren: {GameDB.UntilText(t)}. Üstüne {it.Timed.Days} gün eklensin mi?" : $"Kullanılsın mı? {it.Timed.Days} günlük süre hemen başlar.") +
+            (it.Bound ? "" : "\nKullandıktan sonra pazarda satamazsın."), "Kullan", () =>
+            {
+                if (_slots[idx].ItemId == id) Client.UseItem(idx); // onay beklerken yuva değişmiş olabilir
+            });
     }
 
     /// Kostüm takılmadan önce sorar: seçilen bonus değişmez, süre hemen başlar.

@@ -47,16 +47,6 @@ func (w *World) applyGM(p *Player) {
 		w.recalc(p)
 		p.HP, p.MP = p.MaxHP, p.dv.MaxMP
 	}
-	for _, m := range w.data.Binek.Order {
-		if !slices.Contains(p.progress.Mounts, m.Kod) {
-			p.progress.Mounts = append(p.progress.Mounts, m.Kod)
-		}
-	}
-	for _, c := range w.data.Binek.CompOrder {
-		if !slices.Contains(p.progress.Yardimcilar, c.Kod) {
-			p.progress.Yardimcilar = append(p.progress.Yardimcilar, c.Kod)
-		}
-	}
 	p.dirty, p.stateDirty, p.mountDirty = true, true, true
 	w.log.Info("GM girdi", "isim", p.Name, "seviye", p.Level)
 }
@@ -68,6 +58,7 @@ const gmHelp = `GM komutları:
 /ver zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye
 /ver ejder — adında "ejder" geçenler; /ver can iksiri 100 ya da /ver tılsım x30 — sona adet yazılırsa o kadar verir
 /ver sc 100 — Atak, Defans ve Can SC (buff parşömeni) 100'er tane
+/ver doru at | kartal | peri — süreli binekler ve peri (süre kullanınca başlar)
 /temizle — çantayı boşaltır (takılı eşyalar kalır)
 /gold 1000000 — Gold'u ayarlar
 /elmas 1000 — hesabına mağaza parası ekler (eksi sayı düşürür); mağaza kapalıyken de GM görür ve dener

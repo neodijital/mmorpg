@@ -719,6 +719,7 @@ func (w *World) loadCombatState(p *Player, ch *store.Character) {
 	}
 	w.recalc(p)
 	p.progress = loadProgress(ch.Progress)
+	p.progress.surelendir(time.Now())
 	w.dinlen(p, time.Now())
 	w.migrateStatRule(p, fresh)
 	w.applyPvPTitle(p, time.Now())

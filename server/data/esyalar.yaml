@@ -2,7 +2,7 @@
 # tur: iksir | silah | zirh | kask | eldiven | cizme | yuzuk | kupe | kemer | kolye | parsomen | kutu | binek | sc | diger | kostum
 #      sc: buff parşömeni; buff alanı verdiği etkiyi yazar (sc_atak, sc_defans, sc_can; değerler genel.yaml → buff)
 #      kutu: yalnız şehirdeki Hazinedar'da açılır (çantada "Aç" yok), içinden çıkanlar kutular.yaml'da yazılı
-#      binek: bineğin mührü; çantada "Bineği Öğren" denince binek karaktere öğrenilir (binekler.yaml)
+#      sureli: süreli binek ya da yardımcı ("binek: at 30"); çantada "Kullan" denince süresi başlar (binekler.yaml)
 #      (yüzük ve küpeden ikişer tane takılır)
 # siniflar: giyebilecek sınıflar (yazmazsan herkes).
 # seviye: takma şartı DEĞİL (Yavuz kararı 26.12.2026: hiçbir eşyada seviye şartı olmaz). Yalnız iç değerdir: yükseltme
@@ -612,10 +612,6 @@ esyalar:
   - { kod: jungle_tasi_kirmizi, ad: Kırmızı Jungle Taşı, tur: kutu, yigin: 100, renk: "#d0302a", aciklama: "Hazinedar'da kır: içinden bir silah ya da takı çıkar. Nadir ve eşsiz eşya şansı yüksek." }
   - { kod: jungle_tasi_silver,  ad: Silver Jungle Taşı,  tur: kutu, yigin: 100, renk: "#d8dce4", aciklama: "Hazinedar'da kır: içinden bir silah ya da takı çıkar. En değerli taş: güçlü, nadir ve eşsiz eşya şansı en yüksek." }
 
-  # ---------------- Binek mühürleri (sadece kutulardan ve etkinlik ödüllerinden) ----------------
-  # Kullanınca binek karaktere kalıcı öğrenilir (binekler.yaml). fiyat 0: tüccara satılmaz, pazarda satılabilir.
-  - { kod: at_muhru,  ad: Doru At Mührü,      tur: binek, nadir: true, kaynak: kutu, renk: "#b5651d", aciklama: "Bineği Öğren: Doru At bineğini öğrenirsin (Menü → Binek). Yürüme hızının 1,6 katı." }
-  - { kod: ayi_muhru, ad: Koşucu Kartal Mührü, tur: binek, nadir: true, kaynak: kutu, renk: "#8b5a2b", aciklama: "Bineği Öğren: Koşucu Kartal bineğini öğrenirsin (Menü → Binek). Yürüme hızının 1,5 katı." }
 
   # ---------------- Eşsiz eşyalar (sadece kutulardan, çok küçük şansla) ----------------
   - kod: yildiz_tasi_yuzugu
@@ -701,8 +697,22 @@ esyalar:
   # (30 günlük olanı mağazada satılır: magaza.yaml; Yavuz isteği 23.12.2026).
   - { kod: warie_kaski_7, ad: Warie Kaskı (7 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: cark, model: kask_warie, renk: "#b98cff", aciklama: "Gerçek kaskının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 7 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
   - { kod: warie_zirhi_7, ad: Warie Zırhı (7 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: cark, model: zirh_warie, renk: "#b98cff", aciklama: "Gövdeyi, kolları ve ayakları kaplar, gerçek zırhının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 7 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
-  - { kod: warie_kaski_30, ad: Warie Kaskı (30 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: magaza, model: kask_warie, renk: "#b98cff", aciklama: "Gerçek kaskının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 30 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
-  - { kod: warie_zirhi_30, ad: Warie Zırhı (30 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: magaza, model: zirh_warie, renk: "#b98cff", aciklama: "Gövdeyi, kolları ve ayakları kaplar, gerçek zırhının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 30 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
+  - { kod: warie_kaski_30, ad: Warie Kaskı (30 gün), tur: kostum, seviye: 1, nadir: true, kaynak: magaza, model: kask_warie, renk: "#b98cff", aciklama: "Gerçek kaskının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 30 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
+  - { kod: warie_zirhi_30, ad: Warie Zırhı (30 gün), tur: kostum, seviye: 1, nadir: true, kaynak: magaza, model: zirh_warie, renk: "#b98cff", aciklama: "Gövdeyi, kolları ve ayakları kaplar, gerçek zırhının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 30 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
+
+  # ---------------- Süreli binek ve yardımcı (Yavuz kararı 26.12.2026: oyunda kalıcı binek yok) ----------------
+  # tur: sureli → çantada durur, "Kullan" denince süresi başlar. Süresi işleyen aynı binek/yardımcı varsa üstüne eklenir.
+  # Mağazadan alınan bağlı değildir: kullanılana kadar pazarda, takasta, postada el değiştirir; 30 günlük kostüm de öyle,
+  # takılınca (süresi başlayınca) karaktere bağlanır. Kutudan çıkan binek karaktere bağlıdır, satılamaz (Yavuz, 26.12.2026).
+  - { kod: isik_perisi_30,   ad: Işık Perisi (30 gün),   tur: sureli, yardimci: peri 30, nadir: true, kaynak: magaza, renk: "#9fe8ff", aciklama: "Kullanınca 30 günlük süresi başlar. Çağrılıyken 14 m içindeki sandıklarını senin yerine toplar." }
+  - { kod: doru_at_7,       ad: Doru At (7 gün),       tur: sureli, binek: at 7,  bagli: true, kaynak: kutu, renk: "#b5651d", aciklama: "Kullanınca 7 günlük süresi başlar. Yürüme hızının 1,6 katı." }
+  - { kod: doru_at_15,       ad: Doru At (15 gün),       tur: sureli, binek: at 15,  nadir: true, bagli: true, kaynak: kutu, renk: "#b5651d", aciklama: "Kullanınca 15 günlük süresi başlar. Yürüme hızının 1,6 katı." }
+  - { kod: doru_at_30_bagli,       ad: "Doru At (30 gün, bağlı)",       tur: sureli, binek: at 30,  nadir: true, bagli: true, kaynak: kutu, renk: "#b5651d", aciklama: "Kullanınca 30 günlük süresi başlar. Yürüme hızının 1,6 katı." }
+  - { kod: doru_at_30,       ad: Doru At (30 gün),       tur: sureli, binek: at 30,  nadir: true, kaynak: magaza, renk: "#b5651d", aciklama: "Kullanınca 30 günlük süresi başlar. Yürüme hızının 1,6 katı." }
+  - { kod: kosucu_kartal_7, ad: Koşucu Kartal (7 gün), tur: sureli, binek: ayi 7, bagli: true, kaynak: kutu, renk: "#8b5a2b", aciklama: "Kullanınca 7 günlük süresi başlar. Yürüme hızının 1,5 katı." }
+  - { kod: kosucu_kartal_15, ad: Koşucu Kartal (15 gün), tur: sureli, binek: ayi 15, nadir: true, bagli: true, kaynak: kutu, renk: "#8b5a2b", aciklama: "Kullanınca 15 günlük süresi başlar. Yürüme hızının 1,5 katı." }
+  - { kod: kosucu_kartal_30_bagli, ad: "Koşucu Kartal (30 gün, bağlı)", tur: sureli, binek: ayi 30, nadir: true, bagli: true, kaynak: kutu, renk: "#8b5a2b", aciklama: "Kullanınca 30 günlük süresi başlar. Yürüme hızının 1,5 katı." }
+  - { kod: kosucu_kartal_30, ad: Koşucu Kartal (30 gün), tur: sureli, binek: ayi 30, nadir: true, kaynak: magaza, renk: "#8b5a2b", aciklama: "Kullanınca 30 günlük süresi başlar. Yürüme hızının 1,5 katı." }
 
   # ---------------- Unutulmuş Mahzen: yalnız zindan ödülünden çıkan silah ve takılar (Yavuz isteği 25.12.2026) ----------------
   # Yavuz: "sadece bu zindana özel 5 sınıfa ait silah ... en güçlü silah olmasın ... bonusları farklı". Sayılar Claude

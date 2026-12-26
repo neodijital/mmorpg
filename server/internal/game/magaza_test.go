@@ -91,19 +91,34 @@ func TestStoreBuyItemsAndTimed(t *testing.T) {
 	if len(p.pendingNotes) != 0 {
 		t.Fatalf("not hemen yazılmalı: %v", p.pendingNotes)
 	}
+	use := func(id string) {
+		t.Helper()
+		for i := range p.inv.Slots {
+			if p.inv.Slots[i].ID == id {
+				w.handleUseItem(p, &pb.UseItemRequest{Slot: int32(i)})
+				return
+			}
+		}
+		t.Fatal(id + " çantada yok")
+	}
 	now := time.Now()
 	buy(t, w, p, c, "peri_30")
+	if p.inv.Count("isik_perisi_30") != 1 || w.ownsCompanion(p, "peri") {
+		t.Fatal("peri çantaya gelmeli, süresi kullanınca başlamalı")
+	}
+	use("isik_perisi_30")
 	if d := w.timedUntil(p, timedComp, "peri", now).Sub(now); d < 720*time.Hour-time.Minute || d > 720*time.Hour+time.Minute {
 		t.Fatalf("peri 30 gün olmalı: %v", d)
 	}
 	buy(t, w, p, c, "peri_30")
-	if d := w.timedUntil(p, timedComp, "peri", now).Sub(now); d < 1440*time.Hour-time.Minute || d > 1440*time.Hour+time.Minute {
-		t.Fatalf("ikinci alış üstüne eklenmeli: %v", d)
+	use("isik_perisi_30")
+	if d := w.timedUntil(p, timedComp, "peri", now).Sub(now); p.inv.Count("isik_perisi_30") != 0 || d < 1440*time.Hour-time.Minute || d > 1440*time.Hour+time.Minute {
+		t.Fatalf("ikincisi üstüne eklenmeli: %v", d)
 	}
 	// Aynı teslimat sonraki girişte yeniden okunsa da ikinci kez verilmez.
-	w.applyDeliveries(p, []store.Delivery{{ID: f.next, ItemID: "yardimci:peri", Count: 30}})
-	if d := w.timedUntil(p, timedComp, "peri", now).Sub(now); d > 1441*time.Hour {
-		t.Fatalf("aynı teslimat iki kez verildi: %v", d)
+	w.applyDeliveries(p, []store.Delivery{{ID: f.next, ItemID: "isik_perisi_30", Count: 1}})
+	if n := p.inv.Count("isik_perisi_30"); n != 0 {
+		t.Fatalf("aynı teslimat iki kez verildi: %d", n)
 	}
 	if r := buy(t, w, p, c, "peri_30"); r.Result == pb.ResultCode_OK || r.BalanceKnown || f.balance != 280 {
 		t.Fatalf("para yetmeyince alınmamalı: %+v, %d", r, f.balance)
@@ -123,10 +138,6 @@ func TestStoreRefusals(t *testing.T) {
 	w.handleStoreBuy(p, 1, &pb.StoreBuyRequest{ProductId: "can_sc_10", Price: 1})
 	if r := storePacket(t, c, (*pb.Envelope).GetStoreBuyResp); r.Result == pb.ResultCode_OK || !strings.Contains(r.Message, "Fiyat") {
 		t.Fatalf("eski fiyatla alınmamalı: %+v", r)
-	}
-	p.progress.Yardimcilar = []string{"peri"}
-	if r := buy(t, w, p, c, "peri_30"); r.Result == pb.ResultCode_OK {
-		t.Fatal("kalıcı olarak sahip olunan alınmamalı")
 	}
 	w.storeBusy[p.char.AccountID] = true
 	if r := buy(t, w, p, c, "can_sc_10"); r.Result != pb.ResultCode_ERR_COOLDOWN {

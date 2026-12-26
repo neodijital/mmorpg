@@ -183,10 +183,7 @@ public partial class KahyaWindow : GameWindow
             string name = TimedName(t);
             string what = t.Kind == "yardimci" ? "Binek gibi çağrılır, yanında uçar ve sandıklarını kendisi toplar." : "Menü → Binek'ten binilir.";
             var until = GameDB.TimedUntil(Client.Mounts, t.Kind, t.Id);
-            bool permanent = t.Kind == "yardimci" ? Client.Mounts?.Companions.Contains(t.Id) == true && until == null
-                                                    : Client.Mounts?.Owned.Contains(t.Id) == true && until == null;
             string state = until != null ? $"[color=#8fe388]Sende, son aktif: {GameDB.UntilText(until.Value)}[/color]"
-                : permanent ? "[color=#8fe388]Sende kalıcı olarak var.[/color]"
                 : $"[color=#a0a4ad]Alınca {t.Days} gün denersin (bir kez).[/color]";
             s += $"\n[color=#9fe8ff]{name}[/color] ({t.Days} gün): {what} {state}";
         }

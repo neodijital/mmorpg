@@ -48,7 +48,7 @@ func TestSpendStoreDB(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			_, ds, err := s.SpendStore(ctx, acc, 300, "peri_30", []Delivery{{CharacterID: char, ItemID: "yardimci:peri", Count: 30, Reason: "Mağaza"}})
+			_, ds, err := s.SpendStore(ctx, acc, 300, "peri_30", []Delivery{{CharacterID: char, ItemID: "isik_perisi_30", Count: 1, Reason: "Mağaza"}})
 			mu.Lock()
 			defer mu.Unlock()
 			switch {
@@ -66,7 +66,7 @@ func TestSpendStoreDB(t *testing.T) {
 		t.Fatalf("satılan %d, geri çevrilen %d, bakiye %d", sold, refused, n)
 	}
 	ds, err := s.DeliveriesFor(ctx, char)
-	if err != nil || len(ds) != 2 || ds[0].ItemID != "yardimci:peri" || ds[0].Count != 30 {
+	if err != nil || len(ds) != 2 || ds[0].ItemID != "isik_perisi_30" || ds[0].Count != 1 {
 		t.Fatalf("iki teslimat olmalı: %+v %v", ds, err)
 	}
 	var moves int

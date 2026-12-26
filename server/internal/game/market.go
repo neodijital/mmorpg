@@ -88,7 +88,7 @@ func (w *World) handleMarketList(p *Player, seq uint32, req *pb.MarketListReques
 	case slot < 0 || slot >= len(p.inv.Slots) || p.inv.Slots[slot].ID == "" || count < 1 || count > p.inv.Slots[slot].Count:
 		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_BAD_REQUEST, "geçersiz eşya veya adet"))
 		return
-	case w.bound(p.inv.Slots[slot].ID):
+	case w.bound(p.inv.Slots[slot]):
 		w.marketResp(p, seq, listResp(pb.ResultCode_ERR_BAD_REQUEST, boundMsg))
 		return
 	case p.inv.Slots[slot].Lock:
@@ -346,9 +346,7 @@ func (w *World) applyDeliveries(p *Player, ds []store.Delivery) {
 		if w.delivered[d.ID] {
 			continue // az önceki girişte verildi, silme işlemi daha veritabanına yazılmamış
 		}
-		if tr, ok := timedDelivery(d); ok {
-			w.addTimed(p, tr, time.Now())
-		} else if d.ItemID != "" {
+		if d.ItemID != "" {
 			d.ItemID = gamedata.MigrateItemIDFor(d.ItemID, w.data.Classes[p.Class].Kod)
 			if w.data.Items[d.ItemID] == nil {
 				done = append(done, d.ID) // eşya veri dosyasından silinmiş

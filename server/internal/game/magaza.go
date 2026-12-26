@@ -4,9 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"slices"
 	"strconv"
-	"strings"
 	"time"
 
 	"mmo/internal/gamedata"
@@ -88,7 +86,7 @@ func (w *World) handleStoreInfo(p *Player, seq uint32) {
 	for i := range s.Urunler {
 		u := &s.Urunler[i]
 		m := &pb.StoreProduct{Id: u.Kod, Name: u.Ad, Section: u.Bolum, Price: u.Fiyat, Description: u.Aciklama,
-			Items: itemStacks(u.Items), Owned: w.storeOwned(p, u)}
+			Items: itemStacks(u.Items)}
 		if u.Timed != nil {
 			m.Timed = timedRewardsPB([]gamedata.TimedReward{*u.Timed})[0]
 		}
@@ -106,15 +104,6 @@ func (w *World) handleStoreInfo(p *Player, seq uint32) {
 		st.Balance = n
 		send(charID)
 	})
-}
-
-// storeOwned: ürünün bineği/yardımcısı karakterde kalıcı olarak var.
-func (w *World) storeOwned(p *Player, u *gamedata.ShopProduct) bool {
-	if u.Timed == nil {
-		return false
-	}
-	_, permanent, _ := w.timedInfo(p, *u.Timed)
-	return permanent
 }
 
 func (w *World) handleStoreBuy(p *Player, seq uint32, req *pb.StoreBuyRequest) {
@@ -141,9 +130,6 @@ func (w *World) handleStoreBuy(p *Player, seq uint32, req *pb.StoreBuyRequest) {
 	case p.duel != nil:
 		fail(pb.ResultCode_ERR_BAD_REQUEST, "Düello maçında alışveriş yapılmaz.")
 		return
-	case w.storeOwned(p, u):
-		fail(pb.ResultCode_ERR_BAD_REQUEST, u.Ad+" zaten kalıcı olarak sende.")
-		return
 	case !p.inv.Space(w.data, u.Items):
 		fail(pb.ResultCode_ERR_INVENTORY_FULL, "Çantanda yer yok. Yer açıp tekrar dene.")
 		return
@@ -153,10 +139,6 @@ func (w *World) handleStoreBuy(p *Player, seq uint32, req *pb.StoreBuyRequest) {
 	for _, ic := range u.Items {
 		ds = append(ds, store.Delivery{CharacterID: charID, ItemID: ic.Item, Count: ic.Count, Reason: reason})
 		reason = "" // çok eşyalı üründe tek satır yazılır
-	}
-	if u.Timed != nil {
-		ds = []store.Delivery{{CharacterID: charID, ItemID: timedKey(u.Timed.Kind, u.Timed.ID), Count: u.Timed.Days,
-			Reason: fmt.Sprintf("Mağaza: %s, %d gün. Menü → Binek'ten çağır", u.Ad, u.Timed.Days)}}
 	}
 	type result struct {
 		balance int64
@@ -239,39 +221,19 @@ func (w *World) handleStorePurchase(p *Player, seq uint32, req *pb.StorePurchase
 	})
 }
 
-// timedInfo: süreli ürünün adı ve karakterde kalıcı olarak var mı. ok false: böyle bir binek/yardımcı yok.
-func (w *World) timedInfo(p *Player, tr gamedata.TimedReward) (name string, permanent, ok bool) {
-	switch tr.Kind {
-	case timedMount:
-		if m := w.data.Binek.ByKod[tr.ID]; m != nil {
-			return m.Ad, slices.Contains(p.progress.Mounts, tr.ID), true
-		}
-	case timedComp:
-		if c := w.data.Binek.CompByKod[tr.ID]; c != nil {
-			return c.Ad, slices.Contains(p.progress.Yardimcilar, tr.ID), true
-		}
-	}
-	return "", false, false
-}
-
-// timedDelivery: süreli binek/yardımcı teslimatı mı (item_id "binek:at", count gün). Eşya kodlarında ":" olmaz.
-func timedDelivery(d store.Delivery) (gamedata.TimedReward, bool) {
-	kind, id, ok := strings.Cut(d.ItemID, ":")
-	return gamedata.TimedReward{Kind: kind, ID: id, Days: d.Count}, ok
-}
-
-// addTimed, satın alınan süreyi ekler: süre hâlâ işliyorsa üstüne biner.
-func (w *World) addTimed(p *Player, tr gamedata.TimedReward, now time.Time) {
-	if _, _, ok := w.timedInfo(p, tr); !ok {
-		w.log.Error("teslimattaki binek/yardımcı yok", "oyuncu", p.Name, "tur", tr.Kind, "kod", tr.ID)
+// useTimedItem: çantadaki süreli binek/yardımcı kullanıldı; süresi şimdi başlar, zaten işliyorsa üstüne eklenir.
+func (w *World) useTimedItem(p *Player, slot int, it *gamedata.Item) {
+	name, ok := w.timedName(*it.Timed)
+	if !ok {
 		return
 	}
-	if p.progress.Sureli == nil {
-		p.progress.Sureli = map[string]int64{}
-	}
-	key := timedKey(tr.Kind, tr.ID)
-	p.progress.Sureli[key] = max(p.progress.Sureli[key], now.UnixMilli()) + int64(tr.Days)*24*time.Hour.Milliseconds()
-	p.mountDirty = true
+	p.inv.Take(slot, 1)
+	p.invDirty, p.mountDirty = true, true
+	until := p.progress.startTimed(it.Timed.Kind, it.Timed.ID, it.Timed.Days, time.Now())
+	w.sendSystem(p, fmt.Sprintf("%s %s'e kadar senin. Menü → Binek'ten çağırabilirsin.", name,
+		time.UnixMilli(until).In(istanbul).Format("02.01.2006 15:04")))
+	w.log.Info("süreli eşya kullanıldı", "oyuncu", p.Name, "esya", it.Kod)
+	w.saveAsync(p)
 }
 
 // gmStore: /elmas 1000.

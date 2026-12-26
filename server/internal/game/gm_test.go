@@ -14,8 +14,8 @@ func TestGMCharacter(t *testing.T) {
 		t.Fatalf("GM en üst seviyede girmeli: gm=%v seviye=%d", p.gm, p.Level)
 	}
 	for _, m := range w.data.Binek.Order {
-		if !w.ownsMount(p, m.Kod) {
-			t.Fatalf("GM %s bineğine sahip olmalı", m.Kod)
+		if w.ownsMount(p, m.Kod) {
+			t.Fatalf("GM'in de kalıcı bineği olmamalı: %s", m.Kod)
 		}
 	}
 	// Bütün silahlar: çanta dolana kadar, sonra /temizle ile sıradakiler.
