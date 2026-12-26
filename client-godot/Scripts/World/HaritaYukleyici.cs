@@ -83,6 +83,8 @@ public partial class WorldBuilder
         for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }
 
+    bool _kurulmus;   // bu açılışta en az bir harita kuruldu (önbelleklerde onun dosyaları var)
+
     async Task Yukle(MapDef m)
     {
         _yukleniyor = true;
@@ -95,10 +97,13 @@ public partial class WorldBuilder
             await Kare(2);   // ekran görünsün
 
             _aktif = 0;
-            _built.Clear();
-            HaritalariSil();
-            await Kare(2);   // silinen düğümler gerçekten gitsin
-            await OnbellekleriBosalt();
+            if (_kurulmus)   // açılıştaki ilk harita: boşaltılacak bir şey yok, ~0,2 sn boşa beklenmez
+            {
+                _built.Clear();
+                HaritalariSil();
+                await Kare(2);   // silinen düğümler gerçekten gitsin
+                await OnbellekleriBosalt();
+            }
             long bos = saat.ElapsedMilliseconds;
 
             // Dosyalar arka planda okunur; kurulum bitene kadar elde tutulur ki yeniden okunmasın.
@@ -114,6 +119,7 @@ public partial class WorldBuilder
             GameUI.Instance?.Yukleme.Ilerle(0.85f);
             await Kare(2);
 
+            _kurulmus = true;
             if (_built.Add(m.Id)) BuildMap(m, Terrain.ForMap(m.Id));
             foreach (var sp in m.Spawns) MonsterView.OnYukle(sp.MonsterId);
             tut.Clear();
