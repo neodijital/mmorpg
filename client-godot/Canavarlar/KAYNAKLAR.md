@@ -233,3 +233,10 @@ Adımlar Yeni Taş Dev ile aynı; farklar:
 - `canavar_silah.py`: `Silah/` klasöründeki 700 üçgenlik silahlar (oyuncu silahlarından küçültüldü). `MonsterView.SilahTak` elin parmak
   kemiklerinden yön bulup takar; ölünce silah yere düşer.
 - `zirh_yont.py` bu modellerde 10 GB'a kadar bellek ister: teker teker çalıştır, o sırada oyunu açma.
+
+## varyant.py ile üretilen modeller (26.12.2026)
+
+Aynı modeli renk değiştirerek paylaşan 41 yaratığın artık kendi modeli var. Hepsi buradaki bir modelden, kredi harcamadan üretilir:
+`python tools/tripo/varyant.py client-godot/Canavarlar <kod>`. Hangi yaratığın hangi modelden, hangi parçalarla çıktığı
+`tools/tripo/varyant_tarif.py` içindedir. İskelet ve klipler kaynak modelinkiyle aynıdır; kaynak modelin klibi değişirse varyantı da yeniden üret.
+Yeni .glb'nin doku ayarları (`compress/mode=2`, mipmap, normal haritası işareti) elle açılır, `.github/scripts/doku-denetim.py` denetler.
