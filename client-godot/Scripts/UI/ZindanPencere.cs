@@ -13,6 +13,7 @@ public partial class ZindanPencere : GameWindow
     readonly Button _gir, _cik;
     readonly VBoxContainer _liste;
     DungeonInfo _b;
+    Texture2D _resim;   // alanda durur: yerel değişkende kalsa çöp toplayıcı bırakır, resim bembeyaz çizilir
 
     public ZindanPencere() : base("Zindan", new Vector2(1200, 900))
     {
@@ -24,7 +25,7 @@ public partial class ZindanPencere : GameWindow
         // Arkada mahzenin resmi; yazıların altı koyu, sağa doğru açılır.
         kart.Draw += () =>
         {
-            if (ResimliKart.HaritaResmi(12) is not { } resim) return;
+            if ((_resim ??= ResimliKart.HaritaResmi(12)) is not { } resim) return;
             var r = new Rect2(3, 3, kart.Size.X - 6, kart.Size.Y - 6);
             ResimliKart.Doldur(kart, resim, r, new Color(0.95f, 0.95f, 1f));
             var (sol, sag) = (new Color(0.03f, 0.04f, 0.07f, 0.92f), new Color(0.03f, 0.04f, 0.07f, 0.25f));
