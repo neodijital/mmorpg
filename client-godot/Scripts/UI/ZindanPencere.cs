@@ -39,7 +39,7 @@ public partial class ZindanPencere : GameWindow
         _engel = UiKit.Label(Body, "", UiTheme.FontSmall, new Color(1f, 0.6f, 0.52f));
         _engel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _liste = Scroll(Body);
-        Action<DungeonInfo> g = b => { _b = b; Yenile(); };
+        Action<DungeonInfo> g = b => { _b = b; BilgiyiYaz(); };
         Listen(c => c.OnDungeonInfo += g, c => c.OnDungeonInfo -= g);
     }
 
@@ -75,11 +75,11 @@ public partial class ZindanPencere : GameWindow
                 "Yaratıklar: arada Upgrade Scroll düşürür, en çok Mezar Şövalyeleri.",
                 $"Hak: günde {d.DailyRewards} kez ödül alınır. Sonra da oynanır; yaratıkların XP'si ve Gold'u sürer, kutu çıkmaz."));
         }
-        Yenile();
+        BilgiyiYaz();
     }
 
     /// Sunucudan gelen bilgi: düğmeler silinmeden yazılar yenilenir (basılan düğme yok olmasın).
-    void Yenile()
+    void BilgiyiYaz()
     {
         if (!Visible) return;
         var b = _b;
