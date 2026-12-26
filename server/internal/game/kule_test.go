@@ -150,6 +150,35 @@ func TestKuleAkisi(t *testing.T) {
 	}
 }
 
+func TestKuleYeniden(t *testing.T) {
+	w := testWorld()
+	p := zindanPlayer(t, w, 1, "Nobetci", 30)
+	x0, z0 := p.X, p.Z
+	k, now := kuleGir(t, w, p)
+	kuleTemizle(w, k, now)
+	w.handleTowerLeave(p) // sonuç ekranı
+	w.handleTowerEnter(p) // yeniden çık
+	k2 := w.kuleOf(p)
+	if k2 == nil || k2 == k || k2.inst != p.inst || k2.phase != kuleHazirlik || len(k2.boons) != 0 || k2.rekor != 1 {
+		t.Fatalf("aynı yerde baştan başlamalı: %+v", k2)
+	}
+	now = time.Now().Add(time.Duration(w.data.Kule.HazirlikSn+1) * time.Second)
+	k2.son = now
+	w.updateKuleler(now)
+	if len(w.kuleler) != 1 || k2.phase != kuleDovus || len(k2.mobs) == 0 || !w.walkable(k2.mobs[0].X, k2.mobs[0].Z) {
+		t.Fatalf("ikinci çıkış sürmeli: %d kule, evre %d", len(w.kuleler), k2.phase)
+	}
+	kuleTemizle(w, k2, now)
+	if k2.cleared != 1 {
+		t.Fatal("ikinci çıkışta kat temizlenmeli")
+	}
+	w.handleTowerLeave(p)
+	w.handleTowerLeave(p)
+	if w.kuleOf(p) != nil || p.inst != 0 || dist2(p.X, p.Z, x0, z0) > 25 {
+		t.Error("geldiği yere dönmeli")
+	}
+}
+
 func TestKuleKopma(t *testing.T) {
 	w := testWorld()
 	p := zindanPlayer(t, w, 1, "Kopan", 30)

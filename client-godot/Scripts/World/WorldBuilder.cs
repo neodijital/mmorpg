@@ -138,6 +138,7 @@ public partial class WorldBuilder : Node3D
     void BuildMap(Mmo.Net.Proto.MapDef m, TerrainMap terrain)
     {
         if (ZindanSahnesi.Mi(m.Id)) { ZindanSahnesi.Kur(this, m); return; }   // kapalı zindan: kendi zemini ve duvarları
+        if (KuleSahnesi.Mi(m.Id)) { KuleSahnesi.Kur(this, m); return; }       // Nöbet Kulesi: bulutların üstünde yuvarlak tepe
         var area = new Rect2(m.Min.X, m.Min.Z, m.Max.X - m.Min.X, m.Max.Z - m.Min.Z);
         var ground = GameDB.ParseColor(m.GroundColor, new Color(0.27f, 0.42f, 0.21f));
         var th = Nature.ThemeFor(m.Id, ground);

@@ -10,7 +10,7 @@ using Mmo.Net.Proto;
 
 public partial class OneriKarti : PanelContainer
 {
-    public Action OnStats;
+    public Action OnStats, OnKule;
 
     readonly EsyaResmi _resim;
     readonly RichTextLabel _yazi;
@@ -24,7 +24,7 @@ public partial class OneriKarti : PanelContainer
 
     static GameClient Client => NetworkManager.Instance.Client;
 
-    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan", "canta", "al:…", "iksir:…", "odul", "kutu", "binek"; yoksa boş) ve düğmesi.
+    /// Denemeler için: gösterilen önerinin anahtarı ("esya:…", "puan", "canta", "al:…", "iksir:…", "odul", "kutu", "kule", "binek"; yoksa boş) ve düğmesi.
     public string Anahtar => Visible ? _anahtar : "";
     public Button Dugme => _yap;
 
@@ -62,6 +62,8 @@ public partial class OneriKarti : PanelContainer
     {
         _kapatilan.Clear();
         _puanKapali = _alKapali = -1;
+        _kule = null;
+        _kuleSor = 0;
         Visible = false;
         _anahtar = "";
     }
@@ -129,10 +131,38 @@ public partial class OneriKarti : PanelContainer
             Visible = true;
             return;
         }
-        if (Yol(me)) return;
+        if (!Client.InTower && (Yol(me) || Kule(me))) return;
         Visible = false;
         _anahtar = "";
     }
+
+    // ---------------- Nöbet Kulesi ----------------
+
+    TowerInfo _kule;
+    double _kuleSor;   // bilgi bu andan önce yeniden istenmez (sn)
+
+    /// Bugün kuleye hiç çıkmamış oyuncuya, dövüşmezken ve yolda değilken bir kez hatırlatır.
+    bool Kule(PlayerState me)
+    {
+        if (KuleSahnesi.Tarif is not { } d || me.Level < d.MinLevel || _kapatilan.Contains("kule")) return false;
+        if ((OtoYuruyus.Instance?.Aktif ?? false) || (PlayerCombat.Instance?.Attacking ?? false)) return _anahtar == "kule" && Visible;
+        double simdi = Time.GetTicksMsec() / 1000.0;
+        if (_kule == null)
+        {
+            // Oyuna girer girmez değil: önce öbür öneriler görünsün.
+            if (_kuleSor == 0) _kuleSor = simdi + 20;
+            else if (simdi >= _kuleSor) { _kuleSor = simdi + 60; Client.TowerInfoReq(); }
+            return false;
+        }
+        if (_kule.TodayFloor > 0 || _kule.Blocked != "") return false;
+        return _kule.BestFloor == 0
+            ? Goster("kule", "Nöbet Kulesi açık", "Tek başına çık, sandıkları al", "Bak", () => OnKule?.Invoke())
+            : Goster("kule", "Bugün nöbet tutmadın", $"Rekorun {_kule.BestFloor}. kat", "Bak", () => OnKule?.Invoke());
+    }
+
+    public override void _EnterTree() => Client.OnTowerInfo += KuleBilgisi;
+    public override void _ExitTree() => Client.OnTowerInfo -= KuleBilgisi;
+    void KuleBilgisi(TowerInfo b) => _kule = b;
 
     // ---------------- Yol gösteren öneriler ----------------
 

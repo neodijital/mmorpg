@@ -52,6 +52,7 @@ public partial class HudScreen
         _gOyuncu.AddChild(Oneri);
         UiKit.Corner(Oneri, 0f, 0f, new Vector2(20, 16 + InfoH + 10 + 106 + 10), new Vector2(InfoW, 0));
         Oneri.OnStats = () => { CloseWindows(); Stats.Open(); };
+        Oneri.OnKule = () => KuleWin.Request();
         _touch.Blockers.Add(Oneri);
 
         Kutlama = UiKit.Fill(new Kutlama { Name = "Kutlama" });

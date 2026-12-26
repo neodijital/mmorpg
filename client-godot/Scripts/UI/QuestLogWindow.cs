@@ -1,4 +1,4 @@
-// Görevler penceresi (Menü → Görevler): beş sekme. Hikâye (QuestLogWindow.Hikaye.cs): Güneş Mührü ve bölümler;
+// Görevler penceresi (Menü → Görevler): altı sekme. Haftalık (QuestLogWindow.Haftalik.cs): haftanın hedefleri. Hikâye (QuestLogWindow.Hikaye.cs): Güneş Mührü ve bölümler;
 //   Yaratıklar (QuestLogWindow.Yaratiklar.cs): defter; Başarımlar (QuestLogWindow.Basarimlar.cs): puan ve unvanlar.
 //   Harita Görevleri: her haritanın tek seferlik görev zinciri (bölüm). Her bölümün sıradaki görevi, ipucu,
 //     ilerleme ve ödül; bitince ödül kendiliğinden verilir. Seviye yetmeyen görev kilitli görünür.
@@ -16,8 +16,8 @@ public partial class QuestLogWindow : GameWindow
     VBoxContainer _list;
     Label _reset;
     bool _near;
-    enum Sekme { Harita, Gunluk, Hikaye, Yaratiklar, Basarimlar }
-    readonly Button[] _tabs = new Button[5];
+    enum Sekme { Harita, Gunluk, Haftalik, Hikaye, Yaratiklar, Basarimlar }
+    readonly Button[] _tabs = new Button[6];
     Sekme _sekme;
     bool _daily => _sekme == Sekme.Gunluk;
 
@@ -28,11 +28,11 @@ public partial class QuestLogWindow : GameWindow
     {
         var tabs = new HBoxContainer();
         Body.AddChild(tabs);
-        string[] names = { "Harita Görevleri", "Günlük Görevler", "Hikâye", "Yaratıklar", "Başarımlar" };
+        string[] names = { "Harita", "Günlük", "Haftalık", "Hikâye", "Yaratıklar", "Başarımlar" };
         for (int i = 0; i < _tabs.Length; i++)
         {
             var s = (Sekme)i;
-            _tabs[i] = UiKit.Button(tabs, names[i], () => { if (s == Sekme.Yaratiklar) OpenBeasts(); else if (s == Sekme.Basarimlar) OpenAchievements(); else { _sekme = s; Refresh(); } }, null, UiTheme.FontNormal, 76);
+            _tabs[i] = UiKit.Button(tabs, names[i], () => { if (s == Sekme.Yaratiklar) OpenBeasts(); else if (s == Sekme.Basarimlar) OpenAchievements(); else if (s == Sekme.Haftalik) OpenWeekly(); else { _sekme = s; Refresh(); } }, null, UiTheme.FontNormal, 76);
             _tabs[i].SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
         _summary = UiKit.Label(Body, "", UiTheme.FontSmall, UiTheme.TextDim);
@@ -83,9 +83,9 @@ public partial class QuestLogWindow : GameWindow
         _summary.Visible = _reset.Visible = true;
         ClearChildren(_list);
         for (int i = 0; i < _tabs.Length; i++) UiKit.SetButtonColor(_tabs[i], i == (int)_sekme ? UiTheme.AccentDark : UiTheme.Button);
-        _tabs[2].Visible = GameDB.Hikaye != null;   // eski sunucu
-        _tabs[3].Visible = defter;
-        _tabs[4].Visible = GameDB.Basarimlar.Count > 0;
+        _tabs[3].Visible = GameDB.Hikaye != null;   // eski sunucu
+        _tabs[4].Visible = defter;
+        _tabs[5].Visible = GameDB.Basarimlar.Count > 0;
         if (st == null)
         {
             _summary.Text = "";
@@ -106,6 +106,11 @@ public partial class QuestLogWindow : GameWindow
         if (_sekme == Sekme.Basarimlar)
         {
             RefreshAchievements();
+            return;
+        }
+        if (_sekme == Sekme.Haftalik)
+        {
+            RefreshWeekly();
             return;
         }
         if (_sekme == Sekme.Harita)

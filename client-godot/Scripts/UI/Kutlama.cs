@@ -8,7 +8,7 @@ using Mmo.Net.Proto;
 
 public partial class Kutlama : Control
 {
-    record Duyuru(string Baslik, string Alt, Color Renk, float Sure, bool Buyuk);
+    record Duyuru(string Baslik, string Alt, Color Renk, float Sure, bool Buyuk, float Kay = 0);
 
     const float Giris = 0.22f, Cikis = 0.35f;
     readonly Queue<Duyuru> _sira = new();
@@ -173,7 +173,8 @@ public partial class Kutlama : Control
     }
 
     /// Kale Savaşı'nın duyuruları (KalePanel).
-    public void Duyur(string baslik, string alt, Color renk) => Goster(new Duyuru(baslik, alt, renk, 2.4f, false));
+    /// kay: şerit bu kadar aşağıda (hedef kutusunun altında) çıkar.
+    public void Duyur(string baslik, string alt, Color renk, float kay = 0) => Goster(new Duyuru(baslik, alt, renk, 2.4f, false, kay));
 
     void Goster(Duyuru d)
     {
@@ -204,6 +205,7 @@ public partial class Kutlama : Control
             _baslik.AddThemeFontSizeOverride("font_size", _acik.Buyuk ? 72 : 46);
             _baslik.AddThemeColorOverride("font_color", _acik.Renk);
             _baslik.OffsetBottom = _acik.Alt == "" ? 146 : 88;
+            (_serit.OffsetTop, _serit.OffsetBottom) = (205 + _acik.Kay, 355 + _acik.Kay);
             _serit.PivotOffset = new Vector2(550, 75);
             _isik.Visible = _acik.Buyuk;
             _serit.Visible = true;

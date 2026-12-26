@@ -86,13 +86,14 @@ public partial class HudScreen
                 _shownMp = me.Mp; _shownMaxMp = me.MaxMp;
                 _mp.Set(me.MaxMp > 0 ? (float)me.Mp / me.MaxMp : 0, $"{me.Mp} / {me.MaxMp}");
             }
-            if (me.Exp != _shownExp || me.ExpNext != _shownExpNext || me.Level != _shownXpLevel)
+            if (me.Exp != _shownExp || me.ExpNext != _shownExpNext || me.Level != _shownXpLevel || me.RestedXp != _shownDinlenme)
             {
-                _shownExp = me.Exp; _shownExpNext = me.ExpNext; _shownXpLevel = me.Level;
+                _shownExp = me.Exp; _shownExpNext = me.ExpNext; _shownXpLevel = me.Level; _shownDinlenme = me.RestedXp;
                 float xp = me.ExpNext > 0 ? (float)me.Exp / me.ExpNext : 1;
-                _xp.Set(xp, $"Sv {me.Level}   " + (me.ExpNext > 0 ? GameTexts.XpYuzde(xp) : "En üst seviye"));
+                _xp.Set(xp, $"Sv {me.Level}   " + (me.ExpNext > 0 ? GameTexts.XpYuzde(xp) + (me.RestedXp > 0 ? "   Dinlenmiş: iki kat XP" : "") : "En üst seviye"),
+                    me.ExpNext > 0 && me.RestedXp > 0 ? (float)(me.Exp + 2 * me.RestedXp) / me.ExpNext : 0);
             }
-            _death.Visible = me.Dead && !Client.InDuel; // maçta yenilen dirilmez, maç bitince eski hâliyle döner
+            _death.Visible = me.Dead && !Client.InDuel && !Client.InTower; // maçta yenilen dirilmez, maç bitince eski hâliyle döner
             if (!me.Dead) { _canliExp = me.Exp; _canliSeviye = me.Level; _olumOgudu = null; _olumMs = 0; if (_olumOzeti.Visible) _olumOzeti.Goster(null); }
             else OlumEkrani(me);
             if (me.Level != _lastLevel) SetupSkills(me.Level);
@@ -212,7 +213,7 @@ public partial class HudScreen
 
     // Son gösterilen değerler (UpdateCombat yalnız değişince yazı üretir). -1: henüz gösterilmedi.
     int _shownHp = -1, _shownMaxHp = -1, _shownMp = -1, _shownMaxMp = -1, _shownXpLevel = -1;
-    long _shownExp = -1, _shownExpNext = -1;
+    long _shownDinlenme = -1, _shownExp = -1, _shownExpNext = -1;
     int _hedefBenimSeviyem = -1, _shownTargetLevel = -1, _shownTargetHp = -1, _shownTargetMaxHp = -1;
     string _shownTargetName;
 

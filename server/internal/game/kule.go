@@ -104,6 +104,7 @@ type kuleRun struct {
 	son     time.Time // son güncelleme
 	bildir  time.Time // son TowerState
 	closed  bool
+	olmez   bool // GM denemesi (/kule olmez): can bitince dolar
 }
 
 func (w *World) kuleOf(p *Player) *kuleRun {
@@ -140,6 +141,10 @@ func (w *World) kuleEngel(p *Player, now time.Time) string {
 
 func (w *World) handleTowerEnter(p *Player) {
 	now := time.Now()
+	if k := w.kuleOf(p); k != nil && k.phase == kuleBitti {
+		w.kuleYeniden(k, now)
+		return
+	}
 	if why := w.kuleEngel(p, now); why != "" {
 		w.sendSystem(p, why)
 		w.sendTowerInfo(p)
@@ -150,8 +155,7 @@ func (w *World) handleTowerEnter(p *Player) {
 	if w.nextInst <= 0 {
 		w.nextInst = 1
 	}
-	k := &kuleRun{p: p, inst: w.nextInst, level: p.Level, boons: map[string]int{}, hak: c.Yenileme, lanet: w.kuleLaneti(now),
-		rekor: w.kuleProgress(p, now).EnIyi, son: now, until: now.Add(time.Duration(c.HazirlikSn) * time.Second)}
+	k := w.kuleBaslat(p, w.nextInst, now)
 	k.ev = &eventRun{cfg: c.Event, phase: evRunning, joined: map[int64]*eventEntry{}, score: map[int64]int64{}, kule: k}
 	h := c.Map
 	w.grid.AddLayer(k.inst, h.OffX, 0, h.OffX+h.Size, h.Size)
@@ -163,6 +167,31 @@ func (w *World) handleTowerEnter(p *Player) {
 	p.HP, p.MP = p.MaxHP, p.dv.MaxMP
 	p.hpDirty = true
 	w.log.Info("kuleye girildi", "oyuncu", p.Name, "seviye", p.Level, "sinif", p.Class.String())
+	w.sendTowerState(k, now)
+}
+
+func (w *World) kuleBaslat(p *Player, inst int32, now time.Time) *kuleRun {
+	c := w.data.Kule
+	return &kuleRun{p: p, inst: inst, level: p.Level, boons: map[string]int{}, hak: c.Yenileme, lanet: w.kuleLaneti(now),
+		rekor: w.kuleProgress(p, now).EnIyi, son: now, until: now.Add(time.Duration(c.HazirlikSn) * time.Second)}
+}
+
+// kuleYeniden: sonuç ekranındaki "Yeniden çık". Oyuncu kulenin tepesinde kalır, harita yeniden yüklenmez.
+func (w *World) kuleYeniden(eski *kuleRun, now time.Time) {
+	p := eski.p
+	for id, m := range w.monsters {
+		if m.inst == eski.inst {
+			w.zindanSil(m)
+			delete(w.monsters, id)
+		}
+	}
+	eski.closed = true // listeden düşer; katmanı yenisi kullanır
+	k := w.kuleBaslat(p, eski.inst, now)
+	k.ev = eski.ev
+	k.ev.kule = k
+	w.kuleler = append(w.kuleler, k)
+	p.HP, p.MP = p.MaxHP, p.dv.MaxMP
+	p.hpDirty = true
 	w.sendTowerState(k, now)
 }
 
@@ -230,6 +259,9 @@ func (k *kuleRun) durdu(now time.Time) bool {
 }
 
 func (w *World) updateKule(k *kuleRun, now time.Time) {
+	if k.closed {
+		return
+	}
 	p, c := k.p, w.data.Kule
 	gecen := now.Sub(k.son)
 	k.son = now
@@ -308,7 +340,6 @@ func (w *World) kuleKat(k *kuleRun, now time.Time) {
 	if bekci {
 		k.boss = w.kuleDogur(k, kusak.Bekli, true, 0, c.BekciXP, c.BekciGold, now)
 		k.mobs = append(k.mobs, k.boss)
-		w.kuleDuyur(k, fmt.Sprintf("%d. kat · %s", k.floor, k.boss.Name), 3)
 	} else {
 		n := min(c.Adet.Taban+(k.floor-1)/c.Adet.KatBasina, c.Adet.EnCok)
 		for i := range n {
@@ -828,7 +859,7 @@ func (w *World) kuleListEntry(p *Player, now time.Time) *pb.EventListEntry {
 	return e
 }
 
-// gmKule (/kule [kat]): denemek için açık katı temizler ya da verilen kata atlar.
+// gmKule (/kule [kat | olmez]): denemek için açık katı temizler, verilen kata atlar ya da GM'i bu çıkışta ölümsüz yapar.
 func (w *World) gmKule(p *Player, args []string) {
 	k := w.kuleOf(p)
 	if k == nil || k.phase == kuleBitti {
@@ -837,6 +868,10 @@ func (w *World) gmKule(p *Player, args []string) {
 	}
 	now := time.Now()
 	n := 0
+	if len(args) > 0 && args[0] == "olmez" {
+		k.olmez = true
+		return
+	}
 	if len(args) > 0 {
 		fmt.Sscan(args[0], &n)
 	}

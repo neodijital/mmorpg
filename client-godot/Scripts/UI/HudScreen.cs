@@ -46,6 +46,10 @@ public partial class HudScreen : UiScreen
     public KalePanel KaleSerit { get; private set; }
     public KalePencere KaleWin { get; private set; }
     public ZindanPencere ZindanWin { get; private set; }
+    public KulePencere KuleWin { get; private set; }
+    public KuleSonuc KuleBitis { get; private set; }
+    public LutufSecimi Lutuflar { get; private set; }
+    public KuleGostergesi KuleSerit { get; private set; }
     public KaleSonuc KaleBitti { get; private set; }
     bool _duelBar; // Düello maçında: skill barı turnuvanın ortak skill'leri (kaydedilmez)
     public SmithWindow Smith { get; private set; }
@@ -234,6 +238,10 @@ public partial class HudScreen : UiScreen
         KaleBitti = AddWindow(new KaleSonuc { Name = "KaleSonucu" });
         ZindanWin = AddWindow(new ZindanPencere { Name = "ZindanPenceresi" });
         Events.OnOpenDungeon = () => { Events.Close(); ZindanWin.Request(); };
+        KuleWin = AddWindow(new KulePencere { Name = "KulePenceresi" });
+        KuleBitis = AddWindow(new KuleSonuc { Name = "KuleSonucu" });
+        Events.OnOpenTower = () => { Events.Close(); KuleWin.Request(); };
+        Quests.OnGit = yer => { Quests.Close(); if (yer == "kule") KuleWin.Request(); else if (yer == "zindan") ZindanWin.Request(); };
         Events.OnOpenCastle = () => { Events.Close(); KaleWin.Request(); };
         Pvp = AddWindow(new PvpWindow { Name = "PvP" });
         Trade = AddWindow(new TradeWindow { Name = "Takas" });
@@ -261,7 +269,13 @@ public partial class HudScreen : UiScreen
         float kaleX = (20 + InfoW - 20 - TopRightW) / 2;
         KaleSerit.OffsetLeft += kaleX; KaleSerit.OffsetRight += kaleX;
         KaleSerit.OnShown = _ => ShiftTopCenter(Ticker?.Visible ?? false);
-        KaleSerit.OnDuyuru = Kutlama.Duyur;
+        KaleSerit.OnDuyuru = (baslik, alt, renk) => Kutlama.Duyur(baslik, alt, renk);
+        // Nöbet Kulesi'nin göstergesi: Kale göstergesiyle aynı yerde (ikisi birden olmaz).
+        KuleSerit = new KuleGostergesi { Name = "KuleGostergesi" };
+        AddChild(KuleSerit);
+        UiKit.Corner(KuleSerit, 0.5f, 0f, new Vector2(0, 8), new Vector2(KuleGostergesi.W, KuleGostergesi.H));
+        KuleSerit.OffsetLeft += kaleX; KuleSerit.OffsetRight += kaleX;
+        KuleSerit.VisibilityChanged += () => ShiftTopCenter(Ticker?.Visible ?? false);
         // Üst ortada, sol üstteki karakter panelinin sağında.
         EventBanner.AnchorLeft = EventBanner.AnchorRight = 0.5f;
         EventBanner.AnchorTop = EventBanner.AnchorBottom = 0f;
@@ -334,6 +348,10 @@ public partial class HudScreen : UiScreen
             else Ozel.Gonder(ad, yazi);
         };
 
+        // Kuledeki lütuf kartları: oyunun üstünde, menünün altında.
+        Lutuflar = UiKit.Fill(new LutufSecimi { Name = "LutufSecimi" });
+        AddChild(Lutuflar);
+
         // Tam ekran menü en üstte dursun.
         _gameMenu = UiKit.Fill(new HudMenu { Name = "Menu" });
         AddChild(_gameMenu);
@@ -382,6 +400,7 @@ public partial class HudScreen : UiScreen
 
         _touch.Blockers.AddRange(new Control[] { _playerPanel, Chat, _topRight, _miniMap, _questTracker, _worldMap, _gameMenu, _death, Popup, _barEditor, _editBar, _targetBtn, _modeSwitch, _settings, _duzen, PartyInvite, TradeInvite, ClanInvite, FriendInvite, _hedefDugme, _oyuncuMenu });
         _touch.Blockers.Add(PartyFrame);
+        _touch.Blockers.Add(Lutuflar);
         _touch.Blockers.Add(Ozel);
         _touch.Blockers.Add(_ozelHaber);
         foreach (var w in _windows) _touch.Blockers.Add(w);
@@ -402,6 +421,9 @@ public partial class HudScreen : UiScreen
         Client.OnBeastBook += b => Quests.OnBeastBook(b);
         Client.OnAchievements += b => Quests.OnAchievements(b);
         Client.OnAchievementUnlocked += Kutlama.Basarim;
+        Client.OnWeekly += b => Quests.OnWeekly(b);
+        Client.OnTowerState += KuleDurumu;
+        Client.OnTowerChoice += c => { CloseWindows(); Lutuflar.Goster(c, Client.Tower); };
         Client.OnDeathRecap += r => _olumOzeti.Goster(r);
         Client.OnBoxOpened += OnBoxOpened;
         Client.OnServerError += OnBoxError;
@@ -592,7 +614,8 @@ public partial class HudScreen : UiScreen
         float duyuru = tickerOn ? EventTicker.H - 14 : 0;
         // Kale göstergesi duyurunun altına, öbürleri göstergenin de altına iner.
         if (KaleSerit != null) { KaleSerit.OffsetTop = 8 + duyuru; KaleSerit.OffsetBottom = 8 + duyuru + KalePanel.H; }
-        float want = duyuru + (KaleSerit?.Visible ?? false ? KalePanel.H - 8 : 0);
+        if (KuleSerit != null) { KuleSerit.OffsetTop = 8 + duyuru; KuleSerit.OffsetBottom = 8 + duyuru + KuleGostergesi.H; }
+        float want = duyuru + (KaleSerit?.Visible ?? false ? KalePanel.H - 8 : KuleSerit?.Visible ?? false ? KuleGostergesi.H + KuleGostergesi.LutufBoy + 12 : 0);
         float d = want - _topShift;
         if (d == 0) return;
         _topShift = want;
@@ -602,6 +625,26 @@ public partial class HudScreen : UiScreen
             c.OffsetTop += d;
             c.OffsetBottom += d;
         }
+    }
+
+    int _kuleKat, _kuleEvre = -1;
+
+    /// Kulenin durumu: gösterge, sahnenin göğü ve ışığı, kat duyuruları.
+    void KuleDurumu(TowerState st)
+    {
+        KuleSerit.Set(st);
+        if (st == null || st.Phase != 2) Lutuflar.Kapat();
+        if (st == null) { (_kuleKat, _kuleEvre) = (0, -1); return; }
+        KuleSahnesi.GokSec(st.Sky);
+        KuleSahnesi.Instance?.Durum(st);
+        if (st.Phase == 2 && _kuleEvre == 1) KuleSahnesi.Instance?.Dalga();
+        if (st.Phase == 1 && (st.Floor != _kuleKat || _kuleEvre != 1))
+        {
+            string bekci = "";
+            if (st.Boss && KuleSahnesi.Tarif is { Belts.Count: > 0 } d) bekci = GameDB.Monster(d.Belts[(st.Floor - 1) / 5 % d.Belts.Count].BossId)?.Name ?? "";
+            Kutlama.Duyur($"{st.Floor}. KAT", bekci != "" ? $"Bekçi: {bekci}. Yerdeki kırmızı alandan kaç!" : st.Belt, bekci != "" ? new Color(1f, 0.45f, 0.28f) : HudArt.Gold, 125);
+        }
+        (_kuleKat, _kuleEvre) = (st.Floor, st.Phase);
     }
 
     float _hedefKayma;
