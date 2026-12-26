@@ -304,7 +304,7 @@ public partial class Ses : Node
     static string HavaSesi()
     {
         var h = HavaDurumu.Simdi;
-        if (h.Siddet > 0.05f) return h.Yagmurlu ? "hava_yagmur" : "hava_ruzgar";
+        if (h.Siddet > 0.05f) return h.Yagmurlu ? "ortam_yagmur" : "hava_ruzgar";
         return StilOrtam.Instance is { Gece: > 0.5f, Harita: not 6 } ? "hava_gece" : "";
     }
 

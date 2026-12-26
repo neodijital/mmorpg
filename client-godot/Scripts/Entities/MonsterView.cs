@@ -71,7 +71,7 @@ public partial class MonsterView : Node3D
         // Aralık 2026 dördüncü paket (Yavuz'un Tripo modelleri, istemci 0.69.0): taş golem (dosyada 2,0 m),
         // ogre (2,0 m), kobra (başı kalkık, 0,9 m). Kül Dağları'nın golem/devleri taş golemin renk tonlarıdır.
         ["komur_golemi"] = new("tas_golem", 1.0f, "iki", new Color(0.62f, 0.6f, 0.58f)),
-        ["lav_golemi"] = new("tas_golem", 1.0f, "iki", new Color(1.3f, 0.82f, 0.62f)),
+        ["lav_golemi"] = new("lav_golemi", 1.0f, "iki"),   // kendi modeli (26.12.2026)
         ["lav_devi"] = new("tas_golem", 1.0f, "iki", new Color(1.35f, 0.74f, 0.52f)),
         ["volkan_devi"] = new("tas_golem", 1.0f, "iki", new Color(0.82f, 0.62f, 0.55f)),
         ["kul_devi"] = new("ogre", 1.0f, "iki", new Color(0.78f, 0.77f, 0.76f)),
@@ -160,7 +160,7 @@ public partial class MonsterView : Node3D
         ["iblis"] = (0.98f, 3.53f), ["jungle_fat_warrior"] = (1.05f, 3.78f), ["kanatli_iblis"] = (0.83f, 2.98f),
         ["kara_cam_akrebi"] = (1.14f, 0.00f), ["kara_cam_muhafiz"] = (1.20f, 4.34f), ["kertenkele"] = (1.17f, 4.17f),
         ["kor_sovalyesi"] = (1.26f, 4.54f), ["kukurt_bocegi"] = (1.27f, 0.00f), ["kul_ejderi"] = (1.11f, 6.18f),
-        ["lav_titani"] = (1.44f, 5.21f), ["mezar_krali"] = (1.45f, 5.26f), ["ogre"] = (1.47f, 5.33f), ["ork_buyucusu"] = (0.78f, 2.83f),
+        ["lav_golemi"] = (1.46f, 2.62f), ["lav_titani"] = (1.44f, 5.21f), ["mezar_krali"] = (1.45f, 5.26f), ["ogre"] = (1.47f, 5.33f), ["ork_buyucusu"] = (0.78f, 2.83f),
         ["ork_okcusu"] = (1.06f, 3.84f), ["ork_savascisi"] = (1.21f, 4.37f), ["tas_golem"] = (1.08f, 3.91f),
         ["tavsan"] = (1.57f, 0.00f), ["tepegoz"] = (1.33f, 4.82f), ["tilki"] = (0.53f, 3.20f), ["ustabasi"] = (1.26f, 4.55f),
         ["yaban_domuzu"] = (0.85f, 5.73f), ["zehirli_kertenkele"] = (1.05f, 1.88f),

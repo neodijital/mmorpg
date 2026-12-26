@@ -12,6 +12,7 @@
 //   #define TOON_CANLI      1.0: hep canlı sayılan (silah); yoksa TOON_RIM'li malzemede canli uniform'u (Stil.Cevir verir)
 //   #define TOON_YAPRAK     yaprak: parlama yok (güneşe karşı beyazlıyordu), ışık yaprağın arkasına da biraz geçer
 //   #define TOON_BULUT      güneş bulut gölgesinden geçer; vertex() `gunes_payi` değişkenini bulut_golgesi() ile doldurur
+//   #define TOON_KAR        mevsim karı: vertex() `kar_payi`yı kar_miktari() ile doldurur, fragment() rengi kar_ort()'ten geçirir
 //   #define TOON_AYRINTI    normal + metal/pürüzlülük haritalı karakter ve zırh (toon_ayrinti.gdshader)
 
 #include "res://Stil/hava.gdshaderinc"
@@ -35,6 +36,25 @@ varying vec3 duz_normal;   // normal haritası uygulanmadan önceki yüzey norma
 #ifdef TOON_BULUT
 #include "res://Stil/bulut.gdshaderinc"
 varying float gunes_payi;
+#endif
+
+#ifdef TOON_KAR
+varying float kar_payi;
+
+// yer: dünya konumu, yukari: dünya normalinin y'si. Köşede hesaplanır: üste bakan yüzler, öbek öbek.
+float kar_miktari(vec3 yer, float yukari) {
+	if (stil_kar <= 0.0) return 0.0;
+	float obek = sin(yer.x * 0.83 + 1.3 * sin(yer.z * 0.47)) * sin(yer.z * 0.71 + 1.7 * sin(yer.x * 0.39));
+	return stil_kar * smoothstep(0.25, 0.80, yukari) * (0.82 + 0.18 * obek);
+}
+
+vec3 kar_ort(vec3 c) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	return mix(c, vec3(0.88, 0.91, 0.95), kar_payi);   // OpenGL'de renk burada sRGB
+#else
+	return mix(c, vec3(0.74, 0.80, 0.89), kar_payi);
+#endif
+}
 #endif
 
 float stil_luma(vec3 c) {

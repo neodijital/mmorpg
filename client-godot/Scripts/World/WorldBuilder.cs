@@ -94,6 +94,7 @@ public partial class WorldBuilder : Node3D
         AddChild(new HavaDurumu { Name = "HavaDurumu" });     // yağmur, fırtına, kum ve kül (HavaDurumu.cs)
         AddChild(new YapayIsik { Name = "YapayIsik" });       // gece fenerleri ve büyülerin ışığı (YapayIsik.cs)
         AddChild(new HavaParcacik { Name = "HavaParcacik" }); // bölgenin havada süzülen parçacıkları (HavaParcacik.cs)
+        AddChild(new HavaiFisek { Name = "HavaiFisek" });     // mevsimde şehrin üstünde havai fişek (HavaiFisek.cs)
         AddChild(new Cimen { Name = "Cimen" });               // karakterin çevresindeki 3B çimen (Cimen.cs)
     }
 

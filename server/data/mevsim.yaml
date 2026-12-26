@@ -1,0 +1,24 @@
+# Günün mevsimi: bir tarih aralığında haritaları süsler (kar, havai fişek) ve oyuna girene bir kez hediye postalar.
+# Süs yalnız görseldir. Her yıl aynı günlerde kendiliğinden gelir. acik: false → hiç gelmez.
+# Günler "AA-GG", saatler Türkiye saati. Aralık yılbaşını aşabilir (12-26 → 01-04). bitis günü dahildir.
+mevsimler:
+  - kod: yilbasi
+    ad: Yılbaşı Şenliği
+    acik: true
+    baslangic: "12-26"
+    bitis: "01-04"
+    # Kar yağan haritalar ve havai fişeğin patladığı harita (haritalar.yaml kodları).
+    kar: [cayirlar]
+    fisek: cayirlar
+    fisek_sn: 45           # her saat başı bu kadar sürer
+    buyuk_gosteri: "01-01" # bu gün 00.00'da uzun gösteri
+    buyuk_gosteri_sn: 300
+    # Hediye: bu günler arasında oyuna giren her karaktere bir kez posta (en az en_az_seviye).
+    hediye:
+      baslangic: "01-01"
+      bitis: "01-04"
+      en_az_seviye: 10     # yeni karakter açıp hediye toplanmasın
+      gonderen: Kâhya Theodora
+      konu: "Yeni yılın kutlu olsun"
+      mesaj: "Aurelia'nın çanları yeni yıl için çalıyor. Meydanda fişekler, çantanda küçük bir hediye var. Nice yıllara!"
+      esyalar: { gumus_kutu: 1 }

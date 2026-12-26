@@ -2,6 +2,7 @@
 //   Fısıldayan Orman: düşen yaprak ve polen, Sisli Bataklık: yanıp sönen ateş böceği,
 //   Kül Dağları: yağan kül ve yükselen kıvılcım, Kızıl Kanyon: rüzgârla savrulan toz. Çayırlar'da yok,
 //   yalnız şehrin içinde: tek tük süzülen beyaz taç yaprağı ("1_sehir").
+// Kar yağarken (Hava.cs) bölgenin parçacığının yerini kar alır, bütçe aynı kalır; yağmurda ve fırtınada (HavaDurumu.cs) polen, yaprak, ateş böceği durur.
 // Tarif Stil/bolge_paletleri.json'da her bölgenin "parcacik" listesinde: [{ "tur": "yaprak", "pay": 0.6 }, ...]
 // (tur: tacyapragi, yaprak, polen, atesbocegi, kul, kivilcim, toz; pay: kademenin parçacık bütçesinden payı; renk isteğe bağlı).
 //
@@ -105,6 +106,9 @@ public partial class HavaParcacik : Node3D
         public float OlcekMin = 0.7f, OlcekMax = 1.3f;
         public float KutuY = 1f, OrtaY;         // kutunun dikey boyu çarpanı, ortanın kameranın önündeki noktaya göre yüksekliği
         public bool Yanip;                      // ateş böceği: ömrü boyunca yanıp söner
+        public int Kume = 1;                    // bir parçacıkta kaç tane (kar): çizim ve hesap artmadan sıklaşır
+        public Vector2 KumeYayilma;             // kümenin yarı eni ve yarı boyu (m)
+        public float Aci = 360f;                // doğarken rastgele dönüş
         public float Dolgu = 0.35f;             // doku: dolu ortanın yarıçapı (0..1)
     }
 
@@ -150,6 +154,13 @@ public partial class HavaParcacik : Node3D
             Boy = new Vector2(0.13f, 0.13f), Omur = 3.2f, Renk = new Color(1f, 0.55f, 0.15f, 1f), Katkili = true,
             Yon = Vector3.Up, Yayilma = 35f, Yercekimi = new Vector3(0.15f, 0.55f, 0f), HizMin = 0.4f, HizMax = 1.1f,
             Sonum = 0.1f, KutuY = 0.5f, OrtaY = -3f, OlcekMin = 0.6f, OlcekMax = 1.1f, Dolgu = 0.15f,
+        },
+        // Kar: iri taneler, dik ve yavaş iner. Her parçacık yedi tanelik bir küme.
+        "kar" => new TurAyar
+        {
+            Boy = new Vector2(0.075f, 0.075f), Omur = 7f, Renk = new Color(0.96f, 0.98f, 1f, 1f),
+            Yercekimi = Vector3.Zero, Yon = new Vector3(0.3f, -1f, 0.12f), Yayilma = 14f, HizMin = 0.9f, HizMax = 1.6f,
+            OrtaY = 1.5f, Dolgu = 0.45f, Kume = 7, KumeYayilma = new Vector2(1.5f, 1.3f), Aci = 0f,
         },
         // Toz: büyük, soluk bulutçuk; rüzgârla yatay savrulur, yere yakın.
         "toz" => new TurAyar
@@ -204,6 +215,35 @@ public partial class HavaParcacik : Node3D
         return g;
     }
 
+    /// Kamera düzleminde dağılmış, aynı boyda dörtgenler (parçacık kameraya dönük çizilir).
+    static ArrayMesh KumeMesh(TurAyar a, Material mat)
+    {
+        var rnd = new RandomNumberGenerator { Seed = 11 };
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        for (int i = 0; i < a.Kume; i++)
+        {
+            var o = new Vector3(rnd.RandfRange(-1, 1) * a.KumeYayilma.X, rnd.RandfRange(-1, 1) * a.KumeYayilma.Y, 0);
+            var b = a.Boy * rnd.RandfRange(0.35f, 0.65f);   // yarı boy
+            foreach (var (x, y) in new[] { (-1, -1), (1, 1), (1, -1), (-1, -1), (-1, 1), (1, 1) })
+            {
+                st.SetUV(new Vector2((x + 1) / 2f, (1 - y) / 2f));
+                st.AddVertex(o + new Vector3(x * b.X, y * b.Y, 0));
+            }
+        }
+        st.Index();
+        st.SetMaterial(mat);
+        return st.Commit();
+    }
+
+    /// Bölgenin parçacığı; yağış varsa onunki (anahtar: "1+Kar"); yağmurda ve fırtınada boş ("2+Dur").
+    static List<Tarif> Yagisli(string anahtar)
+    {
+        int arti = anahtar.IndexOf('+');
+        if (arti < 0) return Tarifler(anahtar);
+        return anahtar[(arti + 1)..] == nameof(Hava.Yagis.Kar) ? new List<Tarif> { new() { Tur = "kar" } } : new List<Tarif>();
+    }
+
     Yayici Kur(string bolge, Tarif t, int adet)
     {
         var a = Tur(t.Tur);
@@ -233,7 +273,7 @@ public partial class HavaParcacik : Node3D
             Preprocess = a.Omur,          // bölgeye girince boş başlamasın
             OneShot = false,
             LocalCoords = false,
-            Mesh = new QuadMesh { Size = a.Boy, Material = mat },
+            Mesh = a.Kume > 1 ? KumeMesh(a, mat) : new QuadMesh { Size = a.Boy, Material = mat },
             EmissionShape = CpuParticles3D.EmissionShapeEnum.Box,
             EmissionBoxExtents = new Vector3(Kutu.X, Kutu.Y * a.KutuY, Kutu.Z),
             Direction = a.Yon,
@@ -244,7 +284,7 @@ public partial class HavaParcacik : Node3D
             DampingMin = a.Sonum,
             DampingMax = a.Sonum,
             AngleMin = 0f,
-            AngleMax = 360f,
+            AngleMax = a.Aci,
             AngularVelocityMin = -a.AciHiz,
             AngularVelocityMax = a.AciHiz,
             ScaleAmountMin = a.OlcekMin,
@@ -266,7 +306,7 @@ public partial class HavaParcacik : Node3D
     /// Bölgenin yayıcılarını kurar (bütçe paylara göre bölünür).
     void BolgeKur(string bolge)
     {
-        var list = Tarifler(bolge);
+        var list = Yagisli(bolge);
         if (list == null || list.Count == 0) return;
         float toplam = 0f;
         foreach (var t in list) toplam += t.Pay;
@@ -297,6 +337,8 @@ public partial class HavaParcacik : Node3D
             // Bütçe kademe tablosundan (GraphicsQuality.Profiller → HavaParcacik: Pil 30, Dengeli 60, Yüksek 100).
             int butce = GraphicsQuality.P.HavaParcacik;
             string bolge = StilOrtam.Instance?.Bolge ?? "";
+            if (Hava.Bolgede(bolge) is var yagis and not Hava.Yagis.Yok) bolge += "+" + yagis;
+            else if (HavaDurumu.Simdi.Siddet > 0.35f) bolge += "+Dur";
             if (butce != _butce)
             {
                 // Kademe değişti: hepsi yeni sayıyla baştan kurulur (Amount değişince yayıcı zaten sıfırlanır).

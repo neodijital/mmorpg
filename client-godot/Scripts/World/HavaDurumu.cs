@@ -215,7 +215,7 @@ public partial class HavaDurumu : Node3D
         {
             _bak = 0.2;
             int h = StilOrtam.Instance?.Harita ?? 0;
-            Simdi = Sabit ?? (StilOrtam.Palet(h.ToString()).Saat > 0f ? Hesapla(h, SunucuSaati.SimdiMs) : default);
+            Simdi = Sabit ?? (StilOrtam.Palet(h.ToString()).Saat > 0f && Hava.Haritada(h) == Hava.Yagis.Yok ? Hesapla(h, SunucuSaati.SimdiMs) : default);
             int b = GraphicsQuality.P.HavaParcacik;
             if (b != _adet && Simdi.Siddet > 0f) AdetKur(b);
             if (Simdi.Siddet > 0f && Simdi.Tur != _ayarli) TurAyarla(_ayarli = Simdi.Tur);

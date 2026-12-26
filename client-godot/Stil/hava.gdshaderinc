@@ -1,6 +1,7 @@
 // Gece, yağmur ve ıslaklık (Scripts/World/GunDongusu.cs ve HavaDurumu.cs → StilOrtam yazar).
 // stil_hava: x gece (0 gündüz .. 1 gece), y yerin ıslaklığı, z yağan yağmur, w yapay ışık açık mı (Stil/yapay_isik.gdshaderinc).
 global uniform vec4 stil_hava;
+global uniform float stil_kar;   // mevsim karı (Hava.cs): 0 yok, en çok 0,62; ağaç ve eşyada toon_ortak → TOON_KAR
 
 // Gökten yansıyan düz renkler (su yüzeyi gibi, ışık hesabına girmeyenler) gece kararır.
 float gok_payi() {
@@ -18,4 +19,21 @@ float islat(inout vec3 alb, inout float puruz, inout float parlak, float cukur, 
 	puruz = mix(puruz, mix(0.55, 0.12, su), k);
 	parlak = mix(parlak, mix(0.4, 1.0, su), k);
 	return su * k;
+}
+
+// Yerdeki kar: desen (0..1 gürültü) yüksek olan yerde örter, alçak yerde alttaki taş ya da çimen açıkta kalır; ortu ne kadar
+// çok örteceği (sokakta az, çayırda çok). duz: yüzeyin düzlüğü. Dönen değer karın payıdır: çağıran orada kabartmayı düzler.
+float kar_yer(inout vec3 alb, inout float puruz, inout float parlak, float desen, float ortu, float duz) {
+	if (stil_kar <= 0.0) return 0.0;
+	float k = stil_kar * 1.6 * smoothstep(0.62, 0.92, duz);
+	desen += (0.22 - dot(alb, vec3(0.333))) * 0.7;   // derzde ve oyukta önce birikir: kenarı taşların biçimini izler
+	k *= smoothstep(1.0 - ortu, 1.13 - ortu, desen);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	alb = mix(alb, vec3(0.74, 0.79, 0.86) * (0.93 + 0.12 * desen), k);
+#else
+	alb = mix(alb, vec3(0.43, 0.49, 0.58) * (0.90 + 0.18 * desen), k);
+#endif
+	puruz = mix(puruz, 0.85, k);
+	parlak = mix(parlak, 0.25, k);
+	return k;
 }

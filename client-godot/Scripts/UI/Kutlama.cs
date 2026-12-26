@@ -138,6 +138,18 @@ public partial class Kutlama : Control
         if (q.Step == q.Steps) Goster(new Duyuru("Bölüm bitti!", q.ChainName, HudArt.Gold, 2.6f, true));
     }
 
+    /// Bir başarımın basamağı tamamlandı.
+    public void Basarim(AchievementUnlocked a)
+    {
+        var d = GameDB.Basarim(a.Id);
+        if (d == null || a.Step < 1 || a.Step > d.Steps.Count) return;
+        var s = d.Steps[a.Step - 1];
+        string alt = d.Description.Replace("{n}", UiKit.Sayi(s.Need)) + $"  ·  +{s.Points} puan";
+        if (s.Title != "") alt = $"Yeni unvan: {s.Title}  ·  Menü → Görevler → Başarımlar";
+        Goster(new Duyuru("Başarım: " + d.Name, alt, new Color(0.95f, 0.82f, 0.45f), 2.8f, s.Title != ""));
+        Ses.Cal(s.Title != "" ? "nadir" : "basari", -3);
+    }
+
     void Gunluk(QuestInfo q) =>
         Goster(new Duyuru("Günlük görev hazır", q.Name + ": ödülünü Kâhya'dan al", new Color(0.62f, 0.9f, 0.55f), 2.4f, false));
 

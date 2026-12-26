@@ -89,6 +89,7 @@ func (w *World) handleMountToggle(p *Player, req *pb.MountToggleRequest) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "dövüşteyken bineğe binilmez")
 		return
 	}
+	p.poseBitir()
 	p.Mount = id
 	p.target = 0
 	p.dirty, p.stateDirty, p.mountDirty = true, true, true

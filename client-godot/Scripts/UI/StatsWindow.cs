@@ -23,7 +23,7 @@ public partial class StatsWindow : GameWindow
     readonly Dictionary<StatType, Label> _hints = new Dictionary<StatType, Label>();
     readonly Dictionary<StatType, string> _hintText = new Dictionary<StatType, string>();
     EquipDoll _doll;
-    Button _adimBtn;
+    Button _adimBtn, _onerBtn;
     int _adim = 1;
 
     /// + düğmesi: seçili adım kadar, ama kalan puanı ve stat sınırını aşmadan.
@@ -37,9 +37,45 @@ public partial class StatsWindow : GameWindow
         if (n > 0) Client.AddStat(st, n);
     }
 
+    /// Puanların önerilen dağılımı: üçte ikisi ana stata (saldırı ve silah şartı), kalanı Dayanıklılık'a (can ve zırh şartı).
+    /// Denge ölçümlerindeki botlarla aynı (server/internal/game/testbots.go → outfitBot): her kademenin eşyası giyilebilir.
+    /// Sağlıkçı hangi yola (Zekâ ya da Güç) daha çok puan verdiyse o yolda sürer.
+    static (StatType ana, int anaPuan, int day) Onerilen(PlayerState me, CharacterClass sinif)
+    {
+        if (me == null || me.FreePoints <= 0 || me.StatInfo.Count < 4) return (StatType.StatStr, 0, 0);
+        int Taban(StatType t) => me.StatInfo[Array.IndexOf(Sira, t)].Base;
+        int Yer(StatType t) => me.StatCap > 0 ? Math.Max(0, me.StatCap - Taban(t)) : int.MaxValue;
+        var ana = sinif switch
+        {
+            CharacterClass.ClassWarrior => StatType.StatStr,
+            CharacterClass.ClassRogue => StatType.StatDex,
+            CharacterClass.ClassMage => StatType.StatInt,
+            _ => Taban(StatType.StatStr) > Taban(StatType.StatInt) ? StatType.StatStr : StatType.StatInt,
+        };
+        int a = Math.Min((me.FreePoints * 2 + 2) / 3, Yer(ana));
+        int d = Math.Min(me.FreePoints - a, Yer(StatType.StatVit));
+        a = Math.Min(me.FreePoints - d, Yer(ana));   // Dayanıklılık sınırdaysa artan ana stata
+        return (ana, a, d);
+    }
+
+    void OnerilenDagit()
+    {
+        var (ana, a, d) = Onerilen(Client.Me, Client.World?.Character?.Class ?? CharacterClass.ClassWarrior);
+        if (a + d <= 0) return;
+        string anaAd = GameDB.StatName(ana == StatType.StatStr ? "guc" : ana == StatType.StatDex ? "cev" : "zeka");
+        string dagilim = (a > 0 ? $"{anaAd} +{a}" : "") + (a > 0 && d > 0 ? "   ·   " : "") + (d > 0 ? $"Dayanıklılık +{d}" : "");
+        GameUI.Instance?.ShowConfirm("Önerilen dağılım",
+            $"{dagilim}\n\n{anaAd} saldırını büyütür ve yeni silahları taktırır. Dayanıklılık canını ve defansını artırır.\nSonradan Kâhya'da Gold karşılığı sıfırlayabilirsin.",
+            "Dağıt", () =>
+            {
+                if (a > 0) Client.AddStat(ana, a);
+                if (d > 0) Client.AddStat(StatType.StatVit, d);
+            });
+    }
+
     static readonly StatType[] Sira = { StatType.StatStr, StatType.StatDex, StatType.StatInt, StatType.StatVit };
 
-    public StatsWindow() : base("Karakter", new Vector2(1880, 840))
+    public StatsWindow() : base("Karakter", new Vector2(1880, 880))
     {
         _info = new RichTextLabel { BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore };
         _info.AddThemeFontSizeOverride("normal_font_size", UiTheme.FontSmall + 2);
@@ -79,6 +115,8 @@ public partial class StatsWindow : GameWindow
         AddStatRow(left, StatType.StatDex, "Çeviklik", "Kritik ve isabet");
         AddStatRow(left, StatType.StatInt, "Zekâ", "Büyü gücü ve MP");
         AddStatRow(left, StatType.StatVit, "Dayanıklılık", "HP ve defans");
+
+        _onerBtn = UiKit.Button(left, "Önerilen dağılım", OnerilenDagit, new Color(0.18f, 0.45f, 0.2f), UiTheme.FontSmall, 70);
 
         // Sağ: savaş değerleri ve bonuslar
         var right = Column(cols, 1f);
@@ -231,6 +269,8 @@ public partial class StatsWindow : GameWindow
         }
         _adimBtn.Visible = !duel && me.FreePoints >= 10;
         if (!_adimBtn.Visible) _adim = 1;
+        var (_, onA, onD) = Onerilen(me, c.Class);
+        _onerBtn.Visible = !duel && onA + onD > 0;
         _adimBtn.Text = "+" + _adim;
         _free.Text = duel ? "Düello maçı: herkesin puanı eşit dağıtılmış, puan dağıtılmaz"
             : (me.FreePoints > 0 ? $"Puan: {me.FreePoints}" : "Puan yok") + (cap > 0 ? $"  ·  sınır {cap}" : "");

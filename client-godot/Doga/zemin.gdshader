@@ -177,6 +177,7 @@ void fragment() {
 #endif
 	}
 	float birikinti = islat(ALBEDO, ROUGHNESS, SPECULAR, z.n_mid * 0.6 + z.n_small * 0.4 + 0.10 * (z.m_yol + z.m_meydan), wnorm.y * (1.0 - z.m_su) * (1.0 - z.lava));
+	birikinti = max(birikinti, 0.8 * kar_yer(ALBEDO, ROUGHNESS, SPECULAR, z.n_mid * 0.55 + z.n_small * 0.45, 0.72 - 0.22 * (z.m_yol + z.m_meydan), wnorm.y * (1.0 - z.m_su) * (1.0 - z.lava)));
 	if (birikinti > 0.0) NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(wnorm, 0.0)).xyz, birikinti * 0.92));
 	if (z.lava > 0.0) {
 		// Lav (21.12.2026, Yavuz: "çok parlak ve yapay"): yüzeyin çoğu soğumuş kara bazalt kabuk. Kabuk plakalara

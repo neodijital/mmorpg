@@ -6,6 +6,7 @@ render_mode cull_back;
 
 #define TOON_RIM
 #define TOON_BULUT
+#define TOON_KAR
 #include "res://Stil/toon_ortak.gdshaderinc"
 #include "res://Stil/ruzgar.gdshaderinc"
 
@@ -21,6 +22,7 @@ varying flat vec3 oy;   // karakterin göğsü, görüş uzayında
 
 void vertex() {
 	gunes_payi = mix(bulut_golgesi((MODEL_MATRIX * vec4(VERTEX, 1.0)).xz, TIME), 1.0, canli);   // karakter ve yaratık kararmaz
+	kar_payi = canli > 0.5 ? 0.0 : kar_miktari((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz).y);
 	if (ruzgar > 0.0) VERTEX = ruzgar_salla(VERTEX, MODEL_MATRIX[3].xyz);
 	oy = (VIEW_MATRIX * vec4(stil_oyuncu.xyz, 1.0)).xyz;
 }
@@ -40,7 +42,7 @@ void fragment() {
 		float L = stil_luma(c);
 		c = mix(c, ton * L / max(stil_luma(ton), 0.05), ton_guc);
 	}
-	ALBEDO = canli_renk(c);
+	ALBEDO = kar_ort(canli_renk(c));
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	EMISSION = emission_color;

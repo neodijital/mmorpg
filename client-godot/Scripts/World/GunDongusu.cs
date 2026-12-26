@@ -17,14 +17,17 @@ public static class GunDongusu
     /// Doluysa saat buna sabitlenir (görüntü denemeleri, --saat=21.5).
     public static float? SabitSaat;
 
-    /// Gerçek dakika → oyunun saati.
+    /// Gerçek saat başı oyunda gece yarısıdır: her saat başı atılan havai fişekler (HavaiFisek.cs) gece göğünde görünür.
+    const long KaymaMs = 47 * 60_000;
+
+    /// Günün dakikası (gerçek dakika) → oyunun saati.
     static readonly (float dk, float saat)[] Eslem = { (0f, 7f), (34f, 18f), (40f, 20f), (54f, 29f), (60f, 31f) };
 
     /// Oyunun saati (0..24).
     public static float Saat()
     {
         if (SabitSaat is { } s) return s;
-        float dk = (SunucuSaati.SimdiMs % GunMs) / 60000f;
+        float dk = ((SunucuSaati.SimdiMs + KaymaMs) % GunMs) / 60000f;
         for (int i = 1; i < Eslem.Length; i++)
             if (dk <= Eslem[i].dk)
             {
@@ -93,7 +96,7 @@ public static class GunDongusu
         r.OrtamGok = Mathf.Lerp(p.OrtamGok, 0.25f, Mathf.Max(gece, altin * 0.5f));
         // Güneş inmiş, ay daha yükselmemişken (ve tersi) yön ışığı yoktur: o aralıkta yeri gökyüzü aydınlatır.
         float bosluk = isler * (1f - Mathf.Max(gunesPay, ayPay));
-        r.OrtamGuc = Mathf.Lerp(p.OrtamGuc, 1.10f, gece) * (1f + 0.2f * altin + 0.9f * bosluk);
+        r.OrtamGuc = Mathf.Lerp(p.OrtamGuc, 1.10f, gece) * (1f + 0.2f * altin + 2.2f * bosluk);
         r.Doygunluk = p.Doygunluk * (1f - 0.14f * gece);
         r.GokPus = Mathf.Lerp(p.GokPus, Mathf.Min(p.GokPus, 0.35f), gece);
         r.SisGunes = Mathf.Max(0.02f, p.SisGunes * (1f + altin) * (1f - 0.8f * gece));

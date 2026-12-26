@@ -69,8 +69,11 @@ p{margin:0 0 1em;max-width:66ch}
 .meydan{background:radial-gradient(60% 55% at 50% 78%,#6d2413 0,#34182a 46%,#171d33 100%);padding-top:clamp(44px,6vw,84px);text-align:center;overflow:hidden}
 .meydan p{margin-inline:auto;color:#d5d0df}
 .kadro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:1280px;margin:0 auto;padding-inline:2vw}
-.kadro a{display:grid;justify-items:center;color:#fff;text-decoration:none;padding-bottom:28px}
-.kadro img{height:clamp(300px,42vw,560px);width:100%;object-fit:contain;object-position:bottom;transition:transform .25s}.kadro a:hover img{transform:scale(1.035)}
+.kadro a{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;color:#fff;text-decoration:none;padding-bottom:28px}
+/* Sınıf resimleri aynı tuvalde (3:4) ve aynı ölçekte gelir, kenarları saydamdır: sütundan taşar, silahlar komşu boşluğa uzanır. */
+.kadro img{height:clamp(330px,47vw,660px);width:auto;max-width:none;aspect-ratio:3/4;margin-top:clamp(-40px,-2.4vw,-10px);pointer-events:none;transform-origin:50% 94%;transition:transform .25s}.kadro a:hover img{transform:scale(1.035)}
+/* Asa solda, yay sağda taşar: ikisinin arası açılır. */
+.kadro a:nth-child(1){translate:4%}.kadro a:nth-child(2){translate:-6%}.kadro a:nth-child(3){translate:9%}.kadro a:nth-child(4){translate:12%}
 .kadro b{font:700 28px Philosopher,Georgia,serif;margin-top:12px}.kadro a:hover b{color:var(--altin)}.kadro span{color:#d5d0df}
 
 .haritalar{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
@@ -94,8 +97,8 @@ p{margin:0 0 1em;max-width:66ch}
 .sinif{padding-block:clamp(36px,5vw,70px)}.sinif .kap{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(24px,5vw,72px);align-items:center}
 .sinif:nth-of-type(odd) .ikili{order:2}
 .k0{--r:#5a2015}.k1{--r:#17463a}.k2{--r:#1e3476}.k3{--r:#5d4313}
-.sinif{background:linear-gradient(180deg,#0f1322,var(--r) 130%)}
-.ikili{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:8px}.ikili img{height:clamp(300px,40vw,540px);width:100%;object-fit:contain;object-position:bottom}
+.sinif{background:linear-gradient(180deg,#0f1322,var(--r) 130%);overflow:clip}
+.ikili{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:8px}.ikili>*{justify-self:center}.ikili img{height:clamp(300px,45vw,660px);width:auto;max-width:none;aspect-ratio:3/4;margin-top:clamp(-50px,-3vw,-20px)}
 dl{margin:0 0 26px;display:grid;gap:10px}dl div{display:grid;grid-template-columns:9.5em 1fr;gap:12px}dt{color:var(--soluk)}dd{margin:0}
 .yetenek{list-style:none;margin:0;padding:0;columns:2;column-gap:32px}.yetenek li{padding:5px 0 5px 2.2em;text-indent:-2.2em;break-inside:avoid}.yetenek i{font-style:normal;font-weight:700;color:var(--altin);display:inline-block;width:2.2em;text-indent:0}
 
@@ -162,7 +165,7 @@ body{font-size:17px}.giris,.sahne p,.kapak p{font-size:18px}
 .kapak::after{background:linear-gradient(0deg,#0f1322 0,#0f1322 40%,#0f132200 74%)}
 .sahne::after,.sahne.sagda::after{background:linear-gradient(0deg,#0f1322 0,#0f1322b8 45%,#0f132230 100%)}.sahne.buyuk,.sahne{align-items:flex-end;padding-block:210px 30px;min-height:0}.sahne.sagda .kap{justify-items:start}
 .sayac .kap{grid-template-columns:1fr}.sayac a,.sayac a:first-child,.sayac a:last-child{padding:13px 0;border-left:0;border-bottom:1px solid var(--cizgi)}.sayac a:last-child{border:0}
-.kadro{grid-template-columns:1fr 1fr;row-gap:14px}.kadro img{height:300px}.kadro b{font-size:24px}
+.kadro{grid-template-columns:1fr 1fr;row-gap:14px}.kadro img{height:min(90vw,430px);margin-top:-14px}.kadro a:nth-child(2){translate:-8%}.kadro a:nth-child(3){translate:14%}.kadro b{font-size:24px}
 .haritalar>*,.haritalar>:nth-child(-n+2),.haritalar.uc>*{grid-column:1/-1}.haritalar.uc>*{min-height:200px}
 .iki,.iki.ters,.izgara,.sinif .kap,.olaylar article{grid-template-columns:minmax(0,1fr)}.sinif:nth-of-type(odd) .ikili{order:0}
 .alt .kap:first-child{grid-template-columns:1fr 1fr}

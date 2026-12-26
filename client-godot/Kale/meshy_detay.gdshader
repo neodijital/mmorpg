@@ -94,6 +94,7 @@ void fragment() {
 	// yukarı bakıyor, doku çizgi çizgi uzuyordu.
 	vec3 gn = normalize(cross(dFdx(wpos), dFdy(wpos)));
 	if (dot(gn, CAMERA_POSITION_WORLD - wpos) < 0.0) gn = -gn;
+	if (dot(wn, gn) < 0.2) { wn = gn; N = gn; }   // modelin ters dönmüş normalleri: meydanın bir köşesi hep gölgede kalıyordu
 	float yer = smoothstep(mix(0.55, 0.9, kaya), mix(0.72, 0.98, kaya), gn.y) * (1.0 - isBlue);   // kayanın üstü de kaya kalsın
 	if (yer < 1.0 && k > 0.01) {
 		vec3 dc;
@@ -163,6 +164,11 @@ void fragment() {
 	ROUGHNESS = 0.88;
 	SPECULAR = mix(0.3, 0.08, yer);   // alçak güneşe karşı meydanın taşı beyaza yanıyordu
 	float birikinti = islat(ALBEDO, ROUGHNESS, SPECULAR, vnoise(wpos.xz * 0.17) * 0.6 + vnoise(wpos.xz * 0.61) * 0.4, yer);
+	if (stil_kar > 0.0) {
+		float desen = vnoise(wpos.xz * 0.23) * 0.55 + vnoise(wpos.xz * 1.3) * 0.45;
+		float cati = isBlue * smoothstep(0.15, 0.55, wn.y);   // mavi çatılar dik: karı onlarda da tutsun
+		birikinti = max(birikinti, 0.8 * kar_yer(ALBEDO, ROUGHNESS, SPECULAR, desen, mix(0.55, 0.75, max(cati, 1.0 - yer)), max(max(wn.y, yer), cati)));
+	}
 	if (stil_hava.x > 0.05 && abs(gn.y) < 0.35 && isLeaf < 0.5 && kaya < 0.5)
 		EMISSION = pencere_isigi(wpos, gn) * smoothstep(0.35, 0.8, stil_hava.x) * (1.0 - isBlue);
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(N, wn, birikinti * 0.92), 0.0)).xyz);
