@@ -342,7 +342,7 @@ func (w *web) oturumOku(i *webIstek) {
 		return
 	}
 	k := &webKul{WebAccount: acc, Ad: acc.Username}
-	if acc.Support {
+	if acc.Support && !k.Kapali() { // kapatılan destek hesabı panelde de iş yapamaz
 		k.Yetki = yetkiDestek
 	}
 	// Yönetici yetkisi oyundaki gibi karakter adından gelir; adın ilk sahibi sayılır (names.go).
