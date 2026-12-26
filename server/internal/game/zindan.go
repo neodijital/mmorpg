@@ -415,6 +415,7 @@ func (w *World) zindanKazan(z *zindanRun, now time.Time) {
 		if pr.EnIyi == 0 || sec < pr.EnIyi {
 			pr.EnIyi = sec
 		}
+		e.p.basarimSay(gamedata.OlcuZindan, 1)
 		if pr.Sayi >= c.GunlukOdul {
 			w.sendNews(e.p, fmt.Sprintf("Zindan %s'de bitti. Bugünkü ödül hakkın dolduğu için kutu çıkmadı.", sure))
 			continue

@@ -74,6 +74,10 @@ stil_bulut={
 "type": "float",
 "value": 0.0
 }
+stil_kar={
+"type": "float",
+"value": 0.0
+}
 stil_doygunluk={
 "type": "float",
 "value": 1.0

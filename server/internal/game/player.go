@@ -125,6 +125,7 @@ func (w *World) playerStateMsg(p *Player) *pb.Envelope {
 		StatInfo: p.statInfo, StatCap: w.data.Genel.Stat.Sinir, StatResetPrice: w.data.Genel.Stat.ResetPrice(p.Level),
 		HealPower: p.dv.HealPower, EffectPausedMs: msLeft(p.EffectPaused),
 		SlowPct: int32(math.Round((1 - p.fx.mul(gamedata.FxSlow, time.Now())) * 100)),
+		Title: p.Title,
 	}}}
 }
 
@@ -212,6 +213,7 @@ func (w *World) emitArrow(p *Player, skill string, x, z float32, target uint32) 
 // emitCast: bir skill kullanıldı ya da iksir içildi (yalnız görsel; istemci klibi ve iksir efektini başlatır).
 // Kullananın kendisi dahil çevredeki oyunculara bu tick'in sonunda gider.
 func (w *World) emitCast(p *Player, skill, item string, target uint32) {
+	p.poseBitir()
 	ev := &pb.SkillCast{CasterId: p.ID, SkillId: skill, ItemId: item, TargetId: target}
 	w.grid.ForEachNear(p.inst, p.X, p.Z, viewRadiusCells, func(e *Entity) {
 		if e.Kind == KindPlayer {
@@ -234,6 +236,7 @@ func (w *World) damagePlayer(p *Player, amount int32, now time.Time) {
 	p.hpDirty = true
 	p.stateDirty = true
 	p.lastCombat = now
+	p.poseBitir()
 	if p.HP == 0 && p.duel != nil {
 		w.duelKO(p) // Düello Sezonu: maç biter; ölüm cezası, PvP puanı yok
 		return
@@ -268,6 +271,10 @@ func (w *World) killPlayer(p *Player) {
 	p.dirty = true
 	p.target = 0
 	p.stateDirty = true
+	p.basarimSay(gamedata.OlcuOlum, 1)
+	if r := p.olumOzeti(p.diedAt); r != nil && p.conn != nil {
+		p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_DeathRecap{DeathRecap: r}})
+	}
 	if killer != nil {
 		// Başka oyuncu öldürdü: XP, Gold ya da eşya kaybı yok; yalnız PvP puanı (kurgu 16.5).
 		w.pvpDeath(killer, p, p.diedAt)
@@ -496,6 +503,7 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 		} else if t := f.ent(); now.After(p.nextAttack) && !p.fx.stunned(now) && !w.bowOnTheRun(p, now) && within(p.X, p.Z, t.X, t.Z, w.attackRange(p, w.meleeRange(p), f)) {
 			p.nextAttack = now.Add(time.Duration(w.attackInterval(p) * float64(time.Second)))
 			p.lastCombat = now
+			p.poseBitir()
 			w.breakInvisibility(p)
 			k := w.normalHitMul(p)
 			amount, kind := rollHitZ(w.data, w.rng, p.fighter(), f.fighter(), k, 0, "", k)
@@ -505,7 +513,7 @@ func (w *World) updatePlayerCombat(p *Player, now time.Time) {
 			}
 			w.emitCombat(p.ID, t.ID, "", amount, kind, t.X, t.Z)
 			if kind != pb.CombatKind_MISS {
-				w.strike(p, f, amount, now)
+				w.strike(p, f, "", amount, now)
 			} else {
 				provoke(f, p)
 			}

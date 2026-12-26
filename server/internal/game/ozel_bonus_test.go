@@ -88,18 +88,18 @@ func TestOzelBonusDolum(t *testing.T) {
 	w, p, z, now := zindanSilahli(t, pb.CharacterClass_CLASS_WARRIOR, 20, "mezar_krali_kilici")
 	m := z.mobs[0]
 	p.HP = 1
-	w.strike(p, foe{m: m}, 200, now)
+	w.strike(p, foe{m: m}, "", 200, now)
 	if p.HP != 4 {
 		t.Errorf("Can Çalma: can %d, beklenen 1+3", p.HP)
 	}
 	w, p, z, now = zindanSilahli(t, pb.CharacterClass_CLASS_MAGE, 20, "mezar_krali_asasi", "mezar_krali_yuzugu")
 	m = z.mobs[0]
 	p.HP, p.MP = 1, 0
-	w.strike(p, foe{m: m}, m.HP/2, now)
+	w.strike(p, foe{m: m}, "", m.HP/2, now)
 	if p.HP != 1 || p.MP != 0 {
 		t.Errorf("ölmeyen yaratık doldurmamalı: can %d mana %d", p.HP, p.MP)
 	}
-	w.strike(p, foe{m: m}, m.HP, now)
+	w.strike(p, foe{m: m}, "", m.HP, now)
 	can, mana := int32(math.Round(float64(p.MaxHP)*0.01)), int32(math.Round(float64(p.dv.MaxMP)*0.02))
 	if p.HP != 1+can || p.MP != mana {
 		t.Errorf("öldürünce can %d (beklenen %d), mana %d (beklenen %d)", p.HP, 1+can, p.MP, mana)

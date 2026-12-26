@@ -36,6 +36,10 @@ type Progress struct {
 	// Kostum: üstündeki süreli kostümler, "kask" / "zirh" → parça (costume.go).
 	Kostum map[string]*CostumeOwn `json:"kostum,omitempty"`
 	Zindan *ZindanProgress        `json:"zindan,omitempty"` // günlük ödül hakkı ve en iyi süre (zindan.go)
+	// Basarim: başarım basamakları, sayaçları ve seçili unvan (basarim.go).
+	Basarim *BasarimProgress `json:"basarim,omitempty"`
+	// Hediyeler: alınmış mevsim hediyeleri, "yilbasi-2027" (basarim.go).
+	Hediyeler []string `json:"hediyeler,omitempty"`
 }
 
 type QuestProgress struct {
@@ -298,6 +302,7 @@ func (w *World) openBox(p *Player, slot int, it *gamedata.Item) {
 		return
 	}
 	w.give(p, gold, got)
+	p.basarimSay(gamedata.OlcuKutu, 1)
 	p.invDirty = true
 	msg := &pb.BoxOpened{BoxId: it.Kod, Gold: gold}
 	for i, ic := range got {

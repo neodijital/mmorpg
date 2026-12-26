@@ -176,6 +176,7 @@ public partial class LocalPlayer : Node3D
         {
             _shownState = Client.Me;
             Sureler.Guncelle(Client.Me, Client.Me.Effects, Client.Me.EffectMs, Client.Me.EffectPausedMs);
+            Tag.SetTitle(Client.Me.Title);
         }
         if (fx != null && !fx.Equals(_shownFx))
         {

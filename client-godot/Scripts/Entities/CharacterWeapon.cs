@@ -517,6 +517,9 @@ public partial class CharacterView
     {
         TakSilah();
         BinekSilahi();
+        if (!_silahGizli) return;
+        _silahGizli = false;
+        SilahGizle();
     }
 
     void TakSilah()

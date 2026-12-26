@@ -6,6 +6,7 @@ render_mode cull_disabled;
 
 #define TOON_YAPRAK
 #define TOON_BULUT
+#define TOON_KAR
 #include "res://Stil/toon_ortak.gdshaderinc"
 #include "res://Stil/ruzgar.gdshaderinc"
 
@@ -19,13 +20,14 @@ varying vec3 yon;
 
 void vertex() {
 	gunes_payi = bulut_golgesi(MODEL_MATRIX[3].xz, TIME);
+	kar_payi = 0.8 * kar_miktari((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz).y);
 	yon = (MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	VERTEX = ruzgar_salla(VERTEX / boy, MODEL_MATRIX[3].xyz) * boy;
 }
 
 void fragment() {
 	vec4 t = texture(albedo_tex, UV);
-	ALBEDO = stil_renk(t.rgb * COLOR.rgb * ton);
+	ALBEDO = kar_ort(stil_renk(t.rgb * COLOR.rgb * ton));
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.45;
 	// Kamera tacın içine girince ya da taç karakterin önüne gelince yapraklar seyrelir (0.181.0, meydanın kenarındaki ağaçlar).
