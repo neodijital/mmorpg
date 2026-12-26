@@ -96,7 +96,7 @@ public abstract partial class GameWindow : PanelContainer
         var head = new HBoxContainer();
         v.AddChild(head);
         head.AddThemeConstantOverride("separation", 14);
-        head.AddChild(new TextureRect { Texture = UiDoku.Resim("elmas"), StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = MouseFilterEnum.Ignore });
+        head.AddChild(_susleme = new TextureRect { Texture = UiDoku.Resim("elmas"), StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = MouseFilterEnum.Ignore });
         TitleLabel = UiKit.Baslik(UiKit.Label(head, title, UiTheme.FontLarge + 2, HudArt.Gold));
         TitleLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         TitleLabel.VerticalAlignment = VerticalAlignment.Center;
@@ -112,6 +112,24 @@ public abstract partial class GameWindow : PanelContainer
         Body.SizeFlagsVertical = SizeFlags.ExpandFill;
         v.AddChild(Body);
         Visible = false;
+    }
+
+    readonly TextureRect _susleme;
+    KisiResmi _kisi;
+
+    /// Başlığın solunda konuşulan kişinin yüzü (Arayuz/kisiler/<ad>.png). Resmi yoksa başlık süsü kalır.
+    protected void Kisi(string ad)
+    {
+        var resim = KisiResmi.Bul(ad);
+        _susleme.Visible = resim == null;
+        if (_kisi == null && resim != null)
+        {
+            _susleme.GetParent().AddChild(_kisi = new KisiResmi());
+            _susleme.GetParent().MoveChild(_kisi, 0);
+        }
+        if (_kisi == null) return;
+        _kisi.Visible = resim != null;
+        _kisi.Resim = resim;
     }
 
     public void Open()
@@ -269,5 +287,35 @@ public abstract partial class GameWindow : PanelContainer
     protected void Fail(ResultCode code, string message)
     {
         GameUI.Instance?.Toast(string.IsNullOrEmpty(message) ? GameTexts.Error(code) : message);
+    }
+}
+
+/// Pencere başlığındaki yuvarlak kişi resmi; çerçevenin sol üst köşesinden taşar.
+public partial class KisiResmi : Control
+{
+    Texture2D _resim;
+    public Texture2D Resim { set { if (_resim == value) return; _resim = value; QueueRedraw(); } }
+
+    public KisiResmi()
+    {
+        CustomMinimumSize = new Vector2(118, 0);
+        MouseFilter = MouseFilterEnum.Ignore;
+    }
+
+    public static Texture2D Bul(string ad)
+    {
+        string yol = $"res://Arayuz/kisiler/{ad}.png";
+        return !string.IsNullOrEmpty(ad) && ResourceLoader.Exists(yol) ? GD.Load<Texture2D>(yol) : null;
+    }
+
+    public override void _Draw()
+    {
+        if (_resim == null) return;
+        const float r = 66;
+        var c = new Vector2(r - 22, Size.Y / 2 - 6);
+        DrawCircle(c + new Vector2(0, 5), r + 3, new Color(0, 0, 0, 0.5f));
+        HudArt.Orb(this, c, r * 0.96f, new Color(0.1f, 0.08f, 0.08f), new Color(0.36f, 0.27f, 0.2f));
+        HudArt.DaireResim(this, _resim, c, r * 0.96f);
+        HudArt.GoldRing(this, c, r + 2, kalin: true);
     }
 }

@@ -26,7 +26,7 @@ public partial class RehberWindow : GameWindow
     public int KonuSayisi => _konular.Count;
     public string KonuKodu(int i) => _konular[i].Kod;
 
-    public RehberWindow() : base("NASIL YAPILIR?", new Vector2(1560, 880))
+    public RehberWindow() : base("Nasıl Yapılır?", new Vector2(1560, 880))
     {
         _konular = Konular();
         var h = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };

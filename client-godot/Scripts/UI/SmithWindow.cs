@@ -104,6 +104,7 @@ public partial class SmithWindow : GameWindow
     Control _stage;
     FxCanvas _fx;
     ToolCanvas _anvil, _hammer;
+    DemirciOzeti _ozet;
     Control _blocker;
 
     bool _busy;          // istek gönderildi, sonuç henüz gösterilmedi: pencere donuk
@@ -123,6 +124,7 @@ public partial class SmithWindow : GameWindow
 
     public SmithWindow() : base("Demirci · Yükseltme", new Vector2(1660, 980))
     {
+        Kisi("demirci");
         for (int i = 0; i < _placed.Length; i++) _placed[i] = Placed.None;
         var h = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         h.AddThemeConstantOverride("separation", 28);
@@ -177,6 +179,9 @@ public partial class SmithWindow : GameWindow
         _anvil = new ToolCanvas { Fx = _fx, ShowHammer = false, MouseFilter = MouseFilterEnum.Ignore, Scale = Vector2.One * FxScale, Size = _fx.Size };
         _hammer = new ToolCanvas { Fx = _fx, ShowAnvil = false, MouseFilter = MouseFilterEnum.Ignore, Scale = Vector2.One * FxScale, Size = _fx.Size };
         _stage.AddChild(_anvil);
+
+        _ozet = UiKit.Fill(new DemirciOzeti { Orta = StageW / 2, OrtaY = 14 + BigSlot / 2 });
+        _stage.AddChild(_ozet);
 
         // Yuvalar: ortada büyük Eşya; altta Parşömen, Tılsım | Ek, Ek, Ek.
         var itemC = new Vector2(StageW / 2, 14 + BigSlot / 2);
@@ -265,8 +270,20 @@ public partial class SmithWindow : GameWindow
         var st = FindBag(bagSlot);
         if (st == null) return;
         var it = GameDB.Item(st.ItemId);
-        if (Specs[0].Accepts(it, st.Plus)) _placed[0] = new Placed { Bag = bagSlot, Id = st.ItemId };
+        if (Specs[0].Accepts(it, st.Plus)) { _placed[0] = new Placed { Bag = bagSlot, Id = st.ItemId }; ScrollKoy(); }
         else if (Specs[SpecIndex(SlotKind.Extra)].Accepts(it, st.Plus)) _placed[SpecIndex(SlotKind.Extra)] = new Placed { Bag = bagSlot, Id = st.ItemId };
+    }
+
+    /// Eşyanın istediği scroll çantadaysa Scroll yuvasına kendiliğinden konur: her denemede yeniden aranmasın. Yuvada
+    /// doğrusu varsa dokunulmaz. Tılsım kendiliğinden konmaz: pahalıdır, kararı oyuncunundur.
+    void ScrollKoy()
+    {
+        var item = PlacedStack(SlotKind.Item);
+        if (item == null) return;
+        string gerek = GameDB.ScrollFor(GameDB.Item(item.ItemId), item.Plus + 1);
+        if (string.IsNullOrEmpty(gerek) || PlacedStack(SlotKind.Scroll)?.ItemId == gerek) return;
+        foreach (var s in Client.Inventory.Items)
+            if (s.ItemId == gerek) { _placed[SpecIndex(SlotKind.Scroll)] = new Placed { Bag = s.Slot, Id = gerek }; return; }
     }
 
     /// Ek yuvalara konmuş takılar (çanta yuvaları, sırayla).
@@ -326,6 +343,9 @@ public partial class SmithWindow : GameWindow
                 {
                     _bag[st.Slot].Set(st.ItemId, st.Count, st.Plus);
                     _bag[st.Slot].Kilitli = st.Locked;
+                    // Demirci'de işe yaramayan eşya soluk: yükseltilecekler hemen seçilsin.
+                    var tanim = GameDB.Item(st.ItemId);
+                    if (!Array.Exists(Specs, x => x.Accepts(tanim, st.Plus))) _bag[st.Slot].Modulate = new Color(1, 1, 1, 0.35f);
                     used++;
                 }
         // Yuvaya konmuş eşya çantada soluk görünür (yerinden oynamaz).
@@ -387,6 +407,7 @@ public partial class SmithWindow : GameWindow
         _ready = false;
         _needConfirm = false;
         _merging = false;
+        _ozet.Temizle();
         var item = PlacedStack(SlotKind.Item);
         var it = item != null ? GameDB.Item(item.ItemId) : null;
         var sb = new System.Text.StringBuilder();
@@ -422,9 +443,8 @@ public partial class SmithWindow : GameWindow
         long gold = Client.Me?.Gold ?? 0;
         int chance = burnStep ? GameDB.SuccessPercent(target) : 100;
 
-        string chanceCol = chance >= 80 ? "8fd18f" : chance >= 40 ? "e0c060" : "ff6b6b";
-        sb.Append($"[b]{GameDB.ColoredName(item.ItemId, item.Plus)}   +{item.Plus} → +{target}[/b]");
-        sb.Append($"   ·   Başarı şansı: [color=#{chanceCol}]%{chance}[/color]\n");
+        _ozet.Goster(it, item.Plus, target, chance);
+        sb.Append($"[b]{GameDB.ColoredName(item.ItemId, item.Plus)}[/b]\n");
         string nc = scroll == null ? "a0a4ad" : scrollOk ? "8fd18f" : "ff6b6b";
         sb.Append($"Gereken Scroll: [color=#{nc}]{GameDB.ItemName(need)}[/color]\n");
         string gc = gold >= fee ? "e0a838" : "ff6b6b";
@@ -465,8 +485,8 @@ public partial class SmithWindow : GameWindow
         }
         long fee = GameDB.UpgradeFee(it, target);
         long gold = Client.Me?.Gold ?? 0;
-        sb.Append($"[b]{GameDB.ColoredName(first.ItemId, first.Plus)}   {acc.Count}/{need} takı   +{first.Plus} → +{target}[/b]");
-        sb.Append("   ·   Başarı şansı: [color=#8fd18f]%100[/color]\n");
+        _ozet.Goster(it, first.Plus, target, 100);
+        sb.Append($"[b]{GameDB.ColoredName(first.ItemId, first.Plus)}   {acc.Count}/{need} takı[/b]\n");
         string nc = scroll == null ? "a0a4ad" : scrollOk ? "8fd18f" : "ff6b6b";
         sb.Append($"Gereken Scroll: [color=#{nc}]{GameDB.ItemName(scrollId)}[/color]\n");
         string gc = gold >= fee ? "e0a838" : "ff6b6b";
@@ -507,7 +527,9 @@ public partial class SmithWindow : GameWindow
             else GameUI.Instance?.Toast("Bu eşya yükseltmede kullanılmaz.");
             return;
         }
-        Place(target, bag, st);
+        if (!Place(target, bag, st) || Specs[target].Kind != SlotKind.Item) return;
+        ScrollKoy();
+        Refresh();
     }
 
     bool Place(int slotIdx, int bag, ItemStack st)
@@ -823,6 +845,8 @@ public partial class SmithWindow : GameWindow
         // Parşömen ve tılsım harcandı: yuvaları boşalır. Eşya yuvada kalır (yandıysa Validate boşaltır).
         _placed[SpecIndex(SlotKind.Scroll)] = Placed.None;
         _placed[SpecIndex(SlotKind.Charm)] = Placed.None;
+        Validate();
+        ScrollKoy();   // arka arkaya deneme: sıradaki scroll hazır gelir
         Refresh();
     }
 
@@ -862,4 +886,59 @@ public partial class SmithWindow : GameWindow
     public void TapBag(int i) => BagTapped(i);
     public void TapSlot(SlotKind k) => SlotTapped(SpecIndex(k));
     public void PressUpgrade() => Press();
+}
+
+/// Örsün iki yanındaki özet: solda başarı şansı (büyük yüzde ve çubuk), sağda kaçtan kaça çıkacağı ve artan değerleri.
+/// Arkada ocağın kor ışığı; hedef artı büyüdükçe kızarır.
+public partial class DemirciOzeti : Control
+{
+    public float Orta, OrtaY;
+    ItemDef _it;
+    int _arti, _hedef, _sans;
+
+    public DemirciOzeti() => MouseFilter = MouseFilterEnum.Ignore;
+
+    public void Temizle() { _it = null; QueueRedraw(); }
+
+    public void Goster(ItemDef it, int arti, int hedef, int sans)
+    {
+        (_it, _arti, _hedef, _sans) = (it, arti, hedef, sans);
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        var c = new Vector2(Orta, OrtaY);
+        float guc = _it == null ? 0.28f : 0.4f + 0.05f * _hedef;
+        HudArt.Daire(this, "daire_isik", c, 330, new Color(1f, 0.45f, 0.14f, guc * 0.5f));
+        HudArt.Daire(this, "daire_isik", c, 190, new Color(1f, 0.62f, 0.25f, guc));
+        if (_it == null) return;
+
+        float sol = (Orta - 105) / 2, sag = Size.X - sol;
+        var renk = _sans >= 80 ? new Color(0.56f, 0.86f, 0.56f) : _sans >= 40 ? new Color(0.92f, 0.78f, 0.4f) : new Color(1f, 0.42f, 0.42f);
+        HudArt.Text(this, "Başarı şansı", new Vector2(sol, OrtaY - 58), 27, UiTheme.TextDim, 4);
+        HudArt.Text(this, "%" + _sans, new Vector2(sol, OrtaY - 4), 68, renk, 8);
+        var cubuk = new Rect2(sol - 110, OrtaY + 48, 220, 16);
+        HudArt.RoundRect(this, cubuk, new Color(0, 0, 0, 0.6f), 8, new Color(1, 1, 1, 0.12f), 1);
+        if (_sans > 3) HudArt.RoundRect(this, new Rect2(cubuk.Position + new Vector2(2, 2), new Vector2(216 * _sans / 100f, 12)), renk, 6);
+
+        var satirlar = new List<string>();
+        var (a0, d0) = GameDB.Power(_it, _arti);
+        var (a1, d1) = GameDB.Power(_it, _hedef);
+        if (a1 != a0) satirlar.Add($"Saldırı {UiKit.Sayi(a0)} → {UiKit.Sayi(a1)}");
+        if (d1 != d0) satirlar.Add($"Defans {UiKit.Sayi(d0)} → {UiKit.Sayi(d1)}");
+        if (GameDB.Mergeable(_it))
+            foreach (var (ad, v) in new[] { ("Güç", _it.Str), ("Çeviklik", _it.Dex), ("Zekâ", _it.Int), ("Dayanıklılık", _it.Vit) })
+                if (v != 0 && satirlar.Count < 3) satirlar.Add($"{ad} {GameDB.AccStat(_it, v, _arti)} → {GameDB.AccStat(_it, v, _hedef)}");
+        float y = OrtaY - 34 - 17 * (satirlar.Count - 1);
+        HudArt.Text(this, $"+{_arti} → +{_hedef}", new Vector2(sag, y), 56, HudArt.Gold, 8);
+        y += 58;
+        foreach (var s in satirlar)
+        {
+            int fs = 29;
+            while (fs > 20 && UiYazi.Kalin.GetStringSize(s, HorizontalAlignment.Left, -1, fs).X > 2 * sol - 16) fs--;
+            HudArt.Text(this, s, new Vector2(sag, y), fs, new Color(0.6f, 0.92f, 0.6f), 4);
+            y += 36;
+        }
+    }
 }
