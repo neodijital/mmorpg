@@ -41,6 +41,7 @@ float kar_yer(inout vec3 alb, inout float puruz, inout float parlak, float desen
 #else
 	alb = mix(alb, vec3(0.43, 0.49, 0.58) * (0.90 + 0.18 * desen), k);
 #endif
+	alb *= 1.0 - 0.22 * k * stil_hava.x;   // ay ışığında kar göz almasın, karakter ve büyü öne çıksın
 	puruz = mix(puruz, 0.85, k);
 	parlak = mix(parlak, 0.25, k);
 	return k;
