@@ -241,6 +241,37 @@ func TestOldClientOnOtherMapStartsInCity(t *testing.T) {
 	}
 }
 
+// Yontulan arazileri (Kızıl Kanyon, Kül Dağları) bilmeyen istemci oraya geçemez, oradaysa şehirde başlar; öbür bölgelerde kalır.
+func TestOldClientStaysOutOfSculptedMaps(t *testing.T) {
+	w := testWorld()
+	for i, c := range []struct {
+		kod   string
+		ver   int32
+		sehir bool
+	}{{"kanyon", yontuMinClient - 1, true}, {"kul", yontuMinClient - 1, true}, {"kanyon", yontuMinClient, false}, {"orman", yontuMinClient - 1, false}} {
+		tc := newTestClient(t)
+		h, id := w.data.MapsByKod[c.kod], int64(20+i)
+		x, z := h.Entry()
+		res := w.join(evJoin{conn: tc.conn, ticket: session.WorldTicket{AccountID: id, CharacterID: id},
+			char: &store.Character{ID: id, AccountID: id, Name: "Surum", MapID: h.ID, X: x, Z: z, Level: 40,
+				Class: int16(pb.CharacterClass_CLASS_WARRIOR), Faction: 1, HP: 100}, clientVer: c.ver})
+		if res.player == nil || w.onCityMap(res.player.X, res.player.Z) != c.sehir {
+			t.Fatalf("%s, istemci %d: şehirde mi başlamalı: %v", c.kod, c.ver, c.sehir)
+		}
+	}
+	p, _ := join(t, w, 40, "Gezgin", 0, 0)
+	w.placeGates()
+	g := w.gates[0].cfg
+	for _, ver := range []int32{yontuMinClient - 1, yontuMinClient} {
+		p.clientVer = ver
+		w.teleport(p, g.X, g.Z)
+		w.handleGateTravel(p, &pb.GateTravelRequest{MapId: w.data.MapsByKod["kanyon"].ID})
+		if gecti := !w.onCityMap(p.X, p.Z); gecti != (ver >= yontuMinClient) {
+			t.Fatalf("istemci %d kanyona geçti mi: %v", ver, gecti)
+		}
+	}
+}
+
 func TestJoinWithWrongMapStartsInCity(t *testing.T) {
 	w := testWorld()
 	tc := newTestClient(t)
