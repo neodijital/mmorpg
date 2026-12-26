@@ -1360,7 +1360,7 @@ func (w *World) doTick() {
 				upd = &pb.WorldUpdate{Tick: tick}
 			}
 		}
-		w.grid.ForEachNear(p.inst, p.X, p.Z, viewRadiusCells, func(e *Entity) {
+		gor := func(e *Entity) {
 			if e.ID == p.ID {
 				return
 			}
@@ -1385,7 +1385,9 @@ func (w *World) doTick() {
 				}
 			}
 			p.known[e.ID] = tick
-		})
+		}
+		w.grid.ForEachNear(p.inst, p.X, p.Z, viewRadiusCells, gor)
+		w.zindanKapilariGor(p, gor)
 		if len(p.pendingCombat) > 0 {
 			ensure()
 			upd.Combat = p.pendingCombat

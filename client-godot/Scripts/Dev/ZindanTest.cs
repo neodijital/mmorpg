@@ -2,7 +2,8 @@
 // Etkinlikler penceresinden zindana girer, odaları /zindan komutuyla temizleyip kapıların açıldığını, süre şeridini,
 // boss'u ve ödülü denetler; her odadan oyun kamerasıyla ve serbest kamerayla görüntü alır.
 //   --zindan-yalniz=gez: dövüşmeden yalnız serbest kamerayla gezer, kralın afişini çeker; --zindan-yalniz=boss: odaları görüntüsüz geçer,
-//   yalnız boss'u yakından çeker. --kademe=PilTasarrufu|Dengeli|Yuksek.
+//   yalnız boss'u yakından çeker; --zindan-yalniz=kapi: oda temizlenirken kamera kapıya arkasını döner, sonra bakınca kapının
+//   gerçekten açıldığını denetler ve açılışı kare kare çeker. --kademe=PilTasarrufu|Dengeli|Yuksek.
 
 using System;
 using System.Linq;
@@ -73,9 +74,9 @@ public partial class DevAutomation
             CameraRig.Instance.MakeCurrent();
             hud.Visible = true;
         }
-        bool gez = Arg("--zindan-yalniz", "") == "gez", yalnizBoss = Arg("--zindan-yalniz", "") == "boss";
-        await Bak("gez_giris", new(128, 3.2f, 19), new(128, 2.4f, 44));
-        await Bak("gez_kapi", new(125, 2.2f, 33), new(129, 3.2f, 44));
+        bool gez = Arg("--zindan-yalniz", "") == "gez", yalnizBoss = Arg("--zindan-yalniz", "") == "boss", kapi = Arg("--zindan-yalniz", "") == "kapi";
+        if (!kapi) await Bak("gez_giris", new(128, 3.2f, 19), new(128, 2.4f, 44));
+        if (!kapi) await Bak("gez_kapi", new(125, 2.2f, 33), new(129, 3.2f, 44));
         if (gez)
         {
             await Bak("gez_oda1", new(110, 4.5f, 51), new(136, 1.5f, 78));
@@ -107,8 +108,9 @@ public partial class DevAutomation
         for (int i = 1; !gez && i < d.Rooms.Count; i++)
         {
             var o = d.Rooms[i];
-            bool Kapali() => WorldView.Instance.FindChildren("ZindanKapi", "", true, false).Any(n => n is Node3D k && Mathf.Abs(k.GlobalPosition.Z - d.Corridors[i - 1].MinZ - 4) < 3);
-            await Bekle(() => !Kapali(), $"{i}. kapı açıldı", 60);
+            ZindanKapiView Kapi(int no) => WorldView.Instance.FindChildren("*", "", true, false).OfType<ZindanKapiView>().FirstOrDefault(k => Mathf.Abs(k.GlobalPosition.Z - d.Corridors[no - 1].MinZ - 4) < 3);
+            await Bekle(() => Kapi(i) == null, $"{i}. kapı açıldı", 60);
+            if (kapi && i == d.Rooms.Count - 1) { cam.QueueFree(); return; }
             if (client.Me.Hp <= 0)   // deneme karakteri zırhsız: ölürse girişte dirilip açık kapılardan yürür
             {
                 client.Revive();
@@ -121,6 +123,22 @@ public partial class DevAutomation
             await WalkTo(new Vector3(ox + 128, 0, o.MinZ + 7), 1.5f);
             Dogru(LocalPlayer.Instance.GlobalPosition.Z > o.MinZ, $"{o.Name} girildi");
             await Bekle(() => Nearest(EntityKind.Monster, null) != null, "odanın yaratıkları göründü");
+            if (kapi)
+            {
+                Dogru(Kapi(i + 1) != null, "sonraki kapı kapalı");
+                var rig = CameraRig.Instance;
+                rig.Yaw = 180;       // kapıya bak
+                await Wait(1.5);
+                await Shot($"kapi{i}_kapali");
+                rig.Yaw = 0;              // arkanı dön
+                await Wait(1.5);
+                client.SendChat(ChatChannel.ChatLocal, "/zindan");
+                await Wait(2.5);
+                rig.Yaw = 180;
+                for (int n = 1; n <= 6; n++) { await Wait(0.4); await Shot($"kapi{i}_acilis{n}"); }
+                await Bekle(() => Kapi(i + 1) == null, $"arkası dönükken temizlenen {i}. odanın kapısı bakınca açıldı", 8);
+                continue;
+            }
             if (yalnizBoss && i < d.Rooms.Count - 1)
             {
                 if (i == 1) await Bak("kapali_kapi", new(125, 2.4f, o.MaxZ - 9), new(128, 2.6f, o.MaxZ + 4));

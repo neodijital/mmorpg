@@ -523,6 +523,20 @@ func (w *World) zindanAllows(p *Player, nz float32) bool {
 	return nz <= sinir || p.Z > sinir
 }
 
+// zindanKapilariGor: zindandaki oyuncu kapalı kapıları uzaktan da görür. Böylece istemcide kapının kalkması yalnız
+// açılması demektir: uzaklaşınca açılıyormuş gibi görünmez, odanın ucundan bakan da açılışı kaçırmaz.
+func (w *World) zindanKapilariGor(p *Player, gor func(*Entity)) {
+	z := w.zindanOf(p)
+	if z == nil || p.inst != z.inst {
+		return
+	}
+	for _, g := range z.gates {
+		if g != nil && p.known[g.ID] != w.tick {
+			gor(g)
+		}
+	}
+}
+
 // zindanDirilme: zindanda ölenin dirileceği yer (giriş salonu).
 func (w *World) zindanDirilme(p *Player) (x, z float32, ok bool) {
 	if w.zindanOf(p) == nil {
