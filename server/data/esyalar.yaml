@@ -713,6 +713,7 @@ esyalar:
   - { kod: kosucu_kartal_15, ad: Koşucu Kartal (15 gün), tur: sureli, binek: ayi 15, nadir: true, bagli: true, kaynak: kutu, renk: "#8b5a2b", aciklama: "Kullanınca 15 günlük süresi başlar. Yürüme hızının 1,5 katı." }
   - { kod: kosucu_kartal_30_bagli, ad: "Koşucu Kartal (30 gün, bağlı)", tur: sureli, binek: ayi 30, nadir: true, bagli: true, kaynak: kutu, renk: "#8b5a2b", aciklama: "Kullanınca 30 günlük süresi başlar. Yürüme hızının 1,5 katı." }
   - { kod: kosucu_kartal_30, ad: Koşucu Kartal (30 gün), tur: sureli, binek: ayi 30, nadir: true, kaynak: magaza, renk: "#8b5a2b", aciklama: "Kullanınca 30 günlük süresi başlar. Yürüme hızının 1,5 katı." }
+  - { kod: ejderha_30, ad: Ejderha (30 gün), tur: sureli, binek: ejderha 30, nadir: true, kaynak: magaza, renk: "#c8102e", aciklama: "Kullanınca 30 günlük süresi başlar. Koşunca kanatlanır. Yürüme hızının 1,6 katı." }
 
   # ---------------- Unutulmuş Mahzen: yalnız zindan ödülünden çıkan silah ve takılar (Yavuz isteği 25.12.2026) ----------------
   # Yavuz: "sadece bu zindana özel 5 sınıfa ait silah ... en güçlü silah olmasın ... bonusları farklı". Sayılar Claude

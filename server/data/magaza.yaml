@@ -25,6 +25,7 @@ urunler:
   - { kod: peri_30,  bolum: Yardımcı ve Binek, ad: Işık Perisi, fiyat: 300, esyalar: [isik_perisi_30 1], aciklama: "30 gün, kullanınca başlar. Yanında uçar, 14 m içindeki sandıklarını senin yerine toplar." }
   - { kod: at_30,    bolum: Yardımcı ve Binek, ad: Doru At, fiyat: 250, esyalar: [doru_at_30 1], aciklama: "30 gün, kullanınca başlar. Yürüme hızının 1,6 katı." }
   - { kod: kartal_30, bolum: Yardımcı ve Binek, ad: Koşucu Kartal, fiyat: 250, esyalar: [kosucu_kartal_30 1], aciklama: "30 gün, kullanınca başlar. Yürüme hızının 1,5 katı." }
+  - { kod: ejderha_30, bolum: Yardımcı ve Binek, ad: Ejderha, fiyat: 900, esyalar: [ejderha_30 1], aciklama: "30 gün, kullanınca başlar. Koşunca kanatlanıp yerden yükselir. Yürüme hızının 1,6 katı." }
   - { kod: warie_zirhi_30, bolum: Kostüm, ad: Warie Zırhı, fiyat: 600, esyalar: [warie_zirhi_30 1], aciklama: "30 gün, ilk takınca başlar. Zırhının üstüne giyilir; bir bonus seçersin: Can +200, Defans +25 ya da Atak +%2." }
   - { kod: warie_kaski_30, bolum: Kostüm, ad: Warie Kaskı, fiyat: 300, esyalar: [warie_kaski_30 1], aciklama: "30 gün, ilk takınca başlar. Kaskının üstüne giyilir; bir bonus seçersin: Can +100, Defans +15 ya da Atak +%1." }
   - { kod: atak_sc_10,   bolum: Güç Parşömeni, ad: Atak SC, fiyat: 120, esyalar: [atak_sc 10], aciklama: "Her biri 60 dakika fiziksel saldırı +%10." }
