@@ -50,11 +50,11 @@ type siteEsyaGrubu struct {
 var esyaGruplari = [][2]string{{"silah", "Silahlar"}, {"zirh", "Zırhlar"}, {"kask", "Kasklar"}, {"eldiven", "Eldivenler"},
 	{"cizme", "Çizmeler"}, {"yuzuk", "Yüzükler"}, {"kupe", "Küpeler"}, {"kolye", "Kolyeler"}, {"kemer", "Kemerler"},
 	{"iksir", "İksirler"}, {"sc", "Buff Scroll'ları"}, {"parsomen", "Scroll'lar"}, {"kutu", "Kutular ve taşlar"},
-	{"binek", "Binek mühürleri"}, {"kostum", "Kostümler"}, {"diger", "Diğer"}}
+	{"sureli", "Süreli binek ve yardımcılar"}, {"kostum", "Kostümler"}, {"diger", "Diğer"}}
 
 var esyaTurleri = map[string]string{"silah": "Silah", "zirh": "Zırh", "kask": "Kask", "eldiven": "Eldiven", "cizme": "Çizme",
 	"yuzuk": "Yüzük", "kupe": "Küpe", "kolye": "Kolye", "kemer": "Kemer", "iksir": "İksir", "sc": "Buff Scroll",
-	"parsomen": "Scroll", "kutu": "Kutu", "binek": "Binek mührü", "kostum": "Kostüm", "diger": "Eşya"}
+	"parsomen": "Scroll", "kutu": "Kutu", "kostum": "Kostüm", "sureli": "Süreli binek", "diger": "Eşya"}
 
 const enCokYaratik = 8 // bir eşyanın kaynağında adıyla yazılan yaratık sayısı
 

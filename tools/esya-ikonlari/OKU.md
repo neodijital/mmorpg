@@ -57,6 +57,11 @@ kaplı çizilir (0.132.2, Yavuz); zırh ikonuna önkol ve el alınmaz (T/A pozu 
 Unique setlerin (Valor/Titan/Dragonlord) miğferi ayrı modeldir (`kask_<set>_<sınıf>.glb`), o çizilir. Bazı cübbeli
 modellerde el çıplak: eldiven ikonu da çıplak el görünür (oyunda da öyle). `uret.py` bu eşyaları atlar.
 
+## Süreli binek ve yardımcı (0.301.0)
+
+Mağazadaki 30 günlük at, kartal ve perinin ikonu (7 ve 15 günlükler de bunu kullanır) oyundaki 3B modelinden çizilir: `godot --path client-godot -- --oto-test --sureli-ikon`.
+Yeni bir süreli eşyada modeli ve kadrajı `Scripts/Dev/MagazaTest.cs` → `SureliIkon` listesine ekle.
+
 ## İksirler (0.158.0)
 
 Can ve Mana iksirlerinin ikonu Yavuz'un dört Tripo şişe modelinden çizilir (küçük, orta, büyük, dev). Aynı şişe can için

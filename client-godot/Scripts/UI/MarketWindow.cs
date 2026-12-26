@@ -22,7 +22,7 @@ public partial class MarketWindow : GameWindow
     static readonly (string tur, string ad)[] Turler =
     {
         ("", "Hepsi"), ("silah", "Silah"), ("zirh", "Zırh"), ("kask", "Kask"), ("eldiven", "Eldiven"), ("cizme", "Çizme"), ("yuzuk", "Yüzük"),
-        ("kupe", "Küpe"), ("kolye", "Kolye"), ("kemer", "Kemer"), ("iksir", "İksir"), ("parsomen", "Scroll"), ("kutu", "Kutu"),
+        ("kupe", "Küpe"), ("kolye", "Kolye"), ("kemer", "Kemer"), ("iksir", "İksir"), ("parsomen", "Scroll"), ("kutu", "Kutu"), ("sureli", "Binek"), ("kostum", "Kostüm"),
     };
     readonly Button[] _turBtn = new Button[Turler.Length];
     HBoxContainer _turBar;
@@ -444,7 +444,7 @@ public partial class MarketWindow : GameWindow
         if (inv == null) return;
         foreach (var st in inv.Items)
         {
-            if (st.Locked) continue;
+            if (st.Locked || st.ExpiresMs > 0 || GameDB.Item(st.ItemId)?.Bound == true) continue;
             var row = Row(_list, st.ItemId, st.Count, GameDB.TypeName(GameDB.Item(st.ItemId)?.Type), st.Plus);
             int slot = st.Slot;
             SmallButton(row, _sellSlot == slot ? "Seçili" : "Seç", () => PickForSale(slot),

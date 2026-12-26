@@ -28,6 +28,45 @@ const (
 	companionSweep = 5
 )
 
+// eskiKaliciGun: kalıcı binek kalkmadan önce (0.301.0) öğrenilmiş olanların kaç güne döndüğü.
+const eskiKaliciGun = 30
+
+// surelendir: eski kayıttaki kalıcı binek ve yardımcıları süreliye çevirir (Yavuz kararı 26.12.2026: oyunda kalıcı binek yok).
+func (pr *Progress) surelendir(now time.Time) {
+	add := func(kind string, ids []string) {
+		for _, id := range ids {
+			pr.startTimed(kind, id, eskiKaliciGun, now)
+		}
+	}
+	add(timedMount, pr.EskiBinekler)
+	add(timedComp, pr.EskiYardimcilar)
+	pr.EskiBinekler, pr.EskiYardimcilar = nil, nil
+}
+
+// startTimed: süreli binek/yardımcının süresini şimdi başlatır, zaten işliyorsa üstüne ekler. Bitiş anını döndürür (Unix ms).
+func (pr *Progress) startTimed(kind, id string, days int, now time.Time) int64 {
+	if pr.Sureli == nil {
+		pr.Sureli = map[string]int64{}
+	}
+	key := timedKey(kind, id)
+	pr.Sureli[key] = max(pr.Sureli[key], now.UnixMilli()) + int64(days)*24*time.Hour.Milliseconds()
+	if kind == timedMount && !slices.Contains(pr.Binildi, id) {
+		pr.Binildi = append(pr.Binildi, id)
+	}
+	return pr.Sureli[key]
+}
+
+// timedName: süreli ürünün adı. ok false: böyle bir binek/yardımcı yok.
+func (w *World) timedName(tr gamedata.TimedReward) (name string, ok bool) {
+	if m := w.data.Binek.ByKod[tr.ID]; tr.Kind == timedMount && m != nil {
+		return m.Ad, true
+	}
+	if c := w.data.Binek.CompByKod[tr.ID]; tr.Kind == timedComp && c != nil {
+		return c.Ad, true
+	}
+	return "", false
+}
+
 func timedKey(kind, id string) string { return kind + ":" + id }
 
 // timedUntil, süreli sahipliğin son aktif anı (yoksa ya da dolmuşsa sıfır).
@@ -43,10 +82,7 @@ func (w *World) timedUntil(p *Player, kind, id string, now time.Time) time.Time 
 }
 
 func (w *World) ownsCompanion(p *Player, id string) bool {
-	if p.progress == nil || w.data.Binek.CompByKod[id] == nil {
-		return false
-	}
-	return slices.Contains(p.progress.Yardimcilar, id) || !w.timedUntil(p, timedComp, id, time.Now()).IsZero()
+	return w.data.Binek.CompByKod[id] != nil && !w.timedUntil(p, timedComp, id, time.Now()).IsZero()
 }
 
 // trialUsed: bu binek/yardımcının denemesi verilmiş mi (deneme kuralından önce alınmış, hâlâ süren ödül de sayılır).
@@ -77,26 +113,8 @@ func (w *World) shownTrials(p *Player, d gamedata.LoginDay, now time.Time) []gam
 
 // grantTimed, giriş ödülünün süreli binek/yardımcısını verir; oyuncuya ne zamana dek kullanabileceğini yazar.
 func (w *World) grantTimed(p *Player, tr gamedata.TimedReward, now time.Time) {
-	var name string
-	var permanent bool
-	switch tr.Kind {
-	case timedMount:
-		m := w.data.Binek.ByKod[tr.ID]
-		if m == nil {
-			return
-		}
-		name, permanent = m.Ad, slices.Contains(p.progress.Mounts, tr.ID)
-	case timedComp:
-		c := w.data.Binek.CompByKod[tr.ID]
-		if c == nil {
-			return
-		}
-		name, permanent = c.Ad, slices.Contains(p.progress.Yardimcilar, tr.ID)
-	default:
-		return
-	}
-	if permanent {
-		w.sendSystem(p, fmt.Sprintf("%s zaten kalıcı olarak sende; %d günlük deneme eklenmedi.", name, tr.Days))
+	name, ok := w.timedName(tr)
+	if !ok {
 		return
 	}
 	if p.progress.Sureli == nil {
@@ -134,10 +152,10 @@ func (w *World) expireTimed(p *Player, now time.Time) {
 		p.mountDirty = true
 		var name string
 		switch {
-		case key == timedKey(timedMount, p.Mount) && !slices.Contains(p.progress.Mounts, p.Mount):
+		case key == timedKey(timedMount, p.Mount):
 			name = w.data.Binek.ByKod[p.Mount].Ad
 			w.dismount(p, now)
-		case key == timedKey(timedComp, p.Companion) && !slices.Contains(p.progress.Yardimcilar, p.Companion):
+		case key == timedKey(timedComp, p.Companion):
 			name = w.data.Binek.CompByKod[p.Companion].Ad
 			w.setCompanion(p, "")
 		}
@@ -161,7 +179,7 @@ func (w *World) expireTimed(p *Player, now time.Time) {
 			text += " Menü → Mağaza'dan yeniden alabilirsin."
 		}
 		if strings.HasPrefix(key, timedMount+":") {
-			text += " Kalıcı mührü kutulardan çıkar."
+			text += " Kutulardan da çıkar."
 		}
 		if p.conn == nil || !p.ready { // girişte ya da bağlantı kopukken: girince yazılır
 			p.pendingNotes = append(p.pendingNotes, text)
