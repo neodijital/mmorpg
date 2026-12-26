@@ -46,7 +46,7 @@ public static class ZindanSahnesi
         foreach (var l in Modeller.Values)
             foreach (var ad in l)
                 if (ResourceLoader.Exists($"res://Doga/Bitki/{ad}.obj")) { yield return $"res://Doga/Bitki/{ad}.obj"; break; }
-        yield return "res://Doga/Bitki/" + ZindanKapiView.Model + ".obj";
+        foreach (var ad in new[] { ZindanKapiView.Model, KemerModel, MesaleModel }) yield return $"res://Doga/Bitki/{ad}.obj";
         foreach (var k in new[] { "mahzen_zombisi", "mahzen_hortlagi", "mezar_orumcegi", "mezar_cadisi", "mezar_sovalyesi", "mezar_krali" })
             yield return MonsterView.Dosya(k);
     }
@@ -167,7 +167,7 @@ public static class ZindanSahnesi
         foreach (var k in d.Corridors)
             foreach (var (z, yon) in new[] { (k.MinZ, -1f), (k.MaxZ, 1f) })
                 foreach (float x in new[] { k.MinX - 1.6f, k.MaxX + 1.6f })
-                    yield return (new Vector3(x, 3.1f, z + yon * 0.65f), yon);
+                    yield return (new Vector3(x, 3.1f, z + yon * MesaleUzak), yon);
     }
 
     static IEnumerable<Vector2I> Kareler(Rect2I r)
@@ -357,14 +357,51 @@ public static class ZindanSahnesi
             }
     }
 
-    /// Koridorların iki ağzında taş kemer, yanlarında meşale.
+    const string KemerModel = "Kit_Zindan_Kemer", MesaleModel = "Kit_Zindan_Mesale";
+    const float MesaleUzak = 0.86f;   // alevin duvardan uzaklığı (modelin plakası duvara değer)
+
+    /// Tripo kemeri: köşe rengine zindanın işlenmiş ışığı yazılır (gerçek ışık yok), malzeme Dekor'unkiyle aynı pay.
+    static void KemerKoy(Node3D kok, Mesh model, Vector3 yer, ref Material mat)
+    {
+        const float Guc = 1.4f + 1.9f * IsikGuc;
+        if (mat == null)
+        {
+            mat = (Material)model.SurfaceGetMaterial(0).Duplicate();
+            var ton = new Color(Guc, Guc, Guc);
+            if (mat is ShaderMaterial sm) sm.SetShaderParameter("albedo_color", ton);
+            else if (mat is StandardMaterial3D st) st.AlbedoColor = ton;
+        }
+        var dizi = model.SurfaceGetArrays(0);
+        var p = dizi[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var n = dizi[(int)Mesh.ArrayType.Normal].AsVector3Array();
+        var c = new Color[p.Length];
+        for (int i = 0; i < p.Length; i++)
+        {
+            // Meşaleler kemerin tam yanında: yalnız yüzün yönüne bakılırsa taş kapkara kalır, yarısı her yönden alınır.
+            var l = (IsikAl(yer + p[i], n[i]) + IsikAl(yer + p[i], Vector3.Zero)) * 0.5f;
+            c[i] = new Color((1.3f + l.R * 1.9f) / Guc, (1.3f + l.G * 1.9f) / Guc, (1.4f + l.B * 1.9f) / Guc);
+        }
+        dizi[(int)Mesh.ArrayType.Color] = c;
+        var mesh = new ArrayMesh();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, dizi);
+        mesh.SurfaceSetMaterial(0, mat);
+        var mi = new MeshInstance3D { Name = "Kemer", Mesh = mesh, Position = yer, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        kok.AddChild(mi);
+        KameraEngel.Izle(mi, 1f);
+    }
+
+    /// Koridorların iki ağzında taş kemer, yanlarında meşale. Modeli olmayan parça kutulardan kurulur.
     static void Kemerler(Node3D kok, DungeonDef d, Material m)
     {
+        var kemer = Nature.Model(KemerModel, Tema, null);
+        var mesale = Nature.Model(MesaleModel, Tema, null);
+        Material mat = null;
         var y = new Yuzey();
         foreach (var k in d.Corridors)
             foreach (float z in new[] { k.MinZ, k.MaxZ })
             {
                 float orta = (k.MinX + k.MaxX) / 2, yari = (k.MaxX - k.MinX) / 2;
+                if (kemer != null) { KemerKoy(kok, kemer, new Vector3(orta, 0, z), ref mat); continue; }
                 y.Kutu(new Vector3(orta, 7.2f, z), new Vector3(2 * yari + 1.2f, 2.6f, 1.1f), 4.5f);
                 // Omuzlar: kemer basamaklı daralır.
                 foreach (int s in new[] { -1, 1 })
@@ -374,7 +411,18 @@ public static class ZindanSahnesi
                 }
                 y.Kutu(new Vector3(orta, 6.4f, z), new Vector3(1.3f, 2.0f, 1.45f), 4.5f);   // kilit taşı
             }
-        foreach (var (p, yon) in Mesaleler(d))
+        if (mesale != null)
+        {
+            var x = new List<Transform3D>();
+            var c = new List<Color>();
+            foreach (var (p, yon) in Mesaleler(d))
+            {
+                x.Add(new Transform3D(new Basis(Vector3.Up, yon > 0 ? 0f : Mathf.Pi), p));
+                c.Add(new Color(1.7f, 1.35f, 1.15f));
+            }
+            Coklu(kok, "Mesaleler", mesale, x, c).CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        }
+        else foreach (var (p, yon) in Mesaleler(d))
         {
             y.Kutu(new Vector3(p.X, p.Y - 0.35f, p.Z - yon * 0.32f), new Vector3(0.3f, 0.3f, 0.65f), 1.5f);
             y.Kutu(new Vector3(p.X, p.Y - 0.12f, p.Z), new Vector3(0.36f, 0.42f, 0.36f), 1.5f);

@@ -4,7 +4,9 @@
 //   [{ "ad": "...", "a": [x, y, z], "b": [x, y, z], "genislik": 6, "kemer": 1.2 }, ...]
 // Köprünün üstü yükseklik haritasında zaten yürünür ve iki yanı kapalı (sunucu ile aynı .ada dosyası); burada yalnız
 // görüntü kurulur. Döşemenin yüksekliği yükseklik haritasından okunur ki karakterin ayağı tam taşın üstüne bassın.
-// Parçalar: taş döşemeli tabliye, iki yanda korkuluk duvarı, aralıklarla sudan yükselen ayaklar (hepsi dünya
+// Köprünün gövdesi Tripo'dan gelen 12 m'lik kemerli parçadır (Kit_Kopru; tools/tripo/kit_kes.py), uç uca dizilir ve her
+// parça iki ucundaki yüksekliğe göre eğilir; altına ayak dilimleri (Kit_Kopru_Ayak) nehrin dibine kadar eklenir. Model
+// yoksa eski kodla çizilen köprü kurulur: taş döşemeli tabliye, iki yanda korkuluk duvarı, aralıklarla sudan yükselen ayaklar (hepsi dünya
 // koordinatında üç düzlemli doku: UV gerekmez).
 using System.Collections.Generic;
 using Godot;
@@ -17,6 +19,9 @@ public static class Bridges
     const float WallT = 0.45f;     // korkuluk kalınlığı
     const float PierEvery = 13f;   // ayak aralığı
     const float PierDepth = 22f;   // ayak döşemeden bu kadar aşağı iner (nehrin dibi 10-15 m aşağıda)
+
+    const float Parca = 12f, Dilim = 2f, ParcaDip = 6.144f;   // model ölçüleri (m): parça boyu, ayak diliminin boyu, döşemeden parçanın dibine
+    public static readonly string[] Modeller = { "Kit_Kopru", "Kit_Kopru_Ayak" };
 
     public static void Build(Node3D parent, string jsonPath, float offX)
     {
@@ -31,7 +36,7 @@ public static class Bridges
             var a = Vec(e["a"].AsGodotArray(), offX);
             var b = Vec(e["b"].AsGodotArray(), offX);
             float w = e.ContainsKey("genislik") ? (float)e["genislik"].AsDouble() : 6f;
-            var node = BuildOne(a, b, w, stone, paving);
+            var node = Hazir(a, b, w, stone) ?? BuildOne(a, b, w, stone, paving);
             node.Name = "Kopru_" + (e.ContainsKey("ad") ? e["ad"].AsString() : "");
             parent.AddChild(node);
         }
@@ -57,6 +62,46 @@ public static class Bridges
         var n = Nature.Tex(normal);
         if (n != null) { m.NormalEnabled = true; m.NormalTexture = n; }
         return m;
+    }
+
+    /// Tripo parçalarından köprü; model yoksa null.
+    static Node3D Hazir(Vector3 a, Vector3 b, float w, Material stone)
+    {
+        var tema = new Nature.Theme { Key = "kopru" };
+        if (Nature.Model(Modeller[0], tema, null) is not { } govde || Nature.Model(Modeller[1], tema, null) is not { } ayak) return null;
+        var root = new Node3D();
+        var flat = new Vector3(b.X - a.X, 0, b.Z - a.Z);
+        float len = flat.Length();
+        var dir = flat / len;
+        var side = new Vector3(-dir.Z, 0, dir.X);
+        int n = Mathf.Max(1, Mathf.RoundToInt(len / Parca));
+        Vector3 Nokta(float t) { var p = a + flat * t; return new Vector3(p.X, Terrain.Height(p.X, p.Z) + 0.03f, p.Z); }
+        var g = new List<Transform3D>();
+        var d = new List<Transform3D>();
+        for (int i = 0; i < n; i++)
+        {
+            Vector3 p0 = Nokta(i / (float)n), p1 = Nokta((i + 1f) / n);
+            // Parça yatmaz, kayar (ayaklar dik kalır): x ekseni bir uçtan öbürüne gider. Komşusuna 7 cm biner, arası açılmaz.
+            var x = new Transform3D(new Basis((p1 - p0) * (1.012f / Parca), Vector3.Up, side * (w / 6f)), (p0 + p1) / 2);
+            g.Add(x);
+            for (float y = ParcaDip; y < PierDepth; y += Dilim) d.Add(x.TranslatedLocal(Vector3.Down * y));
+        }
+        foreach (var (ad, mesh, l) in new[] { ("Govde", govde, g), ("Ayak", ayak, d) })
+        {
+            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, InstanceCount = l.Count };
+            for (int i = 0; i < l.Count; i++) { mm.SetInstanceTransform(i, l[i]); mm.SetInstanceColor(i, new Color(1.45f, 1.42f, 1.36f)); }   // koyu taş gölgede kararmasın
+            root.AddChild(new MultiMeshInstance3D { Name = ad, Multimesh = mm, CastShadow = GeometryInstance3D.ShadowCastingSetting.On, VisibilityRangeEnd = 520f });
+        }
+        // Dört köşede baba taşı: korkulukların kesik ucunu kapatır.
+        var kutu = new BoxMesh { Size = new Vector3(1.05f, 4.4f, 1.05f), Material = stone };
+        foreach (float t in new[] { 0f, 1f })
+            foreach (float s in new[] { -1f, 1f })
+                root.AddChild(new MeshInstance3D
+                {
+                    Mesh = kutu, VisibilityRangeEnd = 260f,
+                    Transform = new Transform3D(new Basis(dir, Vector3.Up, side), Nokta(t) + side * (s * (w / 6f) * 2.95f) + Vector3.Up * -0.65f),
+                });
+        return root;
     }
 
     static Node3D BuildOne(Vector3 a, Vector3 b, float w, Material stone, Material paving)

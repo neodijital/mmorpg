@@ -3,7 +3,8 @@ using Mmo.Net.Proto;
 
 /// Jungle'da aşamalar arasındaki sarmaşık kapısı: koridoru boydan boya kesen sivri kazıklar, aralarında yapraklı
 /// sarmaşıklar ve yerden yükselen yeşil büyü (Stil/sarmasik_perde.gdshader). Aşamanın yaratıkları ölünce sunucu kapıyı
-/// kaldırır. Eni (m) EntityInfo.hp'de gelir. Hepsi üç çizim: kabuk, yaprak, büyü.
+/// kaldırır. Eni (m) EntityInfo.hp'de gelir. Duvar, yan yana dizilen Tripo parçasıdır (Kit_SarmasikKapi, tek MultiMesh);
+/// model yoksa kazık ve yapraklar kodla çizilir. Üstüne yerden yükselen büyü perdesi gelir.
 public partial class JungleGateView : Node3D
 {
     public const string TypeId = "jungle_kapi";
@@ -23,6 +24,29 @@ public partial class JungleGateView : Node3D
         Kur();
     }
 
+    const float ParcaEn = 6.1f;   // duvar parçasının dizilme aralığı (model 6,7 m: komşusuna biner)
+
+    /// Duvar parçalarını dizer; her parça yerin eğimine göre kayar. Model yoksa false.
+    bool Duvar()
+    {
+        if (Nature.Model("Kit_SarmasikKapi", new Nature.Theme { Key = "jungle_kapi" }, null) is not { } mesh) return false;
+        int n = Mathf.Max(1, Mathf.RoundToInt(_width / ParcaEn));
+        float en = _width / n;
+        var r = new RandomNumberGenerator { Seed = 41 };
+        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, InstanceCount = n };
+        for (int i = 0; i < n; i++)
+        {
+            float x0 = -_width / 2 + en * i, y0 = Yer(x0), y1 = Yer(x0 + en);
+            float yon = i % 2 == 0 ? 1f : -1f, s = en / ParcaEn;   // her ikinci parça arkası öne döner: tekrar belli olmasın
+            var b = new Basis(new Vector3(s, (y1 - y0) / ParcaEn, 0) * yon, new Vector3(0, r.RandfRange(0.97f, 1.08f), 0), new Vector3(0, 0, yon));
+            mm.SetInstanceTransform(i, new Transform3D(b, new Vector3(x0 + en / 2, (y0 + y1) / 2 - 0.25f, r.RandfRange(-0.12f, 0.12f))));
+            float v = r.RandfRange(0.88f, 1.08f);
+            mm.SetInstanceColor(i, new Color(v, v, v));
+        }
+        AddChild(new MultiMeshInstance3D { Name = "Duvar", Multimesh = mm, CastShadow = GeometryInstance3D.ShadowCastingSetting.On });
+        return true;
+    }
+
     float Yer(float x)
     {
         var g = GlobalTransform * new Vector3(x, 0, 0);
@@ -31,6 +55,7 @@ public partial class JungleGateView : Node3D
 
     void Kur()
     {
+        bool hazir = Duvar();
         _kabuk ??= new StandardMaterial3D
         {
             AlbedoTexture = GD.Load<Texture2D>("res://Doga/Agac/kabuk.jpg"), AlbedoColor = new Color(0.62f, 0.55f, 0.46f),
@@ -57,7 +82,7 @@ public partial class JungleGateView : Node3D
         int n = Mathf.Max(2, Mathf.RoundToInt(_width / Aralik));
         var tepe = new Vector3[n + 1];
         var dip = new Vector3[n + 1];
-        for (int i = 0; i <= n; i++)
+        for (int i = 0; i <= n && !hazir; i++)
         {
             float x = -_width / 2 + _width * i / n + r.RandfRange(-0.25f, 0.25f);
             float y = Yer(x), h = r.RandfRange(3.6f, 5.2f), kal = r.RandfRange(0.15f, 0.24f);
@@ -69,7 +94,7 @@ public partial class JungleGateView : Node3D
         for (int i = 0; i < n; i++)
         {
             // Komşu kazıklar arasında sarkan sarmaşıklar; üstlerinde yaprak öbekleri.
-            for (int k = 0; k < 3; k++)
+            for (int k = 0; k < 3 && !hazir; k++)
             {
                 var a = dip[i].Lerp(tepe[i], r.RandfRange(0.12f, 0.9f));
                 var b = dip[i + 1].Lerp(tepe[i + 1], r.RandfRange(0.12f, 0.9f));
@@ -86,7 +111,7 @@ public partial class JungleGateView : Node3D
                 for (int j = 0; j < 3; j++) YaprakObegi(yaprak, r, yol[r.RandiRange(0, 5)], r.RandfRange(0.7f, 1.25f));
             }
             // Dipte çalı: kapı yere bağlansın.
-            YaprakObegi(yaprak, r, dip[i].Lerp(dip[i + 1], r.Randf()) + Vector3.Up * 0.25f, r.RandfRange(1.1f, 1.6f));
+            if (!hazir) YaprakObegi(yaprak, r, dip[i].Lerp(dip[i + 1], r.Randf()) + Vector3.Up * 0.25f, r.RandfRange(1.1f, 1.6f));
 
             float x0 = -_width / 2 + _width * i / n, x1 = -_width / 2 + _width * (i + 1) / n;
             float y0 = Yer(x0), y1 = Yer(x1);
@@ -94,9 +119,12 @@ public partial class JungleGateView : Node3D
             Kose(x0, y0, -0.3f); Kose(x0, y0, Height); Kose(x1, y1, Height);
             Kose(x0, y0, -0.3f); Kose(x1, y1, Height); Kose(x1, y1, -0.3f);
         }
-        odun.Index();
-        Ekle(odun.Commit(), _kabuk, true);
-        Ekle(yaprak.Commit(), _yaprak, false);
+        if (!hazir)
+        {
+            odun.Index();
+            Ekle(odun.Commit(), _kabuk, true);
+            Ekle(yaprak.Commit(), _yaprak, false);
+        }
         Ekle(buyu.Commit(), _buyu, false);
     }
 
