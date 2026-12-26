@@ -36,12 +36,17 @@ public partial class DevAutomation
         GD.Print($"[OTO-TEST] pencere {win.GetGlobalRect()} ekran {GetViewport().GetVisibleRect().Size}");
 
         Button claim = null, ready = null;
-        foreach (var n in win.FindChildren("*", "Button", true, false))
-            if (n is Button b)
-            {
-                if (b.Text.StartsWith("Bugünün ödülü")) claim = b;
-                if (b.Text == "Teslim Et" && !b.Disabled) ready = b;
-            }
+        for (int i = 0; i < 5 && ready == null; i++)
+        {
+            // Arada sunucudan gerçek liste gelirse sahtesini ezer: yeniden koy.
+            if (i > 0) { client.GetType().GetProperty("Rewards").GetSetMethod(true).Invoke(client, new object[] { st }); win.Refresh(); await Wait(0.3); }
+            foreach (var n in win.FindChildren("*", "Button", true, false))
+                if (n is Button b)
+                {
+                    if (b.Text.StartsWith("Bugünün ödülü")) claim = b;
+                    if (b.Text == "Teslim Et" && !b.Disabled) ready = b;
+                }
+        }
         foreach (var row in ready.GetParent().GetParent().GetChildren())
         {
             float h = ((Control)row).Size.Y;
