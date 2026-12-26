@@ -60,11 +60,18 @@ func TestMountLearnRideAndDismount(t *testing.T) {
 		t.Fatalf("binekte 9 m/sn kabul edilmeli: %v", p.X)
 	}
 
-	// Hasar alınca iner; az sonra hız sınırı yayaya döner.
+	// Hasar almak indirmez; saldırınca iner, az sonra hız sınırı yayaya döner.
+	hp := p.HP
 	w.damagePlayer(p, 1, time.Now())
-	if p.Mount != "" {
-		t.Fatal("hasar alınca binekten inmeli")
+	if p.HP >= hp || p.Mount != "at" {
+		t.Fatalf("hasar alan binekte kalmalı: can %d → %d, binek %q", hp, p.HP, p.Mount)
 	}
+	m := testMonster(w, "yaban_domuzu", p.X+1, p.Z)
+	w.handleAttack(p, &pb.AttackRequest{TargetId: m.ID})
+	if p.Mount != "" || p.target != m.ID {
+		t.Fatal("saldırınca binekten inmeli")
+	}
+	w.handleAttack(p, &pb.AttackRequest{})
 	p.fastUntil = time.Time{}
 	p.lastMove = time.Now().Add(-time.Second)
 	x0 = p.X

@@ -116,7 +116,7 @@ Tamamı sıfırdan yazılmıştır; başka bir oyuna ait isim, kod veya içerik 
 - **Binekler (0.31.0):** Doru At (yürüme hızının 1,6 katı) ve Koşucu Kartal (1,5 katı; 16.12.2026'ya dek Savaş Ayısı). Bineğe sahip olmak için mührü gerekir;
   mühürler yalnız Gümüş/Altın Kutu'dan (Hazinedar'da açılır) ve etkinlik ödüllerinden çıkar (satın alma ileride güç mağazasıyla gelecek). Mühür çantada
   "Bineği Öğren" ile kullanılır, binek karaktere kalıcı öğrenilir. Menü → Binek'ten ya da yetenek yuvasına konup skill gibi basılarak
-  binilir, aynı tuşla inilir. Saldırınca, skill kullanınca, hasar alınca ya da ölünce binekten inilir; dövüşten 5 sn sonra binilir.
+  binilir, aynı tuşla inilir. Saldırınca, skill kullanınca ya da ölünce binekten inilir, hasar almak indirmez (Yavuz 26.12.2026); dövüşten 5 sn sonra binilir.
   Hız sunucuda denetlenir. Modeller Meshy'den; dört ayaklılar için iskelet ve yürüme/dörtnala/bekleme animasyonlarını
   `tools/meshy/binek.py` kurar, iki ayaklı kuşlar için `tools/meshy/binek_kus.py` (Meshy'nin rig API'si yalnız insan biçimlileri iskeletler). Binici eyere oturur (bacaklar kodla bükülür).
   Ayarlar `server/data/binekler.yaml`; yeni binek (ör. Anka kuşu) için oraya bir satır, `esyalar.yaml`'a mührü, `kutular.yaml`'a şansı.

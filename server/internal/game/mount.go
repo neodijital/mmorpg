@@ -2,7 +2,7 @@ package game
 
 // Binekler (veri: binekler.yaml). Mühür çantada kullanılınca binek karaktere öğrenilir (Progress.Mounts, kalıcı);
 // Menü → Binek'ten ya da yetenek yuvasından binilir/inilir. Binekteyken yürüme hızı bineğin "hiz" katıdır.
-// Saldırınca, skill kullanınca, hasar alınca ya da ölünce binekten inilir.
+// Saldırınca, skill kullanınca ya da ölünce binekten inilir; hasar almak indirmez.
 
 import (
 	"fmt"
