@@ -14,6 +14,8 @@ type Config struct {
 	Redis    RedisConfig    `yaml:"redis"`
 	Login    LoginConfig    `yaml:"login"`
 	Game     GameConfig     `yaml:"game"`
+	// Google Play satın almaları (internal/magaza). Anahtar dosyası yoksa mağaza kapalıdır.
+	GooglePlay GooglePlayConfig `yaml:"google_play"`
 	// MinClientVersion: bundan eski istemciler reddedilir (0 = kontrol yok).
 	MinClientVersion int32 `yaml:"min_client_version"`
 }
@@ -22,6 +24,12 @@ type DatabaseConfig struct {
 	// Örnek: postgres://mmo:sifre@127.0.0.1:5432/mmo?sslmode=disable
 	URL      string `yaml:"url"`
 	MaxConns int32  `yaml:"max_conns"`
+}
+
+type GooglePlayConfig struct {
+	// KeyFile: Google Cloud servis hesabının JSON dosyası. Gizlidir, depoya konmaz.
+	KeyFile string `yaml:"key_file"`
+	Package string `yaml:"package"`
 }
 
 type RedisConfig struct {
@@ -101,7 +109,8 @@ func Default() Config {
 			URL:      "postgres://mmo:mmo@127.0.0.1:5432/mmo?sslmode=disable",
 			MaxConns: 20,
 		},
-		Redis: RedisConfig{Addr: "127.0.0.1:6379"},
+		Redis:      RedisConfig{Addr: "127.0.0.1:6379"},
+		GooglePlay: GooglePlayConfig{Package: "com.neodijital.mmorpg"},
 		Login: LoginConfig{
 			Listen:                   "0.0.0.0:7000",
 			UpdateDir:                "guncelleme",

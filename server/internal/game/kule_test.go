@@ -340,7 +340,8 @@ func TestLutuflar(t *testing.T) {
 	}
 	hp := k.mobs[2].HP
 	w.lutufDiken(p, k.mobs[2], 100, now)
-	if d := hp - k.mobs[2].HP; d < 110 || d > 140 {
+	// %120 geri döner, hasar ±%10 oynar.
+	if d := hp - k.mobs[2].HP; d < 107 || d > 133 {
 		t.Errorf("Dikenli Dal: %d", d)
 	}
 

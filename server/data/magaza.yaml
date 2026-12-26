@@ -1,0 +1,16 @@
+# Mağaza (gerçek para). Oyuncu Google Play'den mağaza parası paketi alır; para hesabına yüklenir (bütün karakterleri kullanır).
+# - acik: false iken hiçbir satın alma işlenmez. Açmak için sunucunun config.yaml'ında google_play.key_file da olmalı.
+# - para_adi: mağaza parasının oyunda görünen adı (geçici ad, Yavuz karar verecek).
+# - paketler: urun = Play Console'da açılan ürünün kimliği (sonradan değiştirilemez), miktar = kaç tane yükleneceği.
+#   TL fiyatı burada yazmaz: Play Console'da belirlenir, telefon oradan okur.
+# Miktarlar Claude önerisi 26.12.2026, karar bekliyor.
+
+acik: false
+para_adi: Elmas
+
+paketler:
+  - { urun: elmas_100,  miktar: 100 }
+  - { urun: elmas_550,  miktar: 550 }
+  - { urun: elmas_1200, miktar: 1200 }
+  - { urun: elmas_2500, miktar: 2500 }
+  - { urun: elmas_6500, miktar: 6500 }
