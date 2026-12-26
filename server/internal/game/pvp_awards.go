@@ -135,9 +135,9 @@ func (w *World) rollPvPWeek(now time.Time) {
 	}
 }
 
-// applyPvPTitle: girişte unvanı (PvP ya da kale) varsa ad altında görünsün.
+// applyPvPTitle: girişte unvanı (PvP, kale ya da seçtiği başarım unvanı) varsa ad altında görünsün.
 func (w *World) applyPvPTitle(p *Player, now time.Time) {
 	if p.char != nil {
-		p.Title = w.playerTitle(p.char.ID, now)
+		p.Title = w.shownTitle(p, now)
 	}
 }

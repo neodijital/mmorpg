@@ -125,6 +125,7 @@ public partial class WorldView : Node3D
         }
         // Başlayan skill'ler önce: klip başlar, vuruş anı bilinir; aynı tick'teki vuruşun yazısı ve efekti o ana ertelenir.
         foreach (var k in u.Casts) ShowCast(k, myId);
+        foreach (var h in u.Emotes) PlayerView(h.EntityId, myId)?.JestBasla(h.Id, GameDB.Hareket(h.Id)?.Loop ?? false);
         _vurusSuresi.Clear();
         foreach (var c in u.Combat)
         {

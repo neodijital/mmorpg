@@ -34,7 +34,6 @@ public static partial class HudArt
     /// Buff simgeleri; anahtar tanınmazsa false.
     static bool DrawBuffIcon(CanvasItem ci, string key, Vector2 c, float s, Color col, bool mono)
     {
-        Color T(Color own) => Tint(own, col, mono);
         switch (key)
         {
             case "sc_atak": ScSymbol(ci, "lorc/broadsword", new Color(0.92f, 0.22f, 0.2f), c, s, col, mono); break;

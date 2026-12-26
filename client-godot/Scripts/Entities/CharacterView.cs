@@ -168,6 +168,7 @@ public partial class CharacterView : Node3D
     {
         if (string.IsNullOrEmpty(model)) model = null;
         if (model == _mountModel) return;
+        JestBitir();
         _mountModel = model;
         if (_mount != null)
         {
@@ -786,6 +787,7 @@ public partial class CharacterView : Node3D
     void PlayOnce(string name, double blend = 0.1)
     {
         if (_anim == null || name == null) return;
+        JestBitir();
         _current = name;
         _eylem = null;
         _anim.Play(name, blend);
@@ -849,6 +851,7 @@ public partial class CharacterView : Node3D
 
     void PlayDeath(bool instant)
     {
+        JestBitir();
         _eylem = null;
         _ustte = false;
         _ust?.Bitir();
@@ -914,6 +917,7 @@ public partial class CharacterView : Node3D
             return;
         }
         if (_anim == null || _dead) return;
+        if (JestSuruyor(_speed >= 0.2f)) return;
         bool moving = _speed >= 0.2f && (!Durdu || _current == _walk);
         if (EylemSuruyor(_speed >= 0.2f && !Durdu)) return; // saldırı/vurulma bitene kadar dokunma
 
@@ -982,7 +986,7 @@ public partial class CharacterView : Node3D
         else if (_mount != null && _yuruyus.Active) YuruyusAc(false);
         _yuruyus.Hiz = _speed;
         _yuruyus.Olu = _dead;
-        _yuruyus.Eylemde = Now < _actionUntil;
+        _yuruyus.Eylemde = Now < _actionUntil || _jest != null;
     }
 
     /// Yürüme ↔ koşu geçişinde adım evresi korunur: aynı ayak önde kalır, ayaklar birbirine karışmaz.

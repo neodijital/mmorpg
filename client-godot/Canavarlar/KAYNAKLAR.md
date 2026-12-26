@@ -121,6 +121,7 @@ hazır klipler: idle, walk, run, slash/box_01/cast_a_spell, hit_to_body_01; "fal
 | `ates_elementali.glb` | HD v3.1 | Ateş Elementali, Alev Cini, Ruh Yakan (mavi), Kor Lordu, Kor Bekçisi |
 | `iblis.glb` | HD v3.1, iskeletli ve animasyonlu | İblis (karabasan), İblis Okçusu, İblis Komutanı |
 | `kanatli_iblis.glb` | HD v3.1 | Kanatlı İblis |
+| `zehirli_kertenkele.glb` | Yavuz'un yüklediği model değiştirildi (sırt dikenleri silindi, boynuz ve yeni doku eklendi); iskeleti bizim, klipleri Mixamo | Zehirli Kertenkele (Jungle) |
 | `kor_sovalyesi.glb` | HD v3.1, iskeletli ve animasyonlu | Kor Şövalyesi, Kor Generali (altın tonlu) |
 | `tepegoz.glb` | HD v3.5, iskeletli ve animasyonlu | Kiklop (boss) |
 | `demir_tulpar.glb` | HD v3.5 | Demir Aygır (boss) |

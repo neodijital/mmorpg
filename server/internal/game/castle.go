@@ -139,11 +139,16 @@ func (w *World) castleClanGone(id int64, now time.Time) {
 
 // systemMail: oyunun kendisinden posta (gönderen numarası 0). op'a eklenir, op'u yazan çağırandır.
 func (w *World) systemMail(op *store.MarketOp, charID int64, from, subject, body string, gold int64, now time.Time) {
+	w.systemMailItems(op, charID, from, subject, body, gold, nil, now)
+}
+
+// systemMailItems, eşya ekli sistem postası.
+func (w *World) systemMailItems(op *store.MarketOp, charID int64, from, subject, body string, gold int64, items []store.MailItem, now time.Time) {
 	if charID <= 0 || gold < 0 {
 		return
 	}
 	w.nextMailID++
-	m := &store.Mail{ID: w.nextMailID, RecipientID: charID, SenderName: from, Subject: subject, Body: body, Gold: gold, SentAt: now}
+	m := &store.Mail{ID: w.nextMailID, RecipientID: charID, SenderName: from, Subject: subject, Body: body, Gold: gold, Items: items, SentAt: now}
 	w.mail[charID] = append(w.mail[charID], m)
 	op.Mails = append(op.Mails, *m)
 	w.mailNotice(charID, m)
@@ -485,8 +490,8 @@ func (w *World) playerTitle(charID int64, now time.Time) string {
 
 func (w *World) refreshTitle(charID int64) {
 	if p := w.byChar[charID]; p != nil && p.bot == nil {
-		if t := w.playerTitle(charID, time.Now()); t != p.Title {
-			p.Title, p.lookDirty = t, true
+		if t := w.shownTitle(p, time.Now()); t != p.Title {
+			p.Title, p.lookDirty, p.stateDirty = t, true, true
 		}
 	}
 }

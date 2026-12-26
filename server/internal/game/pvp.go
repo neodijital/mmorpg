@@ -390,8 +390,6 @@ func (f foe) fx() *effects {
 	return &f.p.fx
 }
 
-func (f foe) dead() bool { return f.ent().Dead }
-
 // foeByID, p'nin saldırabileceği hedef (yoksa boş foe).
 func (w *World) foeByID(p *Player, id uint32, now time.Time) foe {
 	if m := w.monsters[id]; m != nil && !m.Dead && m.inst == p.inst {
@@ -403,12 +401,13 @@ func (w *World) foeByID(p *Player, id uint32, now time.Time) foe {
 	return foe{}
 }
 
-// strike, p'nin f'ye isabet eden vuruşunu uygular.
-func (w *World) strike(p *Player, f foe, amount int32, now time.Time) {
+// strike, p'nin f'ye isabet eden vuruşunu (skill boşsa normal vuruş) uygular.
+func (w *World) strike(p *Player, f foe, skill string, amount int32, now time.Time) {
 	if f.m != nil {
 		w.ozelVurus(p, f.m, amount, now)
 		return
 	}
+	f.p.hasarYaz(&p.Entity, skill, amount, now)
 	w.pvpDamage(p, f.p, amount, now)
 }
 
