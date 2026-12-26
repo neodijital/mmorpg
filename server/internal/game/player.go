@@ -240,7 +240,7 @@ func (w *World) damagePlayer(p *Player, amount int32, now time.Time) {
 	}
 	amount = w.absorbDamage(p, amount, now)
 	p.HP = max(0, p.HP-amount)
-	w.dismount(p, now) // hasar alan binekten iner
+	// Hasar binekten indirmez (Yavuz 26.12.2026): yalnız saldırınca, skill kullanınca ya da ölünce inilir.
 	p.hpDirty = true
 	p.stateDirty = true
 	p.lastCombat = now
