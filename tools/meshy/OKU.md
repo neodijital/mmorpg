@@ -717,7 +717,7 @@ Tek bir kökün ucu en alçak nokta olunca ağacın kalan kökleri havada duruyo
 Kit_BatakKuru 0,005; Kit_YanikAgac 0,009; Kit_TasYosun 0,045; Kit_Kutuk 0,030; Kit_KizilKayrak 0,015; Kit_CicekMor ve Kit_CicekBeyaz 0,040;
 Meshy_Koru_a/b/c 0,020; Meshy_Hus_a/b/c 0,014; Kart_Cam 0,008.
 
-### Yontulan araziler (`arazi_yontu.py`, `arazi_tarif.py`, `yontu_kit.py`, 0.279.0)
+### Yontulan araziler (`arazi_yontu.py`, `arazi_tarif.py`, `yontu_kit.py`, 0.280.0)
 
 Kızıl Kanyon ve Kül Dağları'nın yükseklikleri, yürünmez yerleri, nehri/lavı ve elle konan yapıları tek tariften çıkar.
 Tarif `arazi_tarif.py`'dedir: `yollar` (x, z, kot), `meydanlar`, `basamaklar` (teraslar), `sivilar`, `yapilar`.
