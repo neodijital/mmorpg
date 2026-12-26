@@ -147,6 +147,7 @@ public partial class LocalPlayer : Node3D
         Active = true;
         Visible = true;
         CameraRig.Instance?.SnapBehind(Rotation.Y);
+        CameraRig.Instance?.Inis(2.8f);
     }
 
     void HandleCorrection(PositionCorrection c)
@@ -158,6 +159,7 @@ public partial class LocalPlayer : Node3D
         {
             AutoTarget = null;
             CameraRig.Instance?.SnapBehind(Rotation.Y);
+            CameraRig.Instance?.Inis(1.8f);   // yalnız harita değiştiyse oynar (yükleme ekranı açılır)
         }
     }
 

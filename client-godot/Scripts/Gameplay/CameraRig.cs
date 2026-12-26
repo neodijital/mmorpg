@@ -50,6 +50,7 @@ public partial class CameraRig : Camera3D
 
     public void Orbit(float deltaYaw, float deltaPitch = 0f)
     {
+        InisAtla();
         _elle = Time.GetTicksMsec();
         ElleCevrilen += Mathf.Abs(deltaYaw);
         Yaw = Mathf.PosMod(Yaw + deltaYaw, 360f);
@@ -78,6 +79,67 @@ public partial class CameraRig : Camera3D
         if (Target == null) return;
         Position = _yer = Goal(out var look);
         LookAt(look);
+    }
+
+    // ------------------------------------------------------------ giriş inişi
+
+    // Oyuna girince ve başka haritaya geçince kamera gökten süzülüp karakterin arkasına iner. Oyun beklemez: oyuncu yürür,
+    // kamerayı çevirir ya da dövüşürse iniş çabucak biter. Yalnız yükleme ekranı açılıp kapandıysa oynar.
+    enum InisHali { Yok, Bekler, Yuklenir, Iner }
+    InisHali _inis;
+    bool _inisSehir;
+    float _inisT, _inisSure, _inisBekle;
+    /// Denemelerde kapalı (kamera hemen yerinde olsun); --inis ile açılır.
+    static readonly bool InisAcik = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--oto-test") < 0 || System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--inis") >= 0;
+
+    /// Yükleme ekranı kapanınca kamera bu kadar saniyede gökten insin.
+    public void Inis(float saniye)
+    {
+        if (!InisAcik) return;
+        _inis = InisHali.Bekler;
+        _inisT = 0;
+        _inisBekle = 1f;
+        _inisSure = saniye;
+    }
+
+    public bool Iniyor => _inis is InisHali.Yuklenir or InisHali.Iner;
+
+    /// Oyuncu bir şey yaptı: kalan yol üçte bir saniyede biter.
+    public void InisAtla()
+    {
+        if (_inis != InisHali.Iner || _inisSure <= 0.35f) return;
+        _inisSure = Mathf.Max(0.35f, _inisSure * 0.2f);
+    }
+
+    /// Üstü açık, dağların arasına sıkışmamış haritalar (zindan, kule, Jungle ve kalede oynamaz; Savaş Ovası'nda da: PvP'de görüş gecikmesin).
+    static bool InisHaritasi(Vector3 p) => GameDB.MapAt(p.X, p.Z)?.Id is 1 or 2 or 3 or 4 or 6;
+
+    /// 1: gökte, 0: yerinde. Yolu ve bitişi ilerletir.
+    float InisPayi(float dt)
+    {
+        switch (_inis)
+        {
+            case InisHali.Yok: return 0f;
+            case InisHali.Bekler:
+                if (WorldBuilder.YuklemeEkraniAcik) _inis = InisHali.Yuklenir;
+                else if ((_inisBekle -= dt) <= 0) _inis = InisHali.Yok;
+                return 0f;
+            case InisHali.Yuklenir:
+                if (!InisHaritasi(Target.GlobalPosition)) { _inis = InisHali.Yok; return 0f; }
+                var h = GameDB.MapAt(Target.GlobalPosition.X, Target.GlobalPosition.Z)?.Id ?? 0;
+                _inisSehir = SehirSusleri.Icinde(h, Target.GlobalPosition.X, Target.GlobalPosition.Z);
+                if (!WorldBuilder.YuklemeEkraniAcik)
+                {
+                    _inis = InisHali.Iner;
+                    if (!_inisSehir) _inisSure = Mathf.Min(_inisSure, 1.4f);
+                }
+                return 1f;   // ekranın arkasında gökte bekler: ilk karede görünecek her şey hazır olur
+        }
+        if (Target is LocalPlayer ben && (ben.MoveInput.LengthSquared() > 0.01f || ben.ElleYuruyor)) InisAtla();
+        _inisT += Mathf.Min(dt, 0.05f) / _inisSure;   // takılan karede yol atlamaz
+        if (_inisT >= 1f) { _inis = InisHali.Yok; return 0f; }
+        float u = 1f - _inisT;
+        return u * u * u * (u * (6f * u - 15f) + 10f);
     }
 
     Vector3 _yer;            // yumuşatılmış yer, vuruş tepkisi eklenmeden
@@ -141,7 +203,19 @@ public partial class CameraRig : Camera3D
             titre = new Vector3(Mathf.Sin(_sarsT * 47f) * 0.4f, Mathf.Cos(_sarsT * 61f), 0) * _sars;
         }
         else _sars = 0f;
-        Position = look.Lerp(_yer, _yakin) + _tepki + titre;
+        var yer = look.Lerp(_yer, _yakin) + _tepki + titre;
+        float inis = InisPayi(dt);
+        if (inis > 0f)
+        {
+            // Yandan ve yukarıdan döne döne: uzaklık, eğim ve dönüş aynı payla sıfırlanır.
+            // Şehrin dışında ağaçların tacına girmesin: kısa ve alçak bir yaklaşma.
+            var (uzak, egim, don, pay) = _inisSehir ? (52f, 34f, 75f, 9f) : (15f, 20f, 18f, 2f);
+            var rot = Basis.FromEuler(new Vector3(-Mathf.DegToRad(Mathf.Lerp(Pitch, Mathf.Max(egim, Pitch), inis)), Mathf.DegToRad(Yaw + don * inis), 0));
+            var gok = look + rot * new Vector3(0, 0, Mathf.Lerp(Distance, Mathf.Max(uzak, Distance), inis));
+            gok.Y = Mathf.Max(gok.Y, WorldBuilder.GroundHeight(gok.X, gok.Z) + Mathf.Lerp(1.2f, pay, inis));
+            yer = yer.Lerp(gok, Mathf.Min(1f, inis * 12f));
+        }
+        Position = yer;
         LookAt(look + _tepki * 0.6f + titre * 0.4f);
         // Aradaki kart ağaçlar seyrelir (Stil/toon_kart.gdshader).
         RenderingServer.GlobalShaderParameterSet("stil_oyuncu", new Vector4(look.X, look.Y, look.Z, 1f));
