@@ -140,7 +140,7 @@ func (d *Data) loadClans(bad func(string, ...any)) {
 			bad(f+"dükkân %s: eşya %q esyalar.yaml'da yok", s.Kod, s.Esya)
 		case it.Tur == "parsomen" || it.Tur == "sc" || s.Esya == d.Upgrade.KorumaTilsimi:
 			// Yavuz isteği 19.12.2026: Gold çıkışını bozmasın diye parşömen, Koruma Tılsımı ve SC satılmaz.
-			bad(f+"dükkân %s: %s klan dükkânında satılamaz (parşömen, Koruma Tılsımı ve SC yasak)", s.Kod, it.Ad)
+			bad(f+"dükkân %s: %s klan dükkânında satılamaz (parşömen, Elvoras Grace ve SC yasak)", s.Kod, it.Ad)
 		case s.Adet < 1 || s.Fiyat < 1 || s.Sinir < 1:
 			bad(f+"dükkân %s: adet, fiyat ve sinir en az 1 olmalı", s.Kod)
 		case s.KlanSeviye < 1 || int(s.KlanSeviye) > len(c.Seviyeler):
