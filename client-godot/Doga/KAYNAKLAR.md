@@ -42,7 +42,7 @@ Hepsi 1024×1024, renk (albedo) haritası; JPG kalite 85 ile yeniden kaydedildi 
 | `cobblestone_square.jpg`, `_nor` | Şehrin geri kalanı (arnavut kaldırımı) | Cobblestone Square | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/cobblestone_square | [CC0](https://polyhaven.com/license) |
 | `castle_wall_varriation.jpg`, `_nor` | Kale surları ve kuleleri | Castle Wall Varriation | Poly Haven (yazar adı kaynak sayfasında) | https://polyhaven.com/a/castle_wall_varriation | [CC0](https://polyhaven.com/license) |
 
-0.293.0: `Bitki/Kit_Demirhane` (şehrin demirhanesi) `tools/meshy/kume_model.py` ile koddan kuruldu; dokuları Poly Haven'dan, hepsi
+0.294.0: `Bitki/Kit_Demirhane` (şehrin demirhanesi) `tools/meshy/kume_model.py` ile koddan kuruldu; dokuları Poly Haven'dan, hepsi
 [CC0](https://polyhaven.com/license): grey_roof_tiles_02, medieval_blocks_02, cobblestone_floor_08, weathered_planks ve betiğin başındaki diğerleri.
 
 0.110.0 ile eklenen normal + pürüzlülük paketleri (`<ad>_nor.jpg`, 1024×1024, JPG kalite 90, 4:4:4): **r, g** = OpenGL yönlü
