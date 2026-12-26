@@ -1,6 +1,6 @@
 // Hareket, başarım, mevsim ve ölüm özeti denemesi (DevAutomation): --oto-test --tek-harita --basarim (yerel sunucu)
-//   Kar ve havai fişek görüntüsü; ikinci oyuncu (Bora) oturur ve dans eder, bizde görünür; kendi hareketlerimiz sırayla;
-//   dans ederken silah gizli, yürüyünce biter ve silah geri gelir; "Şenlik Var" başarımının haberi; sekme ve unvan seçimi.
+//   Kar ve havai fişek görüntüsü; ikinci oyuncu (Bora) alkışlar, bizde görünür; kendi hareketlerimiz sırayla;
+//   hareket ederken silah gizli, hareket kendiliğinden biter; "Şenlik Var" başarımının haberi; sekme ve unvan seçimi.
 //   --olum-ozeti eklenirse şehrin dışında bir canavara yürüyüp ölür (canavarların saldırısı yüksek deneme verisiyle hızlı).
 //   --yalniz-hava yalnız yağış yükünü ölçer (çizim çağrısı ve üçgen: açık hava, kar, yağmur) ve havai fişeği çeker (--yuksuz: yalnız fişek).
 //   Yolda surların dışındaki kar, yağmur da çekilir.
@@ -54,7 +54,7 @@ public partial class DevAutomation
         for (int i = 0; i < 50 && client.Me == null; i++) await Wait(0.1);
         var ben = LocalPlayer.Instance;
         var v = ben.View;
-        Must(GameDB.Hareketler.Count >= 6 && GameDB.Basarimlar.Count > 10, $"{GameDB.Hareketler.Count} hareket, {GameDB.Basarimlar.Count} başarım geldi");
+        Must(GameDB.Hareketler.Count == 3 && GameDB.Basarimlar.Count > 10, $"{GameDB.Hareketler.Count} hareket, {GameDB.Basarimlar.Count} başarım geldi");
         foreach (var h in GameDB.Hareketler) Must(v.HasSkillClip("jest_" + h.Id), h.Id + " klibi var");
         GD.Print($"[OTO-TEST] mevsim: {GameDB.Mevsim?.Name ?? "yok"}, burada {Hava.Haritada(1)}");
         await Shot("sehir_kar");
@@ -81,8 +81,8 @@ public partial class DevAutomation
         await PollWait(1.5);
         for (int i = 0; i < 12; i++) { c2.SendMove(ben.GlobalPosition.X + 0.25f * (i + 1), ben.GlobalPosition.Z, 180, i < 11); await PollWait(0.12); }
         await PollWait(1);
-        c2.Emote("zeybek");
-        Must(await Until(() => bora.View?.Jest == "zeybek", 5), "Bora'nın zeybeği görünüyor");
+        c2.Emote("alkis");
+        Must(await Until(() => bora.View?.Jest == "alkis", 5), "Bora'nın alkışı görünüyor");
 
         // Kamera karşıdan yakın baksın.
         var cam = new Camera3D { Fov = 38 };
@@ -96,7 +96,7 @@ public partial class DevAutomation
         Bak(bora);
         cam.MakeCurrent();
         await PollWait(1.0);
-        await Shot("bora_zeybek");
+        await Shot("bora_alkis");
         var haber = new System.Collections.Generic.List<string>();
         client.OnAchievementUnlocked += a => haber.Add(a.Id);
         foreach (var h in GameDB.Hareketler)
@@ -110,19 +110,17 @@ public partial class DevAutomation
                 if (n is MeshInstance3D { Mesh: not null } mi && mi.IsVisibleInTree() && (mi.Name == "Silah" || mi.GetParent().Name.ToString().Contains("Silah"))) silah = true;
             Must(!silah, "elde silah görünmüyor");
             await Shot("jest_" + h.Id);
-            if (h.Loop) continue;
             Must(await Until(() => v.Jest == "", 4), $"{h.Name} kendiliğinden bitti");
             await PollWait(0.5);
         }
-        Must(v.Jest == "otur", "oturma sürüyor");
         cam.QueueFree();
         CameraRig.Instance.GetViewport().GetCamera3D()?.MakeCurrent();
-        await PollWait(0.3);
-        await Shot("sehir_oturan");
+        // Yürümek hareketi yarıda keser.
         var bas = ben.GlobalPosition;
-        // Yürümek hareketi bitirir, silah geri gelir.
+        client.Emote("alkis");
+        Must(await Until(() => v.Jest == "alkis", 4), "Alkış yeniden başladı");
         OtoYuruyus.Instance.KahyayaGit();
-        Must(await Until(() => v.Jest == "" && ben.GlobalPosition.DistanceTo(bas) > 0.5f, 8), "yürüyünce kalktı");
+        Must(await Until(() => v.Jest == "" && ben.GlobalPosition.DistanceTo(bas) > 0.5f, 8), "yürüyünce hareket kesildi");
         OtoYuruyus.Instance.Birak();
         Must(await Until(() => haber.Contains("hareket"), 15), "Şenlik Var başarımı geldi");
         await Until(() => hud.Kutlama.Gorunen.StartsWith("Başarım"), 6);

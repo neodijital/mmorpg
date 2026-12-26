@@ -1,7 +1,7 @@
 package game
 
-// Karakter hareketleri (selam, dans, oturma; basarimlar.yaml → hareketler): yalnız görsel. Tek seferlik hareket çevreye
-// bir olay olarak gider; süren hareket (dans, oturma) ayrıca Entity.Pose'da durur ki sonradan gelen de görsün.
+// Karakter hareketleri (selam, alkış, zafer; basarimlar.yaml → hareketler): yalnız görsel. Tek seferlik hareket çevreye
+// bir olay olarak gider; süren hareket (surer: true) ayrıca Entity.Pose'da durur ki sonradan gelen de görsün.
 
 import (
 	"time"
