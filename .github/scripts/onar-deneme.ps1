@@ -1,7 +1,7 @@
 # onar-deneme.yml: canlidaki duzenin aynisini kurup guncelleyiciyi bozar ve onarir. Yalniz atilacak bir makinede calistir.
 $ErrorActionPreference = "Stop"
 $depo  = (Get-Location).Path
-$eski  = "22a35b0f"        # 0.273.1: 26.12.2026'da canlida takili kalan surum (guncelleyicisi de eski)
+$eski  = "22a35b0e8309345faa7ce18569219e877d729fc2"      # 0.273.1: 26.12.2026'da canlida takili kalan surum (guncelleyicisi de eski)
 $kok   = "C:\oyun"
 $kaynak = "C:\kaynak.git"  # GitHub'in yerine
 function Bekle($ne, $kosul) { if (& $kosul) { Write-Host "[TAMAM] $ne" -ForegroundColor Green } else { Get-Content "$kok\services\logs\auto-update.log" -Tail 60 -Encoding UTF8 -ErrorAction SilentlyContinue; throw "BEKLENEN OLMADI: $ne" } }
