@@ -76,6 +76,7 @@ type eventRun struct {
 
 	// zindan (zindan.go): bu etkinlik saatli değildir, her grubun kendi eventRun'ı vardır
 	zindan *zindanRun
+	kule   *kuleRun // Nöbet Kulesi (kule.go): her oyuncunun kendi eventRun'ı
 }
 
 // setupEvents, etkinliklerin ilk saatlerini hesaplar. Ortam değişkeni ELVORAS_ETKINLIK_TEST=kod verilirse
@@ -331,13 +332,13 @@ func (w *World) enterEvent(p *Player, ev *eventRun, x, z float32) {
 	p.target = 0
 	p.openChest = 0
 	r := 6.0
-	if ev.cfg.Tur == "jungle" || ev.cfg.Tur == "kale" || ev.zindan != nil {
+	if ev.cfg.Tur == "jungle" || ev.cfg.Tur == "kale" || ev.zindan != nil || ev.kule != nil {
 		r = 2
 	}
 	w.teleport(p, x+float32(w.rng.Float64()*2*r-r), z+float32(w.rng.Float64()*2*r-r))
 	p.stateDirty = true
 	ev.dirty = true
-	if ev.cfg.Tur == "jungle" || ev.cfg.Tur == "kale" || ev.zindan != nil {
+	if ev.cfg.Tur == "jungle" || ev.cfg.Tur == "kale" || ev.zindan != nil || ev.kule != nil {
 		return // kendi mesajını yazar
 	}
 	w.sendNews(p, fmt.Sprintf("%s'na geldin. Etkinlik %s'de başlıyor; bitince geldiğin yere döneceksin.",

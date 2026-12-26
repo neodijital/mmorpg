@@ -477,6 +477,7 @@ public partial class StilOrtam : Node3D
     public static string Anahtar(int harita, float x, float z, float yerelZ)
     {
         if (harita == JungleDekor.MapId) return JungleDekor.PaletAnahtari(yerelZ);
+        if (KuleSahnesi.Mi(harita)) return KuleSahnesi.PaletAnahtari();   // her kuşağın kendi göğü
         return SehirSusleri.Icinde(harita, x, z) ? harita + "_sehir" : harita.ToString();
     }
 

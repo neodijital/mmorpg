@@ -107,5 +107,65 @@
     "sis": "#0b0e16", "sis_yogunluk": 0.012, "sis_gunes": 0.02,
     "gunes": "#c3cfee", "gunes_guc": 2.2, "gunes_yukseklik": 66, "gunes_yon": -30,
     "parcacik": [ { "tur": "kivilcim", "pay": 0.7 } ]
+  },
+  "13_safak": {
+    "ad": "Nöbet Kulesi, Kırların Anısı: şafak", "saat": 0, "gok_renk": "#ffe2c4", "gok_doygunluk": 0.95, "gok_guc": 0.95, "gok_pus": 0.55, "ufuk": "#f3c9a0",
+    "ortam": "#7d8fb5", "ortam_alt": "#8f6a58", "ortam_guc": 0.95, "ortam_gok": 0.7, "sis": "#d9b8a6", "sis_yogunluk": 0.0022, "sis_gunes": 0.4,
+    "gunes": "#ffd2a0", "gunes_guc": 3.4, "gunes_yukseklik": 14, "gunes_yon": -40,
+    "parcacik": [{"tur": "tacyapragi", "pay": 0.5}]
+  },
+  "13_orman": {
+    "ad": "Nöbet Kulesi, Ormanın Anısı: yeşil öğle", "saat": 0, "gok_renk": "#dff2dc", "gok_doygunluk": 0.9, "gok_guc": 0.95, "gok_pus": 0.45, "ufuk": "#bcd8bd",
+    "ortam": "#8fae98", "ortam_alt": "#53653f", "ortam_guc": 0.95, "ortam_gok": 0.7, "sis": "#a9c7b0", "sis_yogunluk": 0.0026, "sis_gunes": 0.3,
+    "gunes": "#fff0c2", "gunes_guc": 3.6, "gunes_yukseklik": 42, "gunes_yon": -30,
+    "parcacik": [{"tur": "yaprak", "pay": 0.6}, {"tur": "polen", "pay": 0.4}]
+  },
+  "13_sis": {
+    "ad": "Nöbet Kulesi, Sisin Anısı: turkuaz sis", "saat": 0, "gok_renk": "#c8dede", "gok_doygunluk": 0.45, "gok_guc": 0.62, "gok_pus": 1.0, "ufuk": "#9fbdb9",
+    "ortam": "#6f8f90", "ortam_alt": "#48605a", "ortam_guc": 0.95, "ortam_gok": 0.7, "sis": "#8fb0ad", "sis_yogunluk": 0.0065, "sis_gunes": 0.12,
+    "gunes": "#d5efe6", "gunes_guc": 2.2, "gunes_yukseklik": 38, "gunes_yon": -20,
+    "parcacik": [{"tur": "atesbocegi", "pay": 0.6}]
+  },
+  "13_kizil": {
+    "ad": "Nöbet Kulesi, Kızıl Kumun Anısı: gün batımı", "saat": 0, "gok_renk": "#ffd0b0", "gok_doygunluk": 1.0, "gok_guc": 0.9, "gok_pus": 0.7, "ufuk": "#ef9a62",
+    "ortam": "#7f6c80", "ortam_alt": "#7a4630", "ortam_guc": 0.95, "ortam_gok": 0.7, "sis": "#d0a088", "sis_yogunluk": 0.0026, "sis_gunes": 0.6,
+    "gunes": "#ffbc84", "gunes_guc": 3.7, "gunes_yukseklik": 16, "gunes_yon": -46,
+    "parcacik": [{"tur": "toz", "pay": 0.7}]
+  },
+  "13_alaca": {
+    "ad": "Nöbet Kulesi, Sönmüş Ocağın Anısı: alacakaranlık", "saat": 0, "gok_renk": "#c79ab0", "gok_doygunluk": 0.85, "gok_guc": 0.55, "gok_pus": 0.9, "ufuk": "#c77f7c",
+    "ortam": "#5e527a", "ortam_alt": "#4b3348", "ortam_guc": 0.95, "ortam_gok": 0.7, "sis": "#96708a", "sis_yogunluk": 0.0028, "sis_gunes": 0.45,
+    "gunes": "#ff9f86", "gunes_guc": 2.8, "gunes_yukseklik": 11, "gunes_yon": -42,
+    "parcacik": [{"tur": "kul", "pay": 0.5}, {"tur": "kivilcim", "pay": 0.2}]
+  },
+  "13_gece": {
+    "ad": "Nöbet Kulesi, Kara Camın Anısı: gece", "saat": 0, "gok_renk": "#5a78c8", "gok_doygunluk": 0.8, "gok_guc": 0.14, "gok_pus": 0.4, "ufuk": "#34497e",
+    "ortam": "#28386a", "ortam_alt": "#1c2440", "ortam_guc": 1.15, "ortam_gok": 0.25, "sis": "#2c3f78", "sis_yogunluk": 0.0022, "sis_gunes": 0.1,
+    "gunes": "#a9c1ff", "gunes_guc": 2.3, "gunes_yukseklik": 48, "gunes_yon": -30,
+    "parcacik": [{"tur": "kivilcim", "pay": 0.35}]
+  },
+  "13_kor": {
+    "ad": "Nöbet Kulesi, Fısıltının Anısı: kor göğü", "saat": 0, "gok_renk": "#dc9c80", "gok_doygunluk": 0.6, "gok_guc": 0.6, "gok_pus": 0.5, "ufuk": "#b85a3a",
+    "ortam": "#504a60", "ortam_alt": "#3c1a16", "ortam_guc": 1.15, "ortam_gok": 0.25, "sis": "#8a5040", "sis_yogunluk": 0.0034, "sis_gunes": 0.45,
+    "gunes": "#ffae88", "gunes_guc": 2.7, "gunes_yukseklik": 20, "gunes_yon": -35,
+    "parcacik": [{"tur": "kivilcim", "pay": 0.8}]
+  },
+  "13_yildiz": {
+    "ad": "Nöbet Kulesi, Son Nöbetin Anısı: yıldızlı gece", "saat": 0, "gok_renk": "#7a70d8", "gok_doygunluk": 0.9, "gok_guc": 0.10, "gok_pus": 0.35, "ufuk": "#4a4490",
+    "ortam": "#2b2a5c", "ortam_alt": "#201d40", "ortam_guc": 1.15, "ortam_gok": 0.25, "sis": "#3a377c", "sis_yogunluk": 0.0018, "sis_gunes": 0.1,
+    "gunes": "#cfc8ff", "gunes_guc": 2.4, "gunes_yukseklik": 55, "gunes_yon": -25,
+    "parcacik": [{"tur": "polen", "pay": 0.4}]
+  },
+  "13_golge": {
+    "ad": "Nöbet Kulesi, Mezarın Anısı: gölge", "saat": 0, "gok_renk": "#6fa8a4", "gok_doygunluk": 0.35, "gok_guc": 0.30, "gok_pus": 0.5, "ufuk": "#2c5654",
+    "ortam": "#1b3438", "ortam_alt": "#142628", "ortam_guc": 1.15, "ortam_gok": 0.25, "sis": "#25504f", "sis_yogunluk": 0.005, "sis_gunes": 0.06,
+    "gunes": "#a8f0e0", "gunes_guc": 2.1, "gunes_yukseklik": 60, "gunes_yon": -20,
+    "parcacik": [{"tur": "atesbocegi", "pay": 0.5}]
+  },
+  "13_ejder": {
+    "ad": "Nöbet Kulesi, Ejder'in Gölgesi: kızıl fırtına", "saat": 0, "gok_renk": "#a8685f", "gok_doygunluk": 0.45, "gok_guc": 0.55, "gok_pus": 0.45, "ufuk": "#7a4438",
+    "ortam": "#3a3248", "ortam_alt": "#2a0c0c", "ortam_guc": 1.15, "ortam_gok": 0.25, "sis": "#5a3230", "sis_yogunluk": 0.0036, "sis_gunes": 0.5,
+    "gunes": "#ffa582", "gunes_guc": 2.8, "gunes_yukseklik": 24, "gunes_yon": -38,
+    "parcacik": [{"tur": "kivilcim", "pay": 1.0}]
   }
 }

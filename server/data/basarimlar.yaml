@@ -8,8 +8,8 @@
 # olcu:
 #   seviye, kesim (canavar), bekci, boss (dünya bossu), tur (Yaratık Defteri'ndeki tür), harita_gorevi,
 #   muhur (Güneş Mührü parçası), arkadas, binek, saat (oyun süresi), arti (yaptığın en yüksek +), pvp_puan (şu anki toplam puanın en yükseği),
-#   zindan (bitirilen), kutu, yanan (Demirci'de yanan eşya), olum,
-#   hareket (selam, dans...), giris (ayrı günlerde giriş)
+#   zindan (bitirilen), kule (Nöbet Kulesi'nde temizlenen en yüksek kat), kutu, yanan (Demirci'de yanan eşya), olum,
+#   kacis (boss'un kırmızı alanından kaçış), hareket (selam, dans...), giris (ayrı günlerde giriş)
 
 basarimlar:
   # ---- Macera ----
@@ -34,8 +34,12 @@ basarimlar:
       adimlar: [{n: 1, puan: 10}, {n: 10, puan: 15}, {n: 50, puan: 25, unvan: Dev Avcısı}] }
   - { kod: zindan, grup: Savaş, ad: Mezar Kâşifi, olcu: zindan, aciklama: "Zindanı {n} kez bitir",
       adimlar: [{n: 1, puan: 5}, {n: 20, puan: 10}, {n: 100, puan: 20, unvan: Mezar Bozan}] }
+  - { kod: kule, grup: Savaş, ad: Son Nöbet, olcu: kule, aciklama: "Nöbet Kulesi'nde {n}. katı temizle",
+      adimlar: [{n: 5, puan: 5}, {n: 10, puan: 10, unvan: Nöbetçi}, {n: 20, puan: 15, unvan: Kor Nöbetçisi}, {n: 30, puan: 20, unvan: Mühür Nöbetçisi}, {n: 40, puan: 30, unvan: Güneşin Nöbetçisi}, {n: 50, puan: 50, unvan: Ejder Nöbetçisi}] }
   - { kod: pvp_puan, grup: Savaş, ad: Cenk Meydanı, olcu: pvp_puan, aciklama: "{n} toplam PvP puanına ulaş",
       adimlar: [{n: 50, puan: 5}, {n: 1000, puan: 15}, {n: 10000, puan: 25, unvan: Gladyatör}] }
+  - { kod: kacis, grup: Savaş, ad: Rüzgâr Ayak, olcu: kacis, aciklama: "Boss'ların kırmızı alanından {n} kez kaç",
+      adimlar: [{n: 10, puan: 5}, {n: 200, puan: 10}, {n: 1000, puan: 20, unvan: Rüzgâr Ayak}] }
   - { kod: olum, grup: Savaş, ad: Düşe Kalka, olcu: olum, aciklama: "{n} kez öl ve yeniden ayağa kalk",
       adimlar: [{n: 10, puan: 5}, {n: 100, puan: 10, unvan: Dokuz Canlı}] }
   # ---- Zanaat ve Talih ----

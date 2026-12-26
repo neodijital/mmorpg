@@ -18,6 +18,9 @@ func (p *Player) ozelHasar(f foe, amount int32) int32 {
 	}
 	o := p.dv.Ozel
 	var pay, ek float64
+	if f.m != nil {
+		ek = p.lutufHasar(f.m, time.Now())
+	}
 	if f.p != nil {
 		pay = float64(f.p.HP) / float64(max(1, f.p.MaxHP))
 	} else {
@@ -44,6 +47,9 @@ func (p *Player) ozelHasar(f foe, amount int32) int32 {
 // ozelKoruma: p'ye gelen hasar, Koruma kadar azaltılmış.
 func (p *Player) ozelKoruma(amount int32) int32 {
 	k := p.dv.Ozel.Koruma
+	if g := p.lutfu(); g != nil {
+		k += g.d(gamedata.LutufKoruma)
+	}
 	if k == 0 || amount <= 0 {
 		return amount
 	}
@@ -57,12 +63,16 @@ func (w *World) ozelVurus(p *Player, m *Monster, amount int32, now time.Time) {
 	w.damageMonster(m, p, amount, now)
 	if !oluydu {
 		p.ozelDolum(once-m.HP, m.Dead)
+		w.lutufVurdu(p, m, once-m.HP, now)
 	}
 }
 
 // ozelDolum: p'nin verdiği hasardan can çalma; hedef öldüyse dolan can ile mana.
 func (p *Player) ozelDolum(verilen int32, oldu bool) {
 	o := p.dv.Ozel
+	if g := p.lutfu(); g != nil {
+		o.CanCal += g.d(gamedata.LutufCanCal)
+	}
 	if p.Dead || (o.CanCal == 0 && o.OlumCan == 0 && o.OlumMana == 0) {
 		return
 	}

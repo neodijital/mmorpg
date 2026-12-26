@@ -57,6 +57,7 @@ public partial class WorldView : Node3D
         if (s != ClientState.InWorld)
         {
             Clear();
+            YerUyari.Temizle();
             AgSaati.Sifirla();
         }
         else AgSaati.TickHizi(Client.World?.TickRate ?? 10);
@@ -146,6 +147,9 @@ public partial class WorldView : Node3D
                 });
             e.SetHp(h.Hp, h.MaxHp, h.Dead, sn);
         }
+        // Boss'ların yerde önceden görünen büyük saldırıları.
+        foreach (var g in u.Warnings) YerUyari.Ekle(this, g);
+        foreach (var id in u.WarningCancels) YerUyari.Iptal(id);
         // Yere atılan alan büyüleri (Alev Yağmuru, Meteor, Buz Kafesi): element efekti dairede.
         foreach (var a in u.Areas)
         {
@@ -243,7 +247,7 @@ public partial class WorldView : Node3D
     });
 
     /// Yere inen ağır darbede kamera titrer: yakındaki herkeste, uzaklaştıkça azalır (15 m'de biter).
-    void Sars(Vector3 yer, float guc)
+    public void Sars(Vector3 yer, float guc)
     {
         if (LocalPlayer.Instance is not { } ben) return;
         float k = 1f - ben.GlobalPosition.DistanceTo(yer) / 15f;

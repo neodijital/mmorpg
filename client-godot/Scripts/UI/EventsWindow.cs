@@ -16,7 +16,7 @@ public partial class EventsWindow : GameWindow
     VBoxContainer _list;
     Label _info;
     EventList _last;
-    public Action OnOpenDuel, OnOpenCastle, OnOpenDungeon;
+    public Action OnOpenDuel, OnOpenCastle, OnOpenDungeon, OnOpenTower;
 
     public EventsWindow() : base("Etkinlikler", new Vector2(1400, 900))
     {
@@ -99,7 +99,7 @@ public partial class EventsWindow : GameWindow
         v.AddThemeConstantOverride("separation", -4);
         void Yaz(string t, int boy, Color c) => UiKit.Label(v, t, boy, c, HorizontalAlignment.Center).AutowrapMode = TextServer.AutowrapMode.Off;
         var yesil = new Color(0.5f, 0.9f, 0.5f);
-        if (e.Id == "zindan") { Yaz(e.Joined ? "Şu an" : "Her saat", UiTheme.FontSmall, yesil); Yaz(e.Joined ? "içindesin" : "açık", UiTheme.FontNormal, yesil); return; }   // saati yok
+        if (e.Id is "zindan" or "kule") { Yaz(e.Joined ? "Şu an" : "Her saat", UiTheme.FontSmall, yesil); Yaz(e.Joined ? "içindesin" : "açık", UiTheme.FontNormal, yesil); return; }   // saati yok
         if (e.Running) { Yaz("Şu an", UiTheme.FontSmall, yesil); Yaz("sürüyor", UiTheme.FontNormal, yesil); return; }
         if (e.StartMs <= 0) { Yaz("Tarih yok", UiTheme.FontSmall, UiTheme.TextDim); return; }
         string ne = When(e.StartMs);
@@ -120,7 +120,7 @@ public partial class EventsWindow : GameWindow
         }
         box.AddThemeStyleboxOverride("panel", sb);
         // Satırın sağında etkinliğin haritasının resmi, sola doğru satırın rengine karışır.
-        int harita = e.Id == "zindan" ? 12 : 0;
+        int harita = e.Id switch { "zindan" => 12, "kule" => 13, _ => 0 };
         foreach (var m in GameDB.Maps) if (harita == 0 && m.Name == e.MapName) harita = m.Id;
         if (ResimliKart.HaritaResmi(harita) is { } resim)
             box.Draw += () =>
@@ -153,9 +153,9 @@ public partial class EventsWindow : GameWindow
                     (string.IsNullOrEmpty(e.Info) ? "" : $"\n[color=#e8e6df]{UiKit.EscapeBb(e.Info)}[/color]") +
                     (string.IsNullOrEmpty(e.Description) ? "" : $"\n[color=#b4b8c0]{UiKit.EscapeBb(e.Description)}[/color]");
         row.AddChild(text);
-        if (e.Id is "duello" or "kale_savasi" or "zindan")
+        if (e.Id is "duello" or "kale_savasi" or "zindan" or "kule")
         {
-            var b = SmallButton(row, "Aç", () => (e.Id switch { "duello" => OnOpenDuel, "zindan" => OnOpenDungeon, _ => OnOpenCastle })?.Invoke(), UiTheme.AccentDark);
+            var b = SmallButton(row, "Aç", () => (e.Id switch { "duello" => OnOpenDuel, "zindan" => OnOpenDungeon, "kule" => OnOpenTower, _ => OnOpenCastle })?.Invoke(), UiTheme.AccentDark);
             b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         }
     }

@@ -86,7 +86,7 @@ public partial class CombatLog : PanelContainer
         }
 
         string target = onMe && mine ? "kendine" : NameOf(c.TargetId);
-        string attacker = NameOf(c.AttackerId);
+        string attacker = c.AttackerId == 0 ? "Yerdeki alan" : NameOf(c.AttackerId);
         switch (c.Kind)
         {
             case CombatKind.Heal:
