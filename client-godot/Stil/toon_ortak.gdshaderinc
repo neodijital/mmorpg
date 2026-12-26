@@ -14,6 +14,9 @@
 //   #define TOON_BULUT      güneş bulut gölgesinden geçer; vertex() `gunes_payi` değişkenini bulut_golgesi() ile doldurur
 //   #define TOON_AYRINTI    normal + metal/pürüzlülük haritalı karakter ve zırh (toon_ayrinti.gdshader)
 
+#include "res://Stil/hava.gdshaderinc"
+#include "res://Stil/yapay_isik.gdshaderinc"
+
 global uniform float stil_doygunluk;     // 1: dokunun kendi doygunluğu
 global uniform float stil_kalite;        // 1: açık; 0,4: Düşük kademe (kabartma ve metal yalnız karakter, yaratık ve silahta, çevrede kapalı); 0: hepsi kapalı
 #ifdef TOON_RIM
@@ -73,6 +76,16 @@ vec3 canli_doku(sampler2D tex, vec2 uv) {
 #endif
 
 void light() {
+	if (stil_hava.w > 0.0 && LIGHT_IS_DIRECTIONAL) {
+		// Yüzeyin yeri: bakış yönü ve derinlikten (köşeden ek veri taşımadan).
+		vec3 yer = (INV_VIEW_MATRIX * vec4(-VIEW / max(FRAGCOORD.w * VIEW.z, 0.00001), 1.0)).xyz;
+		DIFFUSE_LIGHT += yapay_isik(yer, mat3(INV_VIEW_MATRIX) * NORMAL);
+	}
+#ifdef TOON_CANLI
+	// Gece karakter, yaratık ve silah koyu zeminde siluete dönmesin: bakan yüze soluk, soğuk bir dolgu ışığı.
+	if (stil_hava.x > 0.0 && LIGHT_IS_DIRECTIONAL)
+		DIFFUSE_LIGHT += vec3(0.50, 0.57, 0.78) * (0.95 * stil_hava.x * TOON_CANLI) * (0.35 + 0.65 * max(dot(NORMAL, VIEW), 0.0));
+#endif
 	vec3 isik = LIGHT_COLOR;
 #ifdef TOON_BULUT
 	if (LIGHT_IS_DIRECTIONAL) isik *= gunes_payi;

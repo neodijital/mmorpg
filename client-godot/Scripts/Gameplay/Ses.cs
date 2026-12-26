@@ -28,8 +28,8 @@ public partial class Ses : Node
     readonly Dictionary<string, (ulong an, float db)> _sonCalma = new();
     readonly AudioStreamPlayer[] _calici = new AudioStreamPlayer[CaliciSayisi];
     int _sira;
-    AudioStreamPlayer _ortam, _muzik;
-    string _ortamAd = "", _muzikAd = "";
+    AudioStreamPlayer _ortam, _muzik, _hava;
+    string _ortamAd = "", _muzikAd = "", _havaAd = "";
     int _efektBus, _muzikBus;
     double _bak;
     float _adimYol;
@@ -53,7 +53,9 @@ public partial class Ses : Node
         }
         _ortam = new AudioStreamPlayer { Bus = "Efekt", VolumeDb = -80 };
         _muzik = new AudioStreamPlayer { Bus = "Muzik", VolumeDb = -80 };
+        _hava = new AudioStreamPlayer { Bus = "Efekt", VolumeDb = -80 };   // yağmur, rüzgâr, gece cırcır böcekleri
         AddChild(_ortam);
+        AddChild(_hava);
         AddChild(_muzik);
         Duzeyler();
         KisaSesleriYukle();
@@ -278,7 +280,9 @@ public partial class Ses : Node
             _bak = 0.5;
             YerineBak();
         }
-        Gecis(_ortam, _ortamAd, -9f, dt, Settings.SesDuzeyi > 0);
+        // Yağmurda ve gece kuş sesleri kısılır, havanın sesi öne çıkar.
+        Gecis(_ortam, _ortamAd, _havaAd == "" ? -9f : -20f, dt, Settings.SesDuzeyi > 0);
+        Gecis(_hava, _havaAd, _havaAd == "hava_gece" ? -13f : Mathf.Lerp(-22f, -7f, HavaDurumu.Simdi.Siddet), dt, Settings.SesDuzeyi > 0);
         Gecis(_muzik, _muzikAd, 0f, dt, Settings.MuzikDuzeyi > 0);
         Adimlar();
         // Yükleme ekranı açılınca geçit sesi.
@@ -293,6 +297,15 @@ public partial class Ses : Node
         bool oyunda = Client.State is ClientState.InWorld or ClientState.Reconnecting && lp != null && lp.Active;
         var p = oyunda ? lp.GlobalPosition : Vector3.Zero;
         (_ortamAd, _muzikAd) = Yer(oyunda ? GameDB.MapAt(p.X, p.Z) : null, p.X, p.Z);
+        _havaAd = oyunda ? HavaSesi() : "";
+    }
+
+    /// Havanın döngü sesi: yağmur, kum/kül fırtınasında rüzgâr; açık gecede (Kül Dağları dışında) cırcır böcekleri.
+    static string HavaSesi()
+    {
+        var h = HavaDurumu.Simdi;
+        if (h.Siddet > 0.05f) return h.Yagmurlu ? "hava_yagmur" : "hava_ruzgar";
+        return StilOrtam.Instance is { Gece: > 0.5f, Harita: not 6 } ? "hava_gece" : "";
     }
 
     readonly Dictionary<AudioStreamPlayer, string> _calan = new();

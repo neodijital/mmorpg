@@ -7,6 +7,7 @@
 //             --arayuz (arayüz ölçüm boyunca açık kalır)
 //             --dene="ad:Alan=değer+Alan=değer;ad2:..." her kademeyi bir de bu GraphicsQuality.Profil değerleriyle ölçer
 //               (ör. "keskinsiz:Keskin=false;cimensiz:CimenSiklik=0+gizle=Cimen"); gizle: bu türden düğümler çizilmez
+//             --anlar="12,19,23,12:yagmur" her noktayı günün bu saatlerinde ve havalarında çeker (GunDongusu, HavaDurumu)
 //             --noktalar=DOSYA (varsayılan: depodaki tools/gorsel-olcum/noktalar.json)
 // İki ölçümü karşılaştırmak: python tools/gorsel-olcum/karsilastir.py ONCE SONRA -o fark.html
 
@@ -145,6 +146,8 @@ public partial class DevAutomation
             foreach (var d in (Arg("--dene=") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
                 kosular.Add(($"{kod}-{d[..d.IndexOf(':')]}", lv, d[(d.IndexOf(':') + 1)..].Split('+')));
         }
+        // --anlar: saat[:hava]; yazılmazsa denemenin sabit saati (öğlen, açık hava).
+        var anlar = (Arg("--anlar=") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).DefaultIfEmpty("").ToList();
         double sure = 10;
         if (Arg("--sure=") is { } ss && !double.TryParse(ss, NumberStyles.Float, CultureInfo.InvariantCulture, out sure))
             throw new Exception("--sure sayı olmalı: " + ss);
@@ -213,6 +216,7 @@ public partial class DevAutomation
             HepsiniGizle();
             cam.Target = isaret;
             int toplam = kosular.Count * bolgeler.Sum(b => b.Noktalar.Count), sira = 0;
+            toplam *= anlar.Count;
             foreach (var (kod, lv, fark) in kosular)
             {
                 foreach (var n in farkGizli) if (IsInstanceValid(n)) n.Visible = true;
@@ -229,9 +233,10 @@ public partial class DevAutomation
                 {
                     var m = maps[b.Harita];
                     var terrain = Terrain.ForMap(b.Harita);
-                    foreach (var p in b.Noktalar)
+                    foreach (var (p, an) in b.Noktalar.SelectMany(p => anlar.Select(an => (p, an))))
                     {
                         sira++;
+                        if (an != "") AnSabitle(an);
                         var (lx, lz, kaydi) = YurunebilireKaydir(terrain, p.X, p.Z);
                         if (kaydi)
                             GD.Print($"[OLCUM] kaydırıldı: {b.Kod}/{p.Ad} ({p.X:0},{p.Z:0}) yürünemez → ({lx:0.#},{lz:0.#})");
@@ -245,7 +250,7 @@ public partial class DevAutomation
                         HepsiniGizle();   // arada doğan/görünür olan bir şey kalmasın
                         await Wait(2.0);  // dokular ve uzak parçalar otursun
 
-                        string ad = $"{kod}_{b.Kod}_{p.Ad}";
+                        string ad = $"{kod}_{b.Kod}_{p.Ad}" + (an == "" ? "" : "_" + an.Replace(':', '_'));
                         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                         var img = GetViewport().GetTexture().GetImage();
                         img.SavePng(System.IO.Path.Combine(outAbs, ad + ".png"));

@@ -342,7 +342,9 @@ public partial class HavaParcacik : Node3D
             var y = _yayicilar[i];
             if (y.Agirlik != y.Hedef) y.Agirlik = y.Hedef > y.Agirlik ? Mathf.Min(y.Hedef, y.Agirlik + adim) : Mathf.Max(y.Hedef, y.Agirlik - adim);
             float s = y.Agirlik * y.Agirlik * (3f - 2f * y.Agirlik);
-            y.Mat.AlbedoColor = new Color(1, 1, 1, s * (y.Mat.BlendMode == BaseMaterial3D.BlendModeEnum.Mix ? KarisimAlfa : 1f));
+            // Işıksız çizilen yaprak, toz ve kül gece kararır; ateş böceği, polen ve kıvılcım kendi ışığıyla parlar.
+            float ton = y.Mat.BlendMode == BaseMaterial3D.BlendModeEnum.Mix ? 1f - 0.72f * (StilOrtam.Instance?.Gece ?? 0f) : 1f;
+            y.Mat.AlbedoColor = new Color(ton, ton, ton, s * (y.Mat.BlendMode == BaseMaterial3D.BlendModeEnum.Mix ? KarisimAlfa : 1f));
             y.P.Emitting = y.Hedef > 0f;
             y.P.Visible = s > 0.001f;
             if (y.Hedef <= 0f && y.Agirlik <= 0f)

@@ -68,5 +68,6 @@ void fragment() {
 		a.n_mid, a.n_big, distance(wpos, CAMERA_POSITION_WORLD));
 	ROUGHNESS = a.rough;
 	SPECULAR = a.spec;
-	NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz);
+	float birikinti = islat(ALBEDO, ROUGHNESS, SPECULAR, a.n_mid * 0.7 + a.n_big * 0.3, wn.y * (1.0 - a.shore));
+	NORMAL = normalize((VIEW_MATRIX * vec4(mix(N, wn, birikinti * 0.92), 0.0)).xyz);
 }

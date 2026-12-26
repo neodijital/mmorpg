@@ -153,6 +153,8 @@ public struct BolgePaleti
     public Color GokRenk, Ufuk, Sis, Gunes, Ortam, OrtamAlt;
     public float GokGuc, GokDoygunluk, GokPus, SisYogunluk, GunesGuc, OrtamGuc, Doygunluk;
     public float SisYukseklik, SisYukseklikYogunluk, SisGunes, GunesYukseklik, GunesYon, OrtamGok, Huzme, Bulut;
+    /// 1: günün saati ve hava bu bölgede işler (GunDongusu.cs), 0: hep paletin kendisi.
+    public float Saat;
 
     public static BolgePaleti Lerp(in BolgePaleti a, in BolgePaleti b, float t) => new()
     {
@@ -170,6 +172,7 @@ public struct BolgePaleti
         GunesYon = Mathf.RadToDeg(Mathf.LerpAngle(Mathf.DegToRad(a.GunesYon), Mathf.DegToRad(b.GunesYon), t)),
         OrtamGok = Mathf.Lerp(a.OrtamGok, b.OrtamGok, t),
         Huzme = Mathf.Lerp(a.Huzme, b.Huzme, t), Bulut = Mathf.Lerp(a.Bulut, b.Bulut, t),
+        Saat = Mathf.Lerp(a.Saat, b.Saat, t),
     };
 }
 
@@ -197,6 +200,8 @@ public partial class StilOrtam : Node3D
 
     /// Şimdi gösterilen (geçiş sırasında karışık) palet.
     public BolgePaleti Simdi => _now;
+    /// Hedef bölgenin anahtarının haritası ("1_sehir" → 1); bilinmiyorsa 0.
+    public int Harita => int.TryParse(_key.Split('_')[0], out int h) ? h : 0;
     /// Hedef bölgenin anahtarı (harita id'si ya da "varsayilan").
     public string Bolge => _key;
     /// Doluysa palet oyuncunun konumuna göre değil bu bölgeye göre seçilir (görsel ölçüm, --gorsel-olcum).
@@ -257,6 +262,7 @@ public partial class StilOrtam : Node3D
             SisGunes = Mathf.Max(0.02f, Sayi("sis_gunes", 0.15f)),
             GunesYukseklik = Mathf.Clamp(Sayi("gunes_yukseklik", 30f), 5f, 85f), GunesYon = Sayi("gunes_yon", -38f),
             OrtamGok = Mathf.Clamp(Sayi("ortam_gok", 1f), 0f, 1f), Huzme = Mathf.Max(0f, Sayi("huzme", 0f)),
+            Saat = Mathf.Clamp(Sayi("saat", 0f), 0f, 1f),
         };
         return p;
     }
@@ -281,7 +287,9 @@ public partial class StilOrtam : Node3D
         var env = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Sky,
-            Sky = new Sky { SkyMaterial = _sky, RadianceSize = Sky.RadianceSizeEnum.Size64 },
+            // Incremental: gök değişince ortam ışığı ve yansıma birkaç kareye yayılarak yeniden hesaplanır (gün döngüsü iki
+            // saniyede bir değiştirir; tek karede hesaplansa telefon her seferinde takılırdı).
+            Sky = new Sky { SkyMaterial = _sky, RadianceSize = Sky.RadianceSizeEnum.Size64, ProcessMode = Sky.ProcessModeEnum.Incremental },
             // Ortam ışığı gökyüzünden (yüzeyin baktığı yöne göre: yukarı bakan gökyüzünün tepesini, aşağı bakan
             // ortam_alt'ı alır), paletin ortam_gok oranında sabit renkle karışır. Gökyüzü haritası yansıma için
             // zaten hesaplanıyordu; ek maliyet piksel başına bir doku okuması.
@@ -345,20 +353,34 @@ public partial class StilOrtam : Node3D
         if (guc > 0f) e.GlowIntensity = guc;
     }
 
-    void Uygula(in BolgePaleti p)
+    GunDongusu.GokHali _gok, _gokYazilan;
+    double _isikBekle, _gokBekle;
+    float _simsek;
+
+    /// Fırtınada çakan şimşek (0..1): ortam ışığı ve sis bir an aydınlanır (HavaDurumu.cs).
+    public void Simsek(float guc)
+    {
+        if (_env == null || guc == _simsek) return;
+        _simsek = guc;
+        _env.Environment.AmbientLightEnergy = _ortamGuc * (1f + 1.6f * guc) + 0.25f * guc;
+        _env.Environment.FogLightEnergy = 1f + 1.3f * guc;
+    }
+    float _ortamGuc;
+
+    /// bolge: bölgenin paleti (geçişte karışık); günün saati ve hava üstüne uygulanır. gokYaz: gökyüzü de yazılsın mı.
+    void Uygula(in BolgePaleti bolge, bool gokYaz = true)
     {
         if (_env == null) return;
         var e = _env.Environment;
         static Vector3 V(Color c) => new(c.R, c.G, c.B);
-        _sky.SetShaderParameter("renk", V(p.GokRenk));
-        _sky.SetShaderParameter("doygunluk", p.GokDoygunluk);
-        _sky.SetShaderParameter("guc", p.GokGuc);
-        _sky.SetShaderParameter("ufuk", V(p.Ufuk));
-        _sky.SetShaderParameter("pus", p.GokPus);
-        // Gökyüzünün altı (ufkun altı) ortam ışığının "alt" rengi: yere bakan yüzler bunu alır.
-        _sky.SetShaderParameter("alt", V(p.OrtamAlt));
+        var hava = HavaDurumu.Simdi;
+        var p = GunDongusu.Uygula(bolge, GunDongusu.Saat(), hava, out _gok);
+        HavaYaz();
+        Gece = _gok.Gece;
+        if (gokYaz) GokYaz(p);
         e.AmbientLightColor = Srgb(p.Ortam);
-        e.AmbientLightEnergy = p.OrtamGuc;
+        _ortamGuc = p.OrtamGuc;
+        e.AmbientLightEnergy = _ortamGuc * (1f + 1.6f * _simsek) + 0.25f * _simsek;
         e.AmbientLightSkyContribution = p.OrtamGok;
         e.FogLightColor = Srgb(p.Sis);
         e.FogDensity = p.SisYogunluk;
@@ -374,11 +396,40 @@ public partial class StilOrtam : Node3D
         _sun.RotationDegrees = new Vector3(-p.GunesYukseklik, p.GunesYon, 0);
         // Işık huzmeleri (IsikHuzmesi.cs): güneşe doğru yön, güneşin rengi × bölgenin huzme gücü.
         var gy = _sun.GlobalTransform.Basis.Z.Normalized();
-        _sky.SetShaderParameter("donus", GokGunesU - 0.5f - Mathf.Atan2(gy.X, -gy.Z) / Mathf.Tau);
         RenderingServer.GlobalShaderParameterSet("stil_gunes_yon", gy);
         RenderingServer.GlobalShaderParameterSet("stil_huzme", new Vector4(p.Gunes.R, p.Gunes.G, p.Gunes.B, p.Huzme));
         RenderingServer.GlobalShaderParameterSet("stil_doygunluk", p.Doygunluk);
         RenderingServer.GlobalShaderParameterSet("stil_bulut", p.Bulut);
+    }
+
+    /// Gece, ıslaklık ve yapay ışığın açık olup olmadığı (Stil/hava.gdshaderinc).
+    public void HavaYaz()
+    {
+        var hava = HavaDurumu.Simdi;
+        RenderingServer.GlobalShaderParameterSet("stil_hava", new Vector4(_gok.Gece, hava.Islak, hava.Yagmurlu ? hava.Siddet : 0f, YapayIsik.Acik(_gok.Gece) ? 1f : 0f));
+    }
+
+    /// Şu an ne kadar gece (0..1).
+    public float Gece { get; private set; }
+
+    void GokYaz(in BolgePaleti p)
+    {
+        static Vector3 V(Color c) => new(c.R, c.G, c.B);
+        _gokYazilan = _gok;
+        _sky.SetShaderParameter("renk", V(p.GokRenk));
+        _sky.SetShaderParameter("doygunluk", p.GokDoygunluk);
+        _sky.SetShaderParameter("guc", p.GokGuc);
+        _sky.SetShaderParameter("ufuk", V(p.Ufuk));
+        _sky.SetShaderParameter("pus", p.GokPus);
+        // Gökyüzünün altı (ufkun altı) ortam ışığının "alt" rengi: yere bakan yüzler bunu alır.
+        _sky.SetShaderParameter("alt", V(p.OrtamAlt));
+        _sky.SetShaderParameter("gece", _gok.Gece);
+        _sky.SetShaderParameter("altin", _gok.Altin);
+        _sky.SetShaderParameter("gokkusagi", _gok.Gokkusagi);
+        _sky.SetShaderParameter("kapali", _gok.Kapali);
+        _sky.SetShaderParameter("gunes_yon", _gok.GunesYon);
+        _sky.SetShaderParameter("ay_yon", _gok.AyYon);
+        _sky.SetShaderParameter("donus", GokGunesU - 0.5f - Mathf.Atan2(_gok.GunesYon.X, -_gok.GunesYon.Z) / Mathf.Tau);
     }
 
     /// Bölgeyi hemen ya da 2 sn'lik geçişle değiştirir. key: harita id'si (bolge_paletleri.json'daki anahtar).
@@ -429,6 +480,16 @@ public partial class StilOrtam : Node3D
             float s = _t * _t * (3f - 2f * _t);
             _now = BolgePaleti.Lerp(_from, _to, s);
             Uygula(_now);
+            return;
         }
+        // Gün döngüsü ve hava: ışık saniyede dört kez, gökyüzü en çok iki saniyede bir ve değiştiyse.
+        _isikBekle -= delta;
+        _gokBekle -= delta;
+        if (_isikBekle > 0) return;
+        _isikBekle = 0.25;
+        Uygula(_now, false);
+        if (_gokBekle > 0 || _gok.Yakin(_gokYazilan)) return;
+        _gokBekle = 2;
+        Uygula(_now);
     }
 }

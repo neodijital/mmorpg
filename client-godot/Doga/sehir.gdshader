@@ -176,6 +176,7 @@ void fragment() {
 	ALBEDO = stil_renk(col);
 	ROUGHNESS = rough;
 	SPECULAR = spec;
+	float birikinti = islat(ALBEDO, ROUGHNESS, SPECULAR, nBig * 0.65 + nSm * 0.35 + 0.06, 1.0);
 	METALLIC = metal;
-	NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz);
+	NORMAL = normalize((VIEW_MATRIX * vec4(mix(N, vec3(0.0, 1.0, 0.0), birikinti * 0.92), 0.0)).xyz);
 }

@@ -119,11 +119,30 @@ public partial class DevAutomation : Node
         return on;
     }
 
+    /// Günün saatini ve havayı sabitler: "21.5", "12:yagmur", "canli".
+    static void AnSabitle(string an)
+    {
+        var p = an.Split(':');
+        GunDongusu.SabitSaat = an == "canli" ? null : float.Parse(p[0], System.Globalization.CultureInfo.InvariantCulture);
+        if (an == "canli") { HavaDurumu.Sabit = null; return; }
+        var d = new HavaDurumu.Durum();
+        if (p.Length > 1 && p[1] == "gokkusagi") { d.Gokkusagi = 1f; d.Islak = 0.6f; }
+        else if (p.Length > 1)
+        {
+            d.Tur = Enum.Parse<HavaDurumu.Turu>(p[1], true);
+            d.Siddet = 1f;
+            d.Islak = d.Yagmurlu ? 1f : 0f;
+        }
+        HavaDurumu.Sabit = d;
+    }
+
     public override async void _Ready()
     {
         Requested(out var dir, out var host);
         if (!string.IsNullOrEmpty(dir)) _out = dir;
         DirAccess.MakeDirRecursiveAbsolute(_out);
+        // Denemeler hep aynı ışıkta: öğlen ve açık hava (--an=21.5:firtina başkasını, --an=canli gerçek saati seçer).
+        AnSabitle(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--an="))?[5..] ?? "12");
         try
         {
             await Run(host);
