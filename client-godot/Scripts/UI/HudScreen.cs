@@ -419,7 +419,7 @@ public partial class HudScreen : UiScreen
         Ganimet = new GanimetAkisi { Name = "Ganimet", Hedef = () => _cantaBtn, PencereAcik = () => _windows.Exists(w => w.Visible) };
         AddChild(Ganimet);
         UiKit.Corner(Ganimet, 1f, 1f, new Vector2(24 + 520 + 12, 256), new Vector2(430, 280));
-        StatFark = new StatFarki { Name = "StatFarki" };
+        StatFark = new StatFarki { Name = "StatFarki", Konusan = () => Konusma };
         AddChild(StatFark);
         UiKit.Corner(StatFark, 0.5f, 1f, new Vector2(0, 300), new Vector2(1500, 80));
 
