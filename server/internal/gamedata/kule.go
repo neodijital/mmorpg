@@ -94,29 +94,32 @@ type KuleSayfa struct {
 const KuleKusakKat = 5
 
 type Kule struct {
-	Acik          bool        `yaml:"acik"`
-	Ad            string      `yaml:"ad"`
-	Aciklama      string      `yaml:"aciklama"`
-	Harita        string      `yaml:"harita"`
-	MinSeviye     int32       `yaml:"min_seviye"`
-	Yaricap       float32     `yaml:"yaricap"`
-	HazirlikSn    int         `yaml:"hazirlik_sn"`
-	KatSn         int         `yaml:"kat_sn"`
-	BekciSn       int         `yaml:"bekci_sn"`
-	SecimSn       int         `yaml:"secim_sn"`
-	AraSn         int         `yaml:"ara_sn"`
-	Yenileme      int         `yaml:"yenileme"`
-	KatSifa       float64     `yaml:"kat_sifa"`
-	KatXP         float64     `yaml:"kat_xp"`
-	BekciXP       float64     `yaml:"bekci_xp"`
-	KatGold       float64     `yaml:"kat_gold"`
-	BekciGold     float64     `yaml:"bekci_gold"`
-	CanArtis      float64     `yaml:"can_artis"`
-	SaldiriArtis  float64     `yaml:"saldiri_artis"`
-	SeviyePay     []ZindanPay `yaml:"seviye_pay"`
-	BekciCan      float64     `yaml:"bekci_can"`
-	BekciSaldiri  float64     `yaml:"bekci_saldiri"`
-	Adet          KuleAdet    `yaml:"adet"`
+	Acik          bool               `yaml:"acik"`
+	Ad            string             `yaml:"ad"`
+	Aciklama      string             `yaml:"aciklama"`
+	Harita        string             `yaml:"harita"`
+	MinSeviye     int32              `yaml:"min_seviye"`
+	Yaricap       float32            `yaml:"yaricap"`
+	HazirlikSn    int                `yaml:"hazirlik_sn"`
+	KatSn         int                `yaml:"kat_sn"`
+	BekciSn       int                `yaml:"bekci_sn"`
+	SecimSn       int                `yaml:"secim_sn"`
+	AraSn         int                `yaml:"ara_sn"`
+	Yenileme      int                `yaml:"yenileme"`
+	KatSifa       float64            `yaml:"kat_sifa"`
+	KatXP         float64            `yaml:"kat_xp"`
+	BekciXP       float64            `yaml:"bekci_xp"`
+	KatGold       float64            `yaml:"kat_gold"`
+	BekciGold     float64            `yaml:"bekci_gold"`
+	TekrarPay     float64            `yaml:"tekrar_pay"`
+	KopmaSn       int                `yaml:"kopma_sn"`
+	SinifSaldiri  map[string]float64 `yaml:"sinif_saldiri"`
+	CanArtis      float64            `yaml:"can_artis"`
+	SaldiriArtis  float64            `yaml:"saldiri_artis"`
+	SeviyePay     []ZindanPay        `yaml:"seviye_pay"`
+	BekciCan      float64            `yaml:"bekci_can"`
+	BekciSaldiri  float64            `yaml:"bekci_saldiri"`
+	Adet          KuleAdet           `yaml:"adet"`
 	Kusaklar      []KuleKusagi
 	Lanetler      []KuleLanet
 	NadirlikSans  map[string]float64 `yaml:"nadirlik_sans"`
@@ -171,13 +174,18 @@ func (d *Data) loadKule(bad func(string, ...any)) {
 	}
 	k.Map, d.Kule = h, k
 	if k.Yaricap < 10 || k.Yaricap > h.Size/2-4 || k.MinSeviye < 1 || k.HazirlikSn < 1 || k.KatSn < 10 || k.BekciSn < 10 || k.SecimSn < 5 || k.AraSn < 1 ||
-		k.Yenileme < 0 || k.KatXP < 0 || k.BekciXP < 0 || k.KatGold < 0 || k.BekciGold < 0 || k.CanArtis < 0 || k.SaldiriArtis < 0 || k.BekciCan <= 0 || k.BekciSaldiri <= 0 ||
+		k.Yenileme < 0 || k.KatXP < 0 || k.BekciXP < 0 || k.KatGold < 0 || k.BekciGold < 0 || k.TekrarPay <= 0 || k.TekrarPay > 1 || k.KopmaSn < 0 || k.CanArtis < 0 || k.SaldiriArtis < 0 || k.BekciCan <= 0 || k.BekciSaldiri <= 0 ||
 		k.Adet.Taban < 1 || k.Adet.KatBasina < 1 || k.Adet.EnCok < k.Adet.Taban {
 		bad(f + "yaricap haritaya sığmalı, süreler ve sayılar 0'dan büyük olmalı")
 	}
 	for i, b := range k.SeviyePay {
 		if b.Can <= 0 || b.Saldiri <= 0 || i > 0 && b.Seviye <= k.SeviyePay[i-1].Seviye {
 			bad(f + "seviye_pay: seviyeler artan, can ve saldiri 0'dan büyük olmalı")
+		}
+	}
+	for _, c := range d.Classes {
+		if k.SinifSaldiri[c.Kod] <= 0 {
+			bad(f+"sinif_saldiri: %s 0'dan büyük olmalı", c.Kod)
 		}
 	}
 	if len(k.Kusaklar) == 0 || len(k.Lanetler) == 0 {

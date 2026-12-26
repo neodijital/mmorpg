@@ -26,6 +26,12 @@ kat_xp: 4
 bekci_xp: 10
 kat_gold: 3
 bekci_gold: 8
+# Bugün zaten temizlenmiş katlar (günün en yükseğine kadar) XP ve Gold'un bu kadarını verir: aynı ilk katları dönüp durmak
+# sahadan kârlı olmasın, yükselmek olsun. Sandıklar, rekor ve sıralama etkilenmez.
+tekrar_pay: 0.4
+kopma_sn: 90         # bağlantı kopunca kulenin beklediği toplam süre; bitince zaman işlemeyi sürdürür
+# Yaratık saldırısının sınıfa göre katı: sıralama tek listedir, zırhı ince sınıflar da aynı katlara çıkabilsin (ölçüm: TestKuleSim).
+sinif_saldiri: { savasci: 1.12, cevik: 0.91, buyucu: 0.82, saglikci: 0.98 }
 # Kat başına yaratık canı ve saldırısı bu oranda artar (bileşik).
 can_artis: 0.105
 saldiri_artis: 0.07
@@ -70,27 +76,27 @@ nadirlik_sans: { siradan: 70, nadir: 25, efsane: 5 }
 # Bekçi katından sonra sıradan lütuf çıkmaz.
 lutuflar:
   # Aurelian'ın lütufları: saldırı
-  - { kod: keskin, ad: "Keskin Çelik", aciklama: "Verdiğin hasar %{d} artar.", tur: hasar, deger: 12, en_cok: 5, nadirlik: siradan, aile: aurelian }
-  - { kod: kritik, ad: "Şahin Gözü", aciklama: "Kritik vuruş şansın %{d} artar.", tur: kritik, deger: 6, en_cok: 4, nadirlik: siradan, aile: aurelian }
-  - { kod: avci, ad: "Bekçi Avcısı", aciklama: "Bekçilere %{d} fazla hasar verirsin.", tur: bekci, deger: 25, en_cok: 3, nadirlik: siradan, aile: aurelian }
-  - { kod: infaz, ad: "Son Söz", aciklama: "Canı %35'in altındaki yaratığa %{d} fazla hasar verirsin.", tur: infaz, deger: 30, en_cok: 3, nadirlik: siradan, aile: aurelian }
-  - { kod: ofke, ad: "Yaralı Aslan", aciklama: "Canın yarının altındayken %{d} fazla hasar verirsin.", tur: ofke, deger: 35, en_cok: 2, nadirlik: nadir, aile: aurelian }
-  - { kod: cam, ad: "Cam Kılıç", aciklama: "Hasarın %{d} artar, ama azami canın %15 azalır.", tur: cam, deger: 40, en_cok: 2, nadirlik: nadir, aile: aurelian }
+  - { kod: keskin, ad: "Keskin Çelik", aciklama: "Verdiğin hasar %{d} artar.", tur: hasar, deger: 18, en_cok: 5, nadirlik: siradan, aile: aurelian }
+  - { kod: kritik, ad: "Şahin Gözü", aciklama: "Kritik vuruş şansın %{d} artar.", tur: kritik, deger: 9, en_cok: 4, nadirlik: siradan, aile: aurelian }
+  - { kod: avci, ad: "Bekçi Avcısı", aciklama: "Bekçilere %{d} fazla hasar verirsin.", tur: bekci, deger: 70, en_cok: 3, nadirlik: siradan, aile: aurelian }
+  - { kod: infaz, ad: "Son Söz", aciklama: "Canı %35'in altındaki yaratığa %{d} fazla hasar verirsin.", tur: infaz, deger: 50, en_cok: 3, nadirlik: siradan, aile: aurelian }
+  - { kod: ofke, ad: "Yaralı Aslan", aciklama: "Canın yarının altındayken %{d} fazla hasar verirsin.", tur: ofke, deger: 60, en_cok: 2, nadirlik: nadir, aile: aurelian }
+  - { kod: cam, ad: "Cam Kılıç", aciklama: "Hasarın %{d} artar, ama azami canın %15 azalır.", tur: cam, deger: 75, en_cok: 2, nadirlik: nadir, aile: aurelian }
   # Sylvara'nın lütufları: dayanma
-  - { kod: govde, ad: "Meşe Gövdesi", aciklama: "Azami canın %{d} artar.", tur: can, deger: 14, en_cok: 4, nadirlik: siradan, aile: sylvara }
+  - { kod: govde, ad: "Meşe Gövdesi", aciklama: "Azami canın %{d} artar.", tur: can, deger: 18, en_cok: 4, nadirlik: siradan, aile: sylvara }
   - { kod: kabuk, ad: "Ağaç Kabuğu", aciklama: "Aldığın hasar %{d} azalır.", tur: koruma, deger: 8, en_cok: 4, nadirlik: siradan, aile: sylvara }
   - { kod: ozsu, ad: "Özsu", aciklama: "Verdiğin hasarın %{d}'i can olarak döner.", tur: can_cal, deger: 4, en_cok: 3, nadirlik: siradan, aile: sylvara }
-  - { kod: pinar, ad: "Gizli Pınar", aciklama: "Kat bitince canının ve mananın %{d}'i fazladan dolar.", tur: pinar, deger: 15, en_cok: 3, nadirlik: siradan, aile: sylvara }
-  - { kod: isik, ad: "Şafak Kalkanı", aciklama: "Her kata azami canının %{d}'i kadar kalkanla başlarsın.", tur: kalkan, deger: 20, en_cok: 3, nadirlik: nadir, aile: sylvara }
-  - { kod: diken, ad: "Dikenli Dal", aciklama: "Sana vuran yaratık, verdiği hasarın %{d}'ini geri yer.", tur: diken, deger: 60, en_cok: 3, nadirlik: nadir, aile: sylvara }
+  - { kod: pinar, ad: "Gizli Pınar", aciklama: "Kat bitince canının ve mananın %{d}'i fazladan dolar.", tur: pinar, deger: 40, en_cok: 3, nadirlik: siradan, aile: sylvara }
+  - { kod: isik, ad: "Şafak Kalkanı", aciklama: "Her kata azami canının %{d}'i kadar kalkanla başlarsın.", tur: kalkan, deger: 35, en_cok: 3, nadirlik: nadir, aile: sylvara }
+  - { kod: diken, ad: "Dikenli Dal", aciklama: "Sana vuran yaratık, verdiği hasarın %{d}'ini geri yer.", tur: diken, deger: 120, en_cok: 3, nadirlik: nadir, aile: sylvara }
   - { kod: son_nefes, ad: "Son Nefes", aciklama: "Bir kez, ölmek üzereyken canının yarısıyla ayakta kalırsın.", tur: son_nefes, deger: 1, en_cok: 1, nadirlik: efsane, aile: sylvara }
   # Daidalos'un lütufları: hüner
-  - { kod: carklar, ad: "İnce Çarklar", aciklama: "Skill bekleme sürelerin %{d} kısalır.", tur: bekleme, deger: 10, en_cok: 3, nadirlik: siradan, aile: daidalos }
-  - { kod: ruzgar, ad: "Rüzgâr Çizmesi", aciklama: "%{d} daha hızlı koşarsın.", tur: hiz, deger: 10, en_cok: 2, nadirlik: siradan, aile: daidalos }
-  - { kod: dans, ad: "Kor Dansı", aciklama: "Kırmızı alandan kaçınca 6 saniye %{d} fazla hasar verirsin.", tur: dans, deger: 40, en_cok: 2, nadirlik: nadir, aile: daidalos }
-  - { kod: patlama, ad: "Kor Çekirdeği", aciklama: "Ölen yaratık patlar, çevresindekilere saldırı gücünün %{d}'i kadar vurur.", tur: patlama, deger: 120, en_cok: 3, nadirlik: nadir, aile: daidalos }
-  - { kod: zincir, ad: "Zincir Yıldırım", aciklama: "Her 4. vuruşun 3 yaratığa sıçrar, hasarın %{d}'i kadar.", tur: zincir, deger: 60, en_cok: 2, nadirlik: efsane, aile: daidalos }
-  - { kod: gunes, ad: "Güneş Mührü", aciklama: "Her 8 saniyede bir çevrendeki yaratıklara saldırı gücünün %{d}'i kadar vuran bir ışık halkası yayılır.", tur: gunes, deger: 200, en_cok: 2, nadirlik: efsane, aile: daidalos }
+  - { kod: carklar, ad: "İnce Çarklar", aciklama: "Skill bekleme sürelerin %{d} kısalır.", tur: bekleme, deger: 12, en_cok: 3, nadirlik: siradan, aile: daidalos }
+  - { kod: ruzgar, ad: "Rüzgâr Çizmesi", aciklama: "%{d} daha hızlı koşarsın.", tur: hiz, deger: 12, en_cok: 2, nadirlik: siradan, aile: daidalos }
+  - { kod: dans, ad: "Kor Dansı", aciklama: "Kırmızı alandan kaçınca 6 saniye %{d} fazla hasar verirsin.", tur: dans, deger: 50, en_cok: 2, nadirlik: nadir, aile: daidalos }
+  - { kod: patlama, ad: "Kor Çekirdeği", aciklama: "Ölen yaratık patlar, çevresindekilere saldırı gücünün %{d}'i kadar vurur.", tur: patlama, deger: 200, en_cok: 3, nadirlik: nadir, aile: daidalos }
+  - { kod: zincir, ad: "Zincir Yıldırım", aciklama: "Her 4. vuruşun 3 yaratığa sıçrar, hasarın %{d}'i kadar.", tur: zincir, deger: 90, en_cok: 2, nadirlik: efsane, aile: daidalos }
+  - { kod: gunes, ad: "Güneş Mührü", aciklama: "Her 8 saniyede bir çevrendeki yaratıklara saldırı gücünün %{d}'i kadar vuran bir ışık halkası yayılır.", tur: gunes, deger: 320, en_cok: 2, nadirlik: efsane, aile: daidalos }
 
 # Günün sandıkları: o gün ulaşılan (temizlenen) en yüksek kata göre, her basamak günde bir kez.
 gunluk:

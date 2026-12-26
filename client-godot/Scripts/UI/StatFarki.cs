@@ -15,6 +15,9 @@ public partial class StatFarki : Control
 
     readonly record struct Deger(string Ad, string Ikon, double Eski, double Yeni, bool Yuzde);
 
+    /// Konuşma kutusu: açıkken üstüne binilmez.
+    public System.Func<Control> Konusan;
+
     PlayerState _son;       // son görülen değerler
     PlayerState _once;      // gösterilen farkın başlangıcı
     string _takili = "";
@@ -134,7 +137,10 @@ public partial class StatFarki : Control
         top += ara * (parca.Count - 1);
         // Dar ekranda sığsın.
         float olcek = Mathf.Min(1, (Size.X - 20) / top) * (1 + 0.12f * (1 - Mathf.Min(1, _t / 0.15f)));
-        DrawSetTransform(new Vector2(Size.X / 2, Size.Y / 2), 0, Vector2.One * olcek);
+        // Biri konuşurken kutusunun sağında durur ("Atla"yı örtmesin).
+        float orta = Size.X / 2;
+        if (Konusan?.Invoke() is { Visible: true } k) orta = Mathf.Max(orta, k.GetGlobalRect().End.X - GlobalPosition.X + 16 + top * olcek / 2);
+        DrawSetTransform(new Vector2(orta, Size.Y / 2), 0, Vector2.One * olcek);
         float x = -top / 2;
         foreach (var (sol, sag, iyi, en, ik) in parca)
         {

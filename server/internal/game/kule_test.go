@@ -189,20 +189,61 @@ func TestKuleKopma(t *testing.T) {
 	k, now := kuleGir(t, w, p)
 	conn := p.conn
 	p.conn, p.linkdeadAt = nil, now
-	for range 200 {
+	w.uyariKoy(k.mobs[0], p, &kuleYagmuru, now)
+	for range w.data.Kule.KopmaSn - 5 {
 		now = now.Add(time.Second)
 		w.updateKuleler(now)
+	}
+	w.updateUyarilar(now)
+	if len(w.uyarilar) != 0 {
+		t.Error("kopan oyuncunun altındaki alan kalkmalı")
 	}
 	x := k.mobs[0].X
 	w.updateMonster(k.mobs[0], now, 0.1)
 	if k.phase != kuleDovus || k.mobs[0].X != x {
 		t.Fatal("bağlantı kopunca kule beklemeli")
 	}
+	son := k.until
+	for range 60 { // hak bitti: süre artık işler
+		now = now.Add(time.Second)
+		w.updateKuleler(now)
+	}
+	if ek := k.until.Sub(son); ek > 6*time.Second || k.durdu(now) {
+		t.Fatalf("bekleme hakkı bitince kule sürmeli: %v uzadı", ek)
+	}
 	p.conn, p.linkdeadAt = conn, time.Time{}
 	now = now.Add(time.Duration(w.data.Kule.KatSn+1) * time.Second)
 	w.updateKuleler(now)
 	if k.phase != kuleBitti {
 		t.Fatal("süre dolunca çıkış bitmeli")
+	}
+}
+
+// TestKuleGeceYarisi: gece yarısını geçen çıkış başladığı günün sandıklarını verir, yeni günün hakkına dokunmaz; bugün
+// geçilmiş katlar az kazandırır.
+func TestKuleGeceYarisi(t *testing.T) {
+	w := testWorld()
+	p := zindanPlayer(t, w, 1, "Gececi", 30)
+	k, now := kuleGir(t, w, p)
+	c := w.data.Kule
+	k.cleared, k.floor, k.gunKat = c.Gunluk[0].Kat-1, c.Gunluk[0].Kat, c.Gunluk[0].Kat-1
+	w.kuleProgress(p, now).GunKat = k.gunKat
+	now = now.Add(24 * time.Hour)
+	k.son = now
+	w.kuleTemizlendi(k, now)
+	if pr := w.kuleProgress(p, now); len(k.items) == 0 || pr.GunKat != 0 {
+		t.Fatalf("sandık verilmeli (%v), yeni gün sıfırdan başlamalı (%d)", k.items, pr.GunKat)
+	}
+	xp := func(gunKat int) (s float64) {
+		k.floor, k.gunKat = 0, gunKat
+		w.kuleKat(k, now)
+		for _, m := range k.mobs {
+			s += float64(m.xp)
+		}
+		return s
+	}
+	if a, b := xp(0), xp(5); b/a < c.TekrarPay-0.02 || b/a > c.TekrarPay+0.02 {
+		t.Errorf("geçilmiş kat %v, yeni kat %v XP", b, a)
 	}
 }
 
@@ -241,26 +282,27 @@ func lutuflu(t *testing.T, kodlar ...string) (*World, *Player, *kuleRun, time.Ti
 func TestLutuflar(t *testing.T) {
 	w, p, k, now := lutuflu(t, "keskin", "keskin", "infaz", "kabuk", "carklar", "ruzgar")
 	m := k.mobs[0]
-	if got := p.ozelHasar(foe{m: m}, 1000); got != 1240 {
+	if got := p.ozelHasar(foe{m: m}, 1000); got != 1360 {
 		t.Errorf("Keskin Çelik ×2: %d", got)
 	}
 	m.HP = m.MaxHP / 5
-	if got := p.ozelHasar(foe{m: m}, 1000); got != 1540 {
+	if got := p.ozelHasar(foe{m: m}, 1000); got != 1860 {
 		t.Errorf("Son Söz: %d", got)
 	}
 	if got := p.ozelKoruma(1000); got != 920 {
 		t.Errorf("Ağaç Kabuğu: %d", got)
 	}
-	if p.lutufBekleme() != 0.9 || p.lutufHiz() != 1.1 {
+	if p.lutufBekleme() != 0.88 || p.lutufHiz() != 1.12 {
 		t.Errorf("bekleme %.2f hız %.2f", p.lutufBekleme(), p.lutufHiz())
 	}
 	can := p.MaxHP
 	w.lutufAl(k, "govde")
-	if got := float64(p.MaxHP) / float64(can); got < 1.13 || got > 1.15 {
+	if got := float64(p.MaxHP) / float64(can); got < 1.17 || got > 1.19 {
 		t.Errorf("Meşe Gövdesi: %.3f", got)
 	}
+	govdeli := p.MaxHP
 	w.lutufAl(k, "cam")
-	if p.MaxHP >= can {
+	if p.MaxHP >= govdeli {
 		t.Errorf("Cam Kılıç canı azaltmalı: %d", p.MaxHP)
 	}
 	// Son Nefes: bir kez.
@@ -298,7 +340,7 @@ func TestLutuflar(t *testing.T) {
 	}
 	hp := k.mobs[2].HP
 	w.lutufDiken(p, k.mobs[2], 100, now)
-	if d := hp - k.mobs[2].HP; d < 50 || d > 70 {
+	if d := hp - k.mobs[2].HP; d < 110 || d > 140 {
 		t.Errorf("Dikenli Dal: %d", d)
 	}
 

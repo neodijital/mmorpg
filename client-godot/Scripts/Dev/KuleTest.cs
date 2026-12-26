@@ -225,6 +225,10 @@ public partial class DevAutomation
         await Bekle(() => client.Tower?.Phase == 1, "sıradaki kat", 15);
         await Wait(2);
         await Shot("gosterge");
+        // Katın ortasında bağlantı kopar, döner: kat ve lütuflar durur.
+        int kopmaKat = client.Tower.Floor, lutuf = client.Tower.Boons.Count;
+        await KoparVeDon(client);
+        Dogru(client.Tower?.Floor == kopmaKat && client.Tower.Boons.Count == lutuf && client.Tower.Phase == 1, $"dönünce {kopmaKat}. kat sürüyor, {lutuf} lütuf duruyor");
         await Bak("sahne", new(-15, 5.5f, -17), new(4, 0.5f, 6));
 
         client.TowerLeave();

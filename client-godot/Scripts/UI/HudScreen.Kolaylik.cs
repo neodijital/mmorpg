@@ -56,6 +56,8 @@ public partial class HudScreen
         Oneri.OnKule = () => KuleWin.Request();
         _touch.Blockers.Add(Oneri);
 
+        HazineKur();
+
         AddChild(new YuzPortre { Name = "YuzPortre" });
         Kutlama = UiKit.Fill(new Kutlama { Name = "Kutlama" });
         AddChild(Kutlama);

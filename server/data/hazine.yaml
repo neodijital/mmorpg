@@ -1,0 +1,49 @@
+# Hazine Haritaları (26.12.2026 gece çalışması; sayıların hepsi Claude önerisi, iç testte ayarlanacak).
+# Haritalarda yaratık keserken arada bir eski bir harita bulunur. Harita çantada yer tutmaz, satılmaz: oyuncunun üstünde
+# en çok bir tane olur. Üstünde bir ipucu ve bir arama çemberi yazar; oyuncu çemberin içinde yaklaştıkça ısınan pusulayla
+# yeri bulur, kazar, hazinenin nöbetçilerini yener ve sandığı alır. Sandığın dibinden bazen yeni bir harita çıkar: yol sürer.
+# Haritası olan oyuncu ölse, oyundan çıksa, haritayı aylarca saklasa kaybetmez.
+acik: true
+ad: "Hazine Haritası"
+kadim_ad: "Kadim Hazine Haritası"
+min_seviye: 10
+# Bulma: oyuncunun seviyesine yakın (en çok seviye_farki altında) her yaratıkta sans; kesin'inci yaratıkta mutlaka bulunur.
+# İlk harita ilk_kesim'inci yaratıkta çıkar ki herkes bir kez tanısın. Günde en çok gunluk harita (yolun devamı sayılmaz).
+sans: 0.006
+kesin: 160
+ilk_kesim: 12
+seviye_farki: 9
+gunluk: 4
+kadim_sans: 0.10      # bulunan haritanın Kadim olma şansı
+# Yolun devamı: sandıktan yeni harita çıkma şansı ve en uzun yol. Yolun son durağı her zaman Kadim'dir.
+devam_sans: 0.40
+en_uzun_yol: 4
+# Oyuncunun gidebildiği haritalardan son kac_harita tanesi (en yükseği dahil) arasından seçilir.
+haritalar: [cayirlar, orman, bataklik, kanyon, kul]
+kac_harita: 3
+# Arama: çemberin yarıçapı ve pusulanın eşikleri (m; soğuk, ılık, sıcak, kaz).
+arama_yaricap: 45
+pusula: [70, 38, 19, 6]
+kazi_sn: 3
+# Nöbetçiler: haritanın yerlileri, oyuncunun seviyesinde. can ve saldiri: Nöbet Kulesi'nin aynı seviyedeki ilk katının katı.
+# Kadim hazinede yanlarında bir de reis olur (büyük saldırısını önceden gösterir: saldirilar.yaml).
+bekci_adet: 3
+bekci_can: 1.3
+bekci_saldiri: 1.6
+reis_can: 8
+reis_saldiri: 1.8
+sure_sn: 150          # bu sürede yenilmezse toprağa dönerler; harita kalır, yeniden kazılır
+birakma_mesafesi: 55  # oyuncu bu kadar uzaklaşırsa da
+yerliler:
+  cayirlar: { bekciler: [boz_kurt, haydut_ciragi, boz_ayi], reis: haydut_reisi }
+  orman: { bekciler: [orman_goblini, goblin_okcusu, goblin_samani], reis: goblin_krali }
+  bataklik: { bekciler: [curuk_zombi, kertenkele_adam, bataklik_cadisi], reis: sis_cadisi }
+  kanyon: { bekciler: [ork_savascisi, ork_okcusu, kum_akrebi], reis: ork_savas_beyi }
+  kul: { bekciler: [kul_kurdu, ocak_hortlagi, ates_semenderi], reis: lanetli_ustabasi }
+# Ödül: oyuncunun seviyesindeki normal yaratığın Gold'unun ve XP'sinin katı; yolun her durağında yol_artisi kadar fazlası.
+gold: 40
+xp: 60
+yol_artisi: 0.25
+odul: ["bronz_kutu"]
+kadim_kat: 2          # Kadim hazinede Gold ve XP bu kat
+kadim_odul: ["gumus_kutu"]

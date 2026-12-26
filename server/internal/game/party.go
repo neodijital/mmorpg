@@ -377,6 +377,7 @@ func (w *World) rewardPartyKill(pt *Party, killer *Player, m *Monster) {
 		w.sendSystem(p, fmt.Sprintf("%s öldü (parti, %d kişi): +%d XP", def.Ad, n, xp))
 		w.addXP(p, xp)
 		w.questKill(p, def.Kod)
+		w.hazineKesim(p, m, time.Now())
 	}
 	w.bossDefeated(m, share)
 

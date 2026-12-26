@@ -150,9 +150,12 @@ func (w *World) updateUyarilar(now time.Time) {
 
 func (w *World) uyariGecerli(u *uyari, now time.Time) bool {
 	if u.kule != nil {
-		return u.kule.phase == kuleDovus && !u.kule.closed
+		return u.kule.phase == kuleDovus && !u.kule.closed && !u.kule.durdu(now)
 	}
 	m := u.m
+	if m.event != nil && m.event.kule != nil && m.event.kule.durdu(now) { // dönen oyuncu görmediği alandan vurulmasın
+		return false
+	}
 	if w.monsters[m.ID] != m || m.Dead || m.state != mChase {
 		return false
 	}

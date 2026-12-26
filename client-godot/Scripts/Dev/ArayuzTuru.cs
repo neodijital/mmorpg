@@ -236,6 +236,10 @@ public partial class DevAutomation
         await Bak("karakter", h.Stats.Open, h.Stats);
         await Bak("gorev_harita", h.Quests.OpenMap, h.Quests);
         await Bak("gorev_gunluk", h.Quests.OpenDaily, h.Quests);
+        await Bak("gorev_hafta", h.Quests.OpenWeekly, h.Quests);
+        await Bak("gorev_hikaye", h.Quests.OpenStory, h.Quests);
+        await Bak("gorev_yaratik", h.Quests.OpenBeasts, h.Quests);
+        await Bak("gorev_basarim", h.Quests.OpenAchievements, h.Quests);
         await Bak("pazar", h.OpenMarket, h.Market);
         await Bak("parti", h.Party.Open, h.Party);
         await Bak("klan", h.Clan.Request, h.Clan);

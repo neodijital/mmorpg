@@ -30,7 +30,7 @@ public partial class CombatLog : PanelContainer
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.02f, 0.025f, 0.04f, 0.72f), 8));
+        Zemin(false);
         _log = new RichTextLabel
         {
             BbcodeEnabled = true,
@@ -65,7 +65,11 @@ public partial class CombatLog : PanelContainer
     {
         _log?.Clear();
         _lines = 0;
+        Zemin(false);
     }
+
+    /// Boşken kutunun yeri belli olsun ama dünyayı kapatmasın.
+    void Zemin(bool dolu) => AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.02f, 0.025f, 0.04f, dolu ? 0.72f : 0.3f), 8));
 
     void OnCombat(CombatEvent c)
     {
@@ -118,6 +122,7 @@ public partial class CombatLog : PanelContainer
     void Add(string bb, Color color)
     {
         if (_log == null) return;
+        if (_lines == 0) Zemin(true);
         if (_lines >= MaxLines)
         {
             _log.RemoveParagraph(0);

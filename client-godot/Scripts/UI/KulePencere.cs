@@ -155,23 +155,8 @@ public partial class KulePencere : GameWindow
         foreach (var r in b.LastWeek) Satir(r);
     }
 
-    void Satir(TowerRank r)
-    {
-        var k = new PanelContainer { MouseFilter = MouseFilterEnum.Pass };
-        var sb = UiTheme.Box(r.Me ? new Color(0.20f, 0.17f, 0.08f, 0.95f) : UiTheme.PanelLight, 10);
-        if (r.Me) { sb.BorderColor = UiTheme.Accent; sb.SetBorderWidthAll(2); }
-        k.AddThemeStyleboxOverride("panel", sb);
-        _liste.AddChild(k);
-        var h = UiKit.Add(k, new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
-        h.AddThemeConstantOverride("separation", 16);
-        var sira = UiKit.Label(h, $"{r.Rank}.", UiTheme.FontNormal, r.Rank switch { 1 => HudArt.Gold, 2 => new Color(0.82f, 0.86f, 0.92f), 3 => new Color(0.85f, 0.58f, 0.36f), _ => UiTheme.TextDim });
-        sira.CustomMinimumSize = new Vector2(66, 0);
-        var ad = UiKit.Label(h, r.Name, UiTheme.FontNormal, UiTheme.Text);
-        ad.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        UiKit.Label(h, $"Sv {r.Level} {GameDB.Class(r.Class)?.Name}", UiTheme.FontSmall - 2, UiTheme.TextDim).VerticalAlignment = VerticalAlignment.Center;
-        UiKit.Label(h, $"{r.Floor}. kat", UiTheme.FontNormal, HudArt.Gold);
-        UiKit.Label(h, Sure(r.Seconds), UiTheme.FontSmall, UiTheme.TextDim).VerticalAlignment = VerticalAlignment.Center;
-    }
+    void Satir(TowerRank r) => _liste.AddChild(new SiralamaSatiri(r.Rank, r.Name, r.Class, $"Sv {r.Level} {GameDB.Class(r.Class)?.Name}",
+        $"{r.Floor}. kat · {Sure(r.Seconds)}", r.Me));
 
     void Gunluk(TowerDef d, TowerInfo b)
     {

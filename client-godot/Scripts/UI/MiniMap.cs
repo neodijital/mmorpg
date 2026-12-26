@@ -457,6 +457,26 @@ public partial class MapView : Control
     public static IReadOnlyList<CityNpc> SehirKisileri(MapDef m) =>
         m?.City != null && m.CityRadius > 0 && NetworkManager.Instance?.Client?.Data?.City is { Npcs.Count: > 0 } c ? c.Npcs : null;
 
+    /// Hazine Haritası'nın arama çemberi; yeri bulununca çarpı.
+    void DrawHazine(Layer ci, float pulse)
+    {
+        if (NetworkManager.Instance?.Client?.Treasure is not { Center: not null } h || h.MapId != Map.Id) return;
+        var renk = h.Ancient ? HazineGostergesi.Kadim : new Color(1f, 0.82f, 0.4f);
+        var c = ToScreen(h.Center.X, h.Center.Z);
+        float r = Mathf.Max(h.Radius * Scale, Big ? 16 : 10);
+        ci.DrawCircle(c, r, new Color(renk, 0.13f + 0.08f * pulse));
+        for (int i = 0; i < 16; i++)   // kesik çizgi
+            ci.DrawArc(c, r, Mathf.Tau * i / 16, Mathf.Tau * (i + 0.6f) / 16, 5, renk, Big ? 4 : 3, true);
+        var x = h.Spot != null ? ToScreen(h.Spot.X, h.Spot.Z) : c;
+        float k = Big ? 12 : 7;
+        if (h.Spot == null) { if (Big) HudArt.Text(ci, "Hazine burada bir yerde", c - new Vector2(0, r + 18), 24, renk, 6); return; }
+        foreach (float y in new[] { 1f, -1f })
+        {
+            ci.DrawLine(x + new Vector2(-k, -k * y), x + new Vector2(k, k * y), new Color(0, 0, 0, 0.7f), Big ? 9 : 6, true);
+            ci.DrawLine(x + new Vector2(-k, -k * y), x + new Vector2(k, k * y), new Color(1f, 0.25f, 0.15f), Big ? 5 : 3, true);
+        }
+    }
+
     /// Hareketli kısım: seçili bölgenin yanıp sönmesi, görev işaretleri, görünürdeki varlıklar ve oyuncu oku.
     void PaintDynamic(Layer ci)
     {
@@ -479,6 +499,7 @@ public partial class MapView : Control
             var c = ToScreen(im.X, im.Y);
             ci.DrawArc(c, 24 + 10 * pulse, 0, Mathf.Tau, 32, new Color(1, 1, 1, 0.95f - 0.4f * pulse), 4, true);
         }
+        DrawHazine(ci, pulse);
         DrawQuestMarks(ci, level, pulse);
         DrawKale(ci, pulse);
 

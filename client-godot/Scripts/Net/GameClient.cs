@@ -150,6 +150,10 @@ namespace Mmo.Net
         public bool InTower => Tower != null;
         public event Action<TowerState> OnTowerState;
         public event Action<TowerInfo> OnTowerInfo;
+        /// Üstündeki Hazine Haritası (yoksa null).
+        public TreasureState Treasure { get; private set; }
+        public event Action<TreasureState> OnTreasureState;
+        public event Action<TreasureResult> OnTreasureResult;
         public event Action<TowerChoice> OnTowerChoice;
         public event Action<TowerResult> OnTowerResult;
         /// Haftalık hedefler; sekme açılınca istenir (AskWeekly), o zamana dek null.
@@ -393,6 +397,7 @@ namespace Mmo.Net
             Beasts = null;
             Achievements = null;
             Tower = null;
+            Treasure = null;
             Weekly = null;
             Mounts = null;
             Sold = null;   // geri alma listesi önceki oturumundu
@@ -512,6 +517,7 @@ namespace Mmo.Net
         // ---- Klan Kale Savaşı ----
         public void DungeonInfoReq() => SendGame(new Envelope { DungeonInfoReq = new DungeonInfoRequest() });
         public void DungeonEnter() => SendGame(new Envelope { DungeonEnterReq = new DungeonEnterRequest() });
+        public void TreasureDig() => SendGame(new Envelope { TreasureDigReq = new TreasureDigRequest() });
         public void TowerInfoReq() => SendGame(new Envelope { TowerInfoReq = new TowerInfoRequest() });
         public void TowerEnter() => SendGame(new Envelope { TowerEnterReq = new TowerEnterRequest() });
         public void TowerLeave() => SendGame(new Envelope { TowerLeaveReq = new TowerLeaveRequest() });
@@ -822,6 +828,11 @@ namespace Mmo.Net
                     Tower = env.TowerState.Active ? env.TowerState : null;
                     Raise(OnTowerState, Tower);
                     break;
+                case Envelope.PayloadOneofCase.TreasureState:
+                    Treasure = env.TreasureState.Active ? env.TreasureState : null;
+                    Raise(OnTreasureState, Treasure);
+                    break;
+                case Envelope.PayloadOneofCase.TreasureResult: Raise(OnTreasureResult, env.TreasureResult); break;
                 case Envelope.PayloadOneofCase.TowerInfo: Raise(OnTowerInfo, env.TowerInfo); break;
                 case Envelope.PayloadOneofCase.TowerChoice: Raise(OnTowerChoice, env.TowerChoice); break;
                 case Envelope.PayloadOneofCase.TowerResult: Raise(OnTowerResult, env.TowerResult); break;

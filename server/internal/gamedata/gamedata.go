@@ -1632,6 +1632,7 @@ type Data struct {
 	Duel    *Duel     // duello.yaml (duello.go)
 	Zindan  *Zindan   // zindan.yaml (zindan.go)
 	Kule    *Kule     // kule.yaml (kule.go); kapalıysa nil
+	Hazine  *Hazine   // hazine.yaml (hazine.go); kapalıysa nil
 	Hedef   *Hedefler // hedefler.yaml (hedef.go)
 	Wheel   *Wheel    // cark.yaml: Şans Çarkı (cark.go)
 	Costume Costumes  // kostumler.yaml: süreli kostüm seti (kostum.go)
@@ -2582,6 +2583,7 @@ func Load(dir string) (*Data, error) {
 	d.loadIsaretYapilari(hf.IsaretYapilari, bad)
 	d.loadSaldirilar(bad)
 	d.loadKule(bad)
+	d.loadHazine(bad)
 	d.loadZindan(bad) // araziden önce: mahzenin duvarları haritanın engellerine girer
 	if len(errs) == 0 {
 		d.buildTerrain(bad)

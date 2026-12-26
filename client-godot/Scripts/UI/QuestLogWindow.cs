@@ -380,6 +380,8 @@ public partial class QuestLogWindow : GameWindow
 public partial class QuestTracker : PanelContainer
 {
     public Action OnOpen;
+    /// Yerinde hazine göstergesi var (HazineGostergesi.cs).
+    public bool Kapali;
     Label _head, _goal;
     Button _git;
     ProgressBar _bar;
@@ -430,6 +432,7 @@ public partial class QuestTracker : PanelContainer
 
     public override void _Process(double delta)
     {
+        if (Kapali) { Visible = false; _shown = ""; _since = 1; return; }
         _since += delta;
         if (_since < 0.5) return;
         _since = 0;
@@ -448,7 +451,7 @@ public partial class QuestTracker : PanelContainer
             _git.Text = dur ? "Dur" : "Git";
             UiKit.SetButtonColor(_git, dur ? UiTheme.Danger : UiTheme.AccentDark);
         }
-        if (dur && y.Kalan > 0) hedef = $"Yürüyor… {y.Kalan:0} m";
+        if (dur && y.Kalan > 0) bas = $"{y.Kalan:0} m · {bas}";   // nereye yürüdüğü altta yazmaya devam eder
         bool mac = client?.InDuel ?? false;
         string text = $"{bas}|{hedef}|{oran}|{_yuru != null}|{mac}";
         if (text == _shown) return;

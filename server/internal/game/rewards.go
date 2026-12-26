@@ -38,6 +38,7 @@ type Progress struct {
 	Kostum map[string]*CostumeOwn `json:"kostum,omitempty"`
 	Zindan *ZindanProgress        `json:"zindan,omitempty"` // günlük ödül hakkı ve en iyi süre (zindan.go)
 	Kule   *KuleProgress          `json:"kule,omitempty"`   // Nöbet Kulesi (kule.go)
+	Hazine *HazineProgress        `json:"hazine,omitempty"` // Hazine Haritası (hazine.go)
 	Hedef  *HedefProgress         `json:"hedef,omitempty"`  // haftalık hedefler (hedef.go)
 	// Dinlenme: kalan dinlenme payı (XP); Cikis: son kaydın anı (Unix sn), oyun dışı süre buradan sayılır (hedef.go).
 	Dinlenme int64 `json:"dinlenme,omitempty"`
