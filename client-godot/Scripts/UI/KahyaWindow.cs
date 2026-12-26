@@ -199,6 +199,7 @@ public partial class KahyaWindow : GameWindow
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 16);
         _quests.AddChild(row);
+        if (YuvarlakResim.Gorev(q.MonsterId, 0, 104) is { } resim) row.AddChild(resim);
         var txt = new RichTextLabel
         {
             BbcodeEnabled = true, FitContent = true, ScrollActive = false, MouseFilter = MouseFilterEnum.Ignore,
