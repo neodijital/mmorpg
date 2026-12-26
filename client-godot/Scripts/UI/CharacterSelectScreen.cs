@@ -1,6 +1,7 @@
 // Karakter seçme ekranı: solda hesabın karakterleri (hesap başı en fazla 3), ortada seçilenin 3B görünüşü
 // (takılı eşyalarıyla, parmakla çevrilir). Karta dokun = seç; "Oyuna Gir" ya da seçili karta tekrar dokun = gir.
 
+using System.Collections.Generic;
 using Godot;
 using Mmo.Net.Proto;
 
@@ -33,6 +34,38 @@ public partial class CharacterSelectScreen : UiScreen
         VisibilityChanged += () => { if (!Visible) VitriniKaldir(); };
     }
 
+    /// Çekilen yüzler: karakter ve görünen eşyası → resim. Ekran yeniden açılınca tekrar çekilmez.
+    readonly Dictionary<string, Texture2D> _yuzler = new();
+    bool _yuzCekiyor;
+
+    static string YuzAnahtari(CharacterSummary c)
+    {
+        string k = $"{c.Id}/{c.Class}/{c.Faction}";
+        foreach (var e in c.Equipped) if (e.Slot != EquipSlot.EquipWeapon) k += $"/{e.Slot}:{e.ItemId}";
+        return k;
+    }
+
+    /// Eksik yüzleri sırayla çeker: aynı anda tek küçük sahne kurulur.
+    async void YuzleriCek()
+    {
+        if (_yuzCekiyor) return;
+        _yuzCekiyor = true;
+        try
+        {
+            foreach (var c in new List<CharacterSummary>(Ui.Characters?.Characters ?? new()))
+            {
+                string k = YuzAnahtari(c);
+                if (_yuzler.ContainsKey(k)) continue;
+                var resim = await YuzPortre.YuzuCek(this, c.Class, c.Faction, c.Equipped);
+                if (!IsInstanceValid(this) || !Visible) return;
+                if (resim == null) continue;
+                _yuzler[k] = resim;
+                foreach (var kart in _slots.FindChildren("*", "Control", true, false)) ((Control)kart).QueueRedraw();
+            }
+        }
+        finally { _yuzCekiyor = false; }
+    }
+
     /// Vitrin yalnız ekran açıkken durur: oyundayken modeli ve kendi 3B dünyası bellekte kalmasın.
     void VitriniKaldir()
     {
@@ -44,6 +77,7 @@ public partial class CharacterSelectScreen : UiScreen
     {
         _account.Text = "Hesap: " + Ui.Username;
         Rebuild();
+        YuzleriCek();
     }
 
     void Rebuild()
@@ -68,7 +102,7 @@ public partial class CharacterSelectScreen : UiScreen
             UiKit.Fill(_vitrin);
             _vitrin.OffsetLeft = 680;
             _vitrin.OffsetRight = -200;
-            _vitrin.Kadraj(5.5f, 0.84f);
+            _vitrin.KaideyiSigdir();
         }
         _vitrin.Goster(secili.Class, secili.Faction, secili.Equipped);
         _vitrin.Duzelt(-12);
@@ -103,17 +137,11 @@ public partial class CharacterSelectScreen : UiScreen
         h.OffsetLeft = 26;
         h.OffsetRight = -20;
 
-        // Sınıf rengindeki daire ve sınıfın simgesi.
-        var portrait = new PanelContainer { CustomMinimumSize = new Vector2(130, 130), MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        var ps = UiTheme.Box(GameTexts.ClassColor(c.Class).Darkened(0.35f), 22);
-        ps.SetCornerRadiusAll(65);
-        portrait.AddThemeStyleboxOverride("panel", ps);
+        // Karakterin gerçek yüzü (takılı kaskıyla); çekilene kadar sınıfın simgesi.
+        string anahtar = YuzAnahtari(c);
+        var portrait = new Control { CustomMinimumSize = new Vector2(150, 150), MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        portrait.Draw += () => HudArt.Portrait(portrait, portrait.Size / 2, 66, c.Class, c.Level, _yuzler.GetValueOrDefault(anahtar));
         h.AddChild(portrait);
-        portrait.AddChild(new TextureRect
-        {
-            Texture = Simge.Sinif(c.Class), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore,
-        });
 
         var v = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         v.AddThemeConstantOverride("separation", 2);
