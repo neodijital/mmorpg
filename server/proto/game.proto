@@ -1039,6 +1039,14 @@ message CityDef {
   float bazaar_width = 5;   // doğu-batı (m)
   float bazaar_depth = 6;   // kuzey-güney (m)
   int32 stall_title_max = 7; // tezgâh tabelası en fazla bu kadar harf
+  repeated CityService services = 8; // şehirdeki NPC'ler (dükkân, demirci, banka...) ve yerleri; istemci 0.273.0+
+}
+
+// Şehirdeki bir hizmetin yeri: haritada simgesi çizilir, "Git" görüş alanı dışındayken de oraya yürütür.
+message CityService {
+  string type = 1;   // NPC kodu (tuccar, hazinedar, demirci, bankaci, kahya, pvp_tuccar, tellal)
+  string name = 2;   // NPC'nin adı
+  Vec2 pos = 3;
 }
 
 // Bir harita (bölge). Koordinatlar dünya koordinatıdır.

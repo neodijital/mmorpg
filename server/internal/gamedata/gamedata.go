@@ -103,6 +103,8 @@ type NPC struct {
 	Ad string  `yaml:"ad"`
 	X  float32 `yaml:"x"`
 	Z  float32 `yaml:"z"`
+	// Yon: kimse yokken baktığı yön (derece: 0 = +z güney, 90 = +x doğu). Oyuncu yaklaşınca ona döner.
+	Yon float32 `yaml:"yon"`
 }
 
 type Sehir struct {
@@ -123,6 +125,24 @@ type Sehir struct {
 	Bankaci       NPC     `yaml:"bankaci"` // hesabın ortak bankası
 	IslemMesafesi float32 `yaml:"islem_mesafesi"`
 	Sur           Sur     `yaml:"sur"`
+}
+
+// Hizmet, şehirdeki bir NPC ve kodu (istemcideki model ve pencere bu koda göre açılır).
+type Hizmet struct {
+	Tur string
+	NPC
+}
+
+// Hizmetler, şehrin NPC'leri; adı boş olan yok sayılır.
+func (s *Sehir) Hizmetler() []Hizmet {
+	var out []Hizmet
+	for _, n := range []Hizmet{{"tuccar", s.Tuccar}, {"demirci", s.Demirci}, {"bankaci", s.Bankaci}, {"hazinedar", s.Hazinedar},
+		{"kahya", s.Kahya}, {"pvp_tuccar", s.PvPTuccar}, {"tellal", s.Tellal}} {
+		if n.Ad != "" {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 type Sandik struct {

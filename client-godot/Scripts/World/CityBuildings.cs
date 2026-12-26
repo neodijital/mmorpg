@@ -80,6 +80,20 @@ public static class CityBuildings
         GD.Print($"[Şehir] yapı çeşidi: {groups.Count}");
     }
 
+    /// Yapının kendi örgüsü (sade kademeleri durur) ve düğümünün yeri; SehirSusleri kullanır.
+    public static (Mesh, Transform3D) Ham(string name)
+    {
+        var path = Dir + name + ".glb";
+        if (!ResourceLoader.Exists(path)) { GD.PushError($"[Şehir] model yok: {path}"); return (null, default); }
+        var scene = GD.Load<PackedScene>(path).Instantiate<Node3D>();
+        var mi = Find(scene);
+        var mesh = (Mesh)mi?.Mesh.Duplicate();
+        var yer = mi != null ? Rel(scene, mi) : default;
+        scene.Free();
+        Stil.UygulaMesh(mesh, Stil.Tur.Bina);
+        return (mesh, yer);
+    }
+
     static (Mesh, Aabb) Load(string name)
     {
         var path = Dir + name + ".glb";

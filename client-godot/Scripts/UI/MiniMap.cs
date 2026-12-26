@@ -1,7 +1,7 @@
 // Harita: sağ üstte küçük harita (oyuncunun çevresi), dokununca tam ekran büyük harita.
 //   - Renkli daireler: canavarların sürekli doğduğu bölgeler (bosslar hariç; sunucu GameData'da gönderir).
 //     Renk oyuncunun seviyesine göre: yeşil = seviyene uygun, turuncu/kırmızı = zor, gri = kolay.
-//   - Mor elmas: geçit taşı (nereye gittiği yazar). Altın daire: şehir.
+//   - Mor elmas: geçit taşı (nereye gittiği yazar). Altın daire: şehir; içinde hizmetlerin (dükkân, demirci, banka...) simgeleri.
 //   - Altın "!": harita görevinin gidilecek yeri ya da kesilecek canavarının bölgeleri.
 //   - Noktalar: görünürdeki canavarlar (kırmızı), NPC'ler (sarı), oyuncular (mavi). Ok: sen ve kameranın baktığı yön.
 // Büyük haritada sağdaki listeden bir canavara dokununca bölgesi haritada yanıp söner; üstteki sekmelerle
@@ -115,6 +115,27 @@ public partial class MapView : Control
     /// Sabit katmanın kendi koordinatı: haritanın sol üst köşesinden uzaklık (görünümün nerede olduğundan bağımsız).
     Vector2 Local(float x, float z) => new Vector2((x - _sMap.Min.X) * _sX, (z - _sMap.Min.Z) * _sY);
     float Scale => Size.X / View.Size.X;
+
+    /// Haritada ve listede gösterilen şehir hizmetleri. Tellal hizmet vermez, gösterilmez.
+    public static List<CityService> Hizmetler(MapDef map)
+    {
+        var o = new List<CityService>();
+        if (map?.City != null && GameDB.City != null)
+            foreach (var h in GameDB.City.Services)
+                if (HizmetSimgesi(h.Type) != "" && GameDB.MapAt(h.Pos.X, h.Pos.Z)?.Id == map.Id) o.Add(h);
+        return o;
+    }
+
+    public static string HizmetSimgesi(string tur) => tur switch
+    {
+        "tuccar" => "iksir_can",
+        "demirci" => "ors",
+        "bankaci" => "kilit",
+        "hazinedar" => "store",
+        "kahya" => "gorev",
+        "pvp_tuccar" => "kilic",
+        _ => "",
+    };
 
     public static Color SpawnColor(MapSpawn s, int level)
     {
@@ -302,7 +323,8 @@ public partial class MapView : Control
             float r = Mathf.Max(Map.CityRadius * sc, 8);
             ci.DrawCircle(c, r, new Color(HudArt.Gold, 0.18f));
             ci.DrawArc(c, r, 0, Mathf.Tau, 40, new Color(HudArt.Gold, 0.8f), 2, true);
-            HudArt.Icon(ci, "sehir", c, Mathf.Clamp(r * 0.9f, 16, Big ? 40 : 26), HudArt.Gold, shadow: true, mono: true);
+            var hizmetler = Hizmetler(Map);
+            if (hizmetler.Count == 0) HudArt.Icon(ci, "sehir", c, Mathf.Clamp(r * 0.9f, 16, Big ? 40 : 26), HudArt.Gold, shadow: true, mono: true);
             var city = NetworkManager.Instance?.Client?.Data?.City;
             if (Big) Label(ci, string.IsNullOrEmpty(city?.Name) ? "Şehir" : city.Name, c, r, 22, HudArt.Gold, used, false, below: true);
             // Pazar meydanı: şehrin içinde turkuaz dikdörtgen.
@@ -318,6 +340,17 @@ public partial class MapView : Control
                     if (Big) Label(ci, city.BazaarName, rect.GetCenter(), rect.Size.Y / 2, 21, ChatPanel.TradeColor, used, false, below: true);
                 }
             }
+        }
+
+        // Şehrin hizmetleri: her NPC'nin yerinde simgesi (adları büyük haritanın sağındaki listede).
+        foreach (var h in Hizmetler(Map))
+        {
+            var c = Local(h.Pos.X, h.Pos.Z);
+            float d = Big ? 34 : 26;
+            ci.DrawCircle(c, d * 0.6f, new Color(0.1f, 0.08f, 0.04f, 0.85f));
+            ci.DrawArc(c, d * 0.6f, 0, Mathf.Tau, 24, HudArt.Gold, 2, true);
+            HudArt.Icon(ci, HizmetSimgesi(h.Type), c, d * 0.8f, HudArt.Gold, mono: true);
+            used.Add(new Rect2(c - new Vector2(d, d) * 0.6f, new Vector2(d, d) * 1.2f));
         }
 
         // Canavar bölgeleri (seçili bölgenin yanıp sönmesi hareketli katmanda)
@@ -612,7 +645,7 @@ public partial class WorldMapWindow : Control
         Legend(legend, new Color(1f, 0.85f, 0.3f), "★ Güçlü tek canavar");
 
         v.AddChild(new ColorRect { Color = new Color(HudArt.Gold, 0.3f), CustomMinimumSize = new Vector2(0, 2), MouseFilter = MouseFilterEnum.Ignore });
-        UiKit.Label(v, "Canavarlar (ada dokun: haritada göster · Git: oraya yürü)", UiTheme.FontSmall - 6, UiTheme.TextDim);
+        UiKit.Label(v, "Dokun: haritada göster · Git: oraya yürü", UiTheme.FontSmall - 6, UiTheme.TextDim);
         var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         v.AddChild(scroll);
         _list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -747,6 +780,37 @@ public partial class WorldMapWindow : Control
         for (; i % 3 != 0; i++) row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
     }
 
+    /// Şehrin haritasında listenin başında: dükkân, demirci, banka... Dokununca oraya yürünür, varınca penceresi açılır.
+    void HizmetListesi(bool burada)
+    {
+        var l = MapView.Hizmetler(_shown);
+        if (l.Count == 0) return;
+        var izgara = new GridContainer { Columns = 2, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        izgara.AddThemeConstantOverride("h_separation", 6);
+        izgara.AddThemeConstantOverride("v_separation", 6);
+        _list.AddChild(izgara);
+        _list.MoveChild(izgara, 0);
+        foreach (var h in l)
+        {
+            string tur = h.Type, ad = h.Name;
+            var b = UiKit.Button(izgara, "", () =>
+            {
+                if (!burada) { GameUI.Instance?.Toast("Şehre geçit taşından gidilir"); return; }
+                Close();
+                OtoYuruyus.Instance?.NpcyeGit(tur, ad + " bulunamadı");
+            }, UiTheme.Button, 24, 66);
+            b.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            b.Text = NpcView.Title(tur);
+            b.ClipText = true;
+            b.Alignment = HorizontalAlignment.Left;
+            b.AddThemeConstantOverride("h_separation", 10);
+            var sb = (StyleBox)b.GetThemeStylebox("normal").Duplicate();
+            sb.ContentMarginLeft = 62;
+            foreach (var d in new[] { "normal", "hover", "pressed" }) b.AddThemeStyleboxOverride(d, sb);
+            b.Draw += () => HudArt.Icon(b, MapView.HizmetSimgesi(tur), new Vector2(34, b.Size.Y / 2), 40, HudArt.Gold, mono: true);
+        }
+    }
+
     void BuildList()
     {
         foreach (Node n in _list.GetChildren()) n.QueueFree();
@@ -794,6 +858,7 @@ public partial class WorldMapWindow : Control
             if (burada)
                 UiKit.Button(satir, "Git", () => { Close(); OtoYuruyus.Instance?.CanavaraGit(id, _shown.Id, "harita:" + id); }, UiTheme.AccentDark, 26, 66).CustomMinimumSize = new Vector2(110, 66);
         }
+        HizmetListesi(burada);
         if (order.Count == 0) UiKit.Label(_list, "Bu haritada canavar bölgesi yok.", UiTheme.FontSmall - 4, UiTheme.TextDim);
     }
 }

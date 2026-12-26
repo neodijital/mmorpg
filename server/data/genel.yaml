@@ -107,9 +107,13 @@ sehir:
   # Şimdi kale haritanın modelinde (vadi_kale.glb: surlar, kapılar, anıt, evler); surlar ve binalar yükseklik haritasında
   # yürünemez olduğu için burada kale yok (yari: 0).
   sur: { yari: 0, kapi: 12, kalinlik: 3, yukseklik: 9 }
-  # Şehir NPC'leri kalenin içinde birbirinden uzak, her biri bir köşede (yan yana durmasınlar):
-  # Midas anıtın merdiveninin dibinde, Hermes doğu kapısının yanındaki dükkânın önünde, Hephaistos batıda,
-  # Crassus kuzeyde, Theodora çeşmeli binanın güneyinde, Cassius Agora'nın kuzey girişinde.
+  # Şehir NPC'leri Agora Meydanı'nın çevresinde halka gibi dizilir, her yönde bir hizmet (Yavuz, 26.12.2026: "yan yana değil
+  # ama hepsine ulaşılabilecek alanlarda"): Midas kuzeyde anıtın merdiveninin dibinde, Hermes doğuda dükkânın önünde, Crassus
+  # güneydoğuda sütunlu banka binasının önünde (geçidin yanı), Hephaistos güneyde demirhanede, Ares güney kapısının yanındaki
+  # karargâh çadırında, Theodora batıda çeşmeli binanın güneyinde, Cassius Agora'nın kuzey girişinde.
+  # Demirhane, çadır ve güney mahallesinin hanı client-godot/Harita/vadi_sus.json → yapi / esya; yürünmez yerleri
+  # haritalar.yaml → cayirlar: engeller. Yer değişince gorevler.yaml'daki tarifler ve Aurelia turunun sırası da değişmeli.
+  # yon: kimse yokken baktığı yön (derece: 0 güney, 90 doğu, 180 kuzey, 270 batı).
   # Kalenin ortasındaki iç şatolar ve arena Aralık 2026'da kaldırıldı (tools/meshy/kale_meydan.py): orası geniş bir taş
   # meydan, pazar (Agora) da onun ortasında.
   # Oyuncu yaklaşınca NPC'nin üstünde "Aç" düğmesi çıkar. Pazar artık NPC'de değil: Menü → Pazar her yerden açılır, oyuncu tezgâhları
@@ -117,14 +121,14 @@ sehir:
   # Hazinedar: kutuları, ödülleri ve hazineleri açtırır (eski Pazarcı'nın yerinde).
   hazinedar: { ad: "Midas", x: 520, z: 416 }
   # Tellal: pazar meydanının başında durur, ara ara meydandaki tezgâhları ve yeni malları duyurur.
-  tellal: { ad: "Cassius", x: 551, z: 431 }
+  tellal: { ad: "Cassius", x: 551, z: 431, yon: 180 }
   tuccar: { ad: "Hermes", x: 613, z: 444 }
   # Eşya yükseltme (kurgu belgesi 10.4)
-  demirci: { ad: "Hephaistos", x: 484, z: 448 }
+  demirci: { ad: "Hephaistos", x: 532.6, z: 505.5, yon: 180 }
   # PvP tüccarı: PvP puanıyla Koruma Tılsımı ve Yüce Parşömen satar, haftalık PvP sıralamasını gösterir (kurgu 16.4)
-  pvp_tuccar: { ad: "Ares", x: 570, z: 420 }
+  pvp_tuccar: { ad: "Ares", x: 541.6, z: 531.5, yon: 90 }
   # Banka: hesabın üç karakteri de buraya koyduğu eşyaları görür ve alabilir (ortak banka)
-  bankaci: { ad: "Crassus", x: 547, z: 391 }
+  bankaci: { ad: "Crassus", x: 586.5, z: 474, yon: 270 }
   # Giriş ödülü ve günlük görevler (gorevler.yaml)
   kahya: { ad: "Theodora", x: 502, z: 466 }
   # NPC'ye en fazla bu kadar uzaktan alışveriş yapılır (metre)

@@ -408,21 +408,13 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 
 // Populate, NPC'leri ve canavarları haritaya yerleştirir (Run'dan önce bir kez).
 func (w *World) Populate() {
-	s := w.data.Genel.Sehir
-	for _, n := range []struct {
-		typ string
-		npc gamedata.NPC
-	}{{"tuccar", s.Tuccar}, {"hazinedar", s.Hazinedar}, {"demirci", s.Demirci}, {"kahya", s.Kahya}, {"tellal", s.Tellal}, {"bankaci", s.Bankaci}, {"pvp_tuccar", s.PvPTuccar}} {
-		if n.npc.Ad == "" {
-			continue
-		}
+	for _, n := range w.data.Genel.Sehir.Hizmetler() {
 		w.nextID++
-		e := &Entity{ID: w.nextID, Kind: KindNPC, Name: n.npc.Ad, TypeID: n.typ, X: n.npc.X, Z: n.npc.Z,
+		e := &Entity{ID: w.nextID, Kind: KindNPC, Name: n.Ad, TypeID: n.Tur, X: n.X, Z: n.Z, Yaw: n.Yon,
 			HP: 1, MaxHP: 1, Level: 1, cell: -1}
 		w.npcs[e.ID] = e
 		w.grid.Add(e)
-		if n.typ == "tellal" {
-			e.Yaw = 180 // meydana (güneye) bakar
+		if n.Tur == "tellal" {
 			w.tellal = e
 		}
 	}

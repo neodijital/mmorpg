@@ -5,7 +5,8 @@
 #   python kume_model.py <poly haven klasoru> <cikti klasoru> [ad ...]
 #   (pip install bpy numpy; Python 3.13)
 #   Klasörde: doku/<ad>_Diffuse.jpg ve <ad>_nor_gl.jpg (pine_bark, bark_brown_02, weathered_planks, thatch_roof_angled),
-#   doku/mossy_rock_Diffuse.jpg (Doga/Zemin'den), wooden_axe_03/ (gltf, 2k).
+#   doku/mossy_rock_Diffuse.jpg (Doga/Zemin'den), wooden_axe_03/ (gltf, 2k). Kit_Demirhane için: grey_roof_tiles_02,
+#   medieval_blocks_02, cobblestone_floor_08 (dokusu 2048 pişirilir, kabartması 1024).
 import glob, math, os, random, sys
 import bpy, bmesh
 import numpy as np
@@ -129,6 +130,16 @@ class Kur:
             for v in f.verts:
                 c = v.co; uv.append(((c.y if e == 2 else c.z if e == 1 else c.y) + o1, (c.x if e != 0 else c.z) + o2))
             s.yuz([esle[v] for v in f.verts], uv, m)
+        b2.free()
+
+    def blok(s, M, x, y, z, m, olcek=.5, ust=None):
+        """Ortası M'de büyük kutu: dokusu her yüzde dik durur (duvar, çatı, döşeme). olcek: metre başına doku; ust: üst yüzün malzemesi."""
+        o1, o2 = random.random(), random.random(); b2 = bmesh.new(); bmesh.ops.create_cube(b2, size=1)
+        for v in b2.verts: v.co = Vector((v.co.x * x, v.co.y * y, v.co.z * z))
+        b2.normal_update(); esle = {v: s.bm.verts.new(M @ v.co) for v in b2.verts}
+        for f in b2.faces:
+            e = max(range(3), key=lambda k: abs(f.normal[k])); i, k = [(1, 2), (0, 2), (0, 1)][e]
+            s.yuz([esle[v] for v in f.verts], [(v.co[i] * olcek + o1, v.co[k] * olcek + o2) for v in f.verts], ust if ust and e == 2 and f.normal.z > 0 else m)
         b2.free()
 
     def cember(s, M, r, en, kal, kenar, m, bas=0, son=360):
@@ -301,7 +312,73 @@ def Kit_MadenVagonu(k):
     for i in range(16): b = random.uniform(.2, .34); k.kaya(T(random.uniform(-.48, .48), random.uniform(-.27, .27), random.uniform(1.0, 1.14), random.uniform(0, 90), 0, random.uniform(0, 90)), b * 1.2, b, b, 1, .25, CEVHER())
 
 
-ESYA = {f.__name__: f for f in (Kit_OdunYigini, Kit_Ates, Kit_BaltaliKutuk, Kit_Tekerlek, Kit_SandikEski, Kit_Sutun, Kit_DikiliTas, Kit_Saman, Kit_ElArabasi, Kit_MadenVagonu)}
+CATI = lambda: malzeme('cati', 'grey_roof_tiles_02', (.62, .82, 1.12), 1.0, .85)
+DUVAR = lambda: malzeme('duvar', 'medieval_blocks_02', (.96, 1.0, 1.0), .38, .95)
+DOSEME = lambda: malzeme('doseme', 'cobblestone_floor_08', (1.0, .96, .88), .7, .85)
+KIRIS = lambda: malzeme('kiris', 'weathered_planks', (1.0, .84, .68), .9, 1.5)
+CELIK = lambda: malzeme('celik', kur=benek([(.35, (.16, .165, .175)), (.6, (.30, .31, .33)), (.75, (.42, .42, .43))], 10))
+KOR = lambda: malzeme('kor', kur=benek([(.34, (.02, .015, .012)), (.46, (.10, .02, .005)), (.56, (.85, .14, .01)), (.70, (1.0, .50, .08))], 5))
+
+
+def Kit_Demirhane(k):
+    """Şehrin demirhanesi: önü açık, taş duvarlı, arduvaz çatılı; içinde ocak, önünde örs. Önü -y (oyunda +z)."""
+    k.blok(T(0, 0, .06), 10.0, 7.4, .3, DUVAR(), .5, DOSEME())
+    zem = .21
+    k.blok(T(0, 3.1, zem + 1.6), 9.2, .5, 3.2, DUVAR(), .42)                             # arka duvar
+    k.blok(T(-4.35, 1.2, zem + 1.6), .5, 3.4, 3.2, DUVAR(), .42)                         # sol duvar (yarım boy derin)
+    k.blok(T(4.35, .6, zem + .55), .5, 4.6, 1.1, DUVAR(), .42); k.blok(T(4.35, .6, zem + 1.16), .64, 4.7, .12, DUVAR(), .6)
+    for x in (-4.35, -1.5, 1.5, 4.35):                                                  # ön direkler ve payandalar
+        k.blok(T(x, -3.0, zem + .15), .52, .52, .32, DUVAR(), .6); k.kutu(T(x, -3.0, zem + 1.75, 0, 90), 3.1, .27, .27, KIRIS(), .025)
+        for y in (-1, 1):
+            if abs(x + y * .5) < 4.4: k.kutu(T(x + y * .45, -3.0, zem + 2.85, 0, -y * 45), 1.25, .14, .16, KIRIS(), .015)
+    k.kutu(T(4.35, 2.9, zem + 2.2, 0, 90), 2.2, .26, .26, KIRIS(), .02); k.kutu(T(4.35, -.9, zem + 2.2, 0, 90), 2.1, .24, .24, KIRIS(), .02)
+    for y in (-3.0, 3.0): k.kutu(T(0, y, zem + 3.32), 9.9, .3, .3, KIRIS(), .025)
+    for x in (-4.35, -1.5, 1.5, 4.35): k.kutu(T(x, 0, zem + 3.36, rz=90), 6.6, .22, .24, KIRIS(), .02)
+    egim, saf = 36.0, 4.75; tz = zem + 3.45 + 3.0 * math.tan(D(egim))                   # beşik çatı: mahya X boyunca
+    for y in (-1, 1):
+        M = T(0, 0, tz, y * -egim) @ T(0, y * saf / 2, .02)
+        k.blok(M @ T(0, 0, .07), 10.6, saf, .13, CATI(), .4); k.blok(M @ T(0, 0, -.04), 10.3, saf - .15, .07, KIRIS(), .5)
+        for x in (-5.22, 5.22): k.kutu(M @ T(x, 0, -.02, rz=90), saf, .1, .3, KIRIS(), .015)
+    k.kutu(T(0, 0, tz + .16), 10.7, .3, .16, CATI(), .03)
+    for x in (-4.6, 4.6):                                                               # üçgen alınlıklar: dikey tahta
+        for i in range(11):
+            y = -2.75 + i * .55; b = (3.0 - abs(y)) * math.tan(D(egim)) + .1
+            if b > .15: k.kutu(T(x, y, zem + 3.45 + b / 2, 0, 90), b, .53, .07, KIRIS(), .008)
+    ox, oy = -1.9, 2.1                                                                  # ocak, davlumbaz, baca
+    k.blok(T(ox, oy, zem + .45), 2.6, 1.6, .9, DUVAR(), .5); k.blok(T(ox, oy - .05, zem + .94), 2.75, 1.75, .12, DUVAR(), .6)
+    k.kaya(T(ox, oy - .12, zem + 1.0), 1.9, 1.1, .42, 6, .22, KOR(), 3)
+    for x in (-1.2, 1.2): k.blok(T(ox + x, oy + .25, zem + 1.5), .32, 1.1, 1.1, DUVAR(), .6)
+    alt = [(-1.45, -.95), (1.45, -.95), (1.45, .7), (-1.45, .7)]; ust = [(-.55, -.15), (.55, -.15), (.55, .75), (-.55, .75)]
+    for i in range(4):
+        a, b, c, d = alt[i], alt[(i + 1) % 4], ust[(i + 1) % 4], ust[i]; g = math.hypot(b[0] - a[0], b[1] - a[1]) * .5
+        k.yuz([k.bm.verts.new((ox + p[0], oy + p[1], zem + z)) for p, z in ((a, 2.0), (b, 2.0), (c, 3.4), (d, 3.4))], [(0, 0), (g, 0), (g * .75, .8), (g * .25, .8)], DUVAR())
+    k.blok(T(ox, oy + .3, zem + 5.0), 1.1, .95, 3.9, DUVAR(), .5); k.blok(T(ox, oy + .3, zem + 6.95), 1.35, 1.2, .22, DUVAR(), .6); k.blok(T(ox, oy + .3, zem + 7.12), .7, .6, .16, YANIK(), .6)
+    k.kutuk(T(.35, -1.35, zem + .32), .64, .4, 14, 1, KABUK2(), KESIT(), .05)           # örs kütüğü ve örs
+    O = T(.35, -1.35, zem + .64, rz=-18)
+    k.kutu(O @ T(0, 0, .06), .52, .34, .12, CELIK(), .03); k.kutu(O @ T(0, 0, .2), .3, .2, .2, CELIK(), .03); k.kutu(O @ T(.02, 0, .37), .66, .27, .17, CELIK(), .02)
+    k.kutuk(O @ T(.52, 0, .38, 0, 90), .42, .12, 10, 1, CELIK(), CELIK(), 0, r2=.015); k.kutu(O @ T(-.4, 0, .4), .2, .2, .1, CELIK(), .015)
+    k.kutu(O @ T(-.05, .02, .51, 0, 0, 35), .62, .045, .045, TAHTA(), .01); k.kutu(O @ T(.17, .17, .53, 0, 0, 125), .24, .1, .1, DEMIR(), .012)
+    for x, y, r in ((3.45, -2.2, .4), (2.55, 2.35, .36)):                                # su fıçısı, kömür fıçısı
+        for a, b, z in ((r * .86, r, .24), (r, r * .86, .72)): k.kutuk(T(x, y, zem + z), .48, a, 14, 1, TAHTA(), KESIT() if x < 3 else CELIK(), 0, r2=b)
+        for z in (.14, .5, .82): k.cember(T(x, y, zem + z), r * (1.03 if z == .5 else .93) + .012, .06, .03, 14, DEMIR())
+    k.kutu(T(1.5, 2.55, zem + .88), 2.0, .7, .09, TAHTA(), .012)                         # tezgâh ve arkadaki alet askısı
+    for x in (.6, 2.4):
+        for y in (2.3, 2.75): k.kutu(T(x, y, zem + .43, 0, 90), .84, .1, .1, TAHTA(), .01)
+    k.kutu(T(1.6, 2.8, zem + 2.1), 2.6, .07, .14, KIRIS(), .01)
+    for i in range(6):
+        x = .5 + i * .44; b = (.75, .55, .85, .6, .8, .5)[i]; k.kutu(T(x, 2.74, zem + 2.05 - b / 2, 0, 90), b, .045, .04, DEMIR() if i % 2 else TAHTA(), .006)
+        if i % 2 == 0: k.kutu(T(x, 2.7, zem + 2.0 - b), .26, .11, .12, DEMIR(), .012)
+        else: k.kutu(T(x + .03, 2.72, zem + 2.0 - b, 0, 25), .2, .05, .04, DEMIR(), .006)
+    for i in range(4):                                                                   # alçak duvara dayalı kılıçlar
+        M = T(4.0 - i * .02, -.6 + i * .62, zem + .72, 0, 97); k.kutu(M, 1.0, .075, .02, CELIK(), .006); k.kutu(M @ T(-.5, 0, 0, rz=90), .3, .05, .05, DEMIR(), .008); k.kutu(M @ T(-.63, 0, 0), .24, .045, .045, TAHTA(), .008)
+    k.kutu(T(1.5, -3.45, zem + 3.05, rz=90), .95, .1, .1, KIRIS(), .01)                  # asma tabela: örs
+    for y in (-3.8, -3.3): k.kutu(T(1.5, y, zem + 2.86, 0, 90), .34, .03, .03, DEMIR(), .004)
+    k.kutu(T(1.5, -3.55, zem + 2.4), .07, .95, .66, TAHTA(), .015)
+    for x in (-.045, .045):
+        N = T(1.5 + x, -3.55, zem + 2.4); k.kutu(N @ T(0, 0, -.17), .03, .36, .09, CELIK(), .004); k.kutu(N @ T(0, 0, -.05), .03, .18, .16, CELIK(), .004); k.kutu(N @ T(0, .04, .1), .03, .56, .14, CELIK(), .004)
+
+
+ESYA = {f.__name__: f for f in (Kit_OdunYigini, Kit_Ates, Kit_BaltaliKutuk, Kit_Tekerlek, Kit_SandikEski, Kit_Sutun, Kit_DikiliTas, Kit_Saman, Kit_ElArabasi, Kit_MadenVagonu, Kit_Demirhane)}
 
 
 # ---------------------------------------------------------------- pişirme ve yazma
@@ -315,12 +392,13 @@ def pisir(o, tur, veri, **a):
 
 def yaz(px, yol):
     img = bpy.data.images.new('cikti', BOY, BOY, is_data=True); img.pixels[:] = np.dstack([np.clip(px, 0, 1), np.ones((BOY, BOY), np.float32)]).ravel()
+    if yol.endswith('_normal.jpg') and BOY > 1024: img.scale(1024, 1024)
     img.filepath_raw = yol; img.file_format = 'JPEG'; img.save(quality=90)
 
 
 os.makedirs(OUT, exist_ok=True)
 for ad in ISTEK or ESYA:
-    bpy.ops.wm.read_factory_settings(use_empty=True); random.seed(ad); k = Kur(); ESYA[ad](k)
+    bpy.ops.wm.read_factory_settings(use_empty=True); random.seed(ad); BOY = 2048 if ad == 'Kit_Demirhane' else 1024; k = Kur(); ESYA[ad](k)
     me = bpy.data.meshes.new(ad); o = bpy.data.objects.new(ad, me); bpy.context.collection.objects.link(o)
     for m in k.mat: me.materials.append(m)
     k.bm.normal_update(); k.bm.to_mesh(me); me.set_sharp_from_angle(angle=D(42))

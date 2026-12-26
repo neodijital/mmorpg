@@ -24,6 +24,13 @@ public static class GameDB
 
     /// Başlangıç şehrinin tanımı (pazar, şehir süsleri).
     public static CityDef City => Data?.City;
+    /// Şehirdeki NPC'nin yeri (dünya x, z); eski sunucu göndermezse null.
+    public static Vector2? HizmetYeri(string tur)
+    {
+        if (City != null)
+            foreach (var h in City.Services) if (h.Type == tur) return new Vector2(h.Pos.X, h.Pos.Z);
+        return null;
+    }
 
     static GameData Data
     {

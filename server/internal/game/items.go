@@ -320,6 +320,9 @@ func (w *World) gameDataMsg(p *Player) *pb.Envelope {
 	gd.City = &pb.CityDef{Name: sh.Ad, Center: &pb.Vec2{X: sh.X, Z: sh.Z}, BazaarName: pa.Ad,
 		BazaarCenter: &pb.Vec2{X: pa.X, Z: pa.Z}, BazaarWidth: pa.Genislik, BazaarDepth: pa.Derinlik,
 		StallTitleMax: int32(d.Genel.Pazar.TabelaUzunlugu)}
+	for _, n := range sh.Hizmetler() {
+		gd.City.Services = append(gd.City.Services, &pb.CityService{Type: n.Tur, Name: n.Ad, Pos: &pb.Vec2{X: n.X, Z: n.Z}})
+	}
 	for _, it := range d.ItemOrder {
 		gd.Items = append(gd.Items, &pb.ItemDef{
 			Id: it.Kod, Name: it.Ad, Type: it.Tur, EquipSlot: it.Slot, Level: it.Seviye, Classes: it.Classes,
