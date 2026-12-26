@@ -361,6 +361,7 @@ public partial class DevAutomation : Node
             else if (a == "--atilma") { await AtilmaTest(); return; }   // AtilmaTest.cs
             else if (a == "--savas") { await SavasTest(client); return; }   // VurusTest.cs
             else if (a == "--harita-gecis") { await HaritaGecisTest(client); return; }   // HaritaGecisTest.cs
+            else if (a == "--yontu-yuruyus") { await YontuYuruyusTest(client); return; }   // YontuYuruyusTest.cs
 
         client.SendChat(ChatChannel.ChatLocal, "Merhaba, burası yakın sohbet!");
         await Wait(1.2); // sunucudaki sohbet bekleme süresi (chat_cooldown) 700 ms
@@ -6509,8 +6510,12 @@ public partial class DevAutomation : Node
     async Task Shot(string name)
     {
         if (DisplayServer.GetName() == "headless") return;   // görüntüsüz (hızlı) koşu: --headless
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        // --hizli: ekran yalnız resim çekilirken çizilir (yazılımsal çizimde işlemciyi boşa yormaz); 6 kare: SubViewport'lar da yetişsin.
+        bool hizli = Array.IndexOf(OS.GetCmdlineUserArgs(), "--hizli") >= 0;
+        RenderingServer.RenderLoopEnabled = true;
+        for (int i = 0; i < (hizli ? 6 : 1); i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         var img = GetViewport().GetTexture().GetImage();
+        if (hizli) RenderingServer.RenderLoopEnabled = false;
         string path = $"{_out}/{++_shot:00}_{name}.png";
         img.SavePng(path);
         GD.Print("[OTO-TEST] ekran: " + path);

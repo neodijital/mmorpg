@@ -72,6 +72,10 @@ public partial class HudScreen : UiScreen
     public TalepWindow Talepler { get; private set; }
     public FriendInvitePanel FriendInvite { get; private set; }
 
+    /// Çantaya giren eşya ve Gold'un satırları; eşya takınca değişen statlar.
+    public GanimetAkisi Ganimet { get; private set; }
+    public StatFarki StatFark { get; private set; }
+
     HudTouch _touch;
     RichTextLabel _info;
     Label _ping, _gold, _yakin;
@@ -79,7 +83,7 @@ public partial class HudScreen : UiScreen
     XpStrip _xp;
     PortraitView _portrait;
     Control _playerPanel, _topRight;
-    IconButton _menuBtn;
+    IconButton _menuBtn, _cantaBtn;
     HudMenu _gameMenu;
     SettingsPanel _settings;
     MiniMap _miniMap;
@@ -178,7 +182,7 @@ public partial class HudScreen : UiScreen
         var homeBtn = new IconButton("sehir", "Dönüş", 108);
         homeBtn.Pressed += ReturnToCity;
         top.AddChild(homeBtn);
-        var invBtn = new IconButton("canta", "Çanta", 108);
+        var invBtn = _cantaBtn = new IconButton("canta", "Çanta", 108);
         invBtn.Pressed += () => Toggle(Inventory);
         top.AddChild(invBtn);
         _statsBtn = new IconButton("kisi", "Karakter", 108);
@@ -411,6 +415,14 @@ public partial class HudScreen : UiScreen
         ActionButton.Tip = new SkillTip { Name = "SkillBilgi" };
         AddChild(ActionButton.Tip);
 
+        // Çantaya girenler: skill tuşlarının solunda, "Topla" düğmesinin üstünde. Stat farkı: karakterin ayağının altında.
+        Ganimet = new GanimetAkisi { Name = "Ganimet", Hedef = () => _cantaBtn, PencereAcik = () => _windows.Exists(w => w.Visible) };
+        AddChild(Ganimet);
+        UiKit.Corner(Ganimet, 1f, 1f, new Vector2(24 + 520 + 12, 256), new Vector2(430, 280));
+        StatFark = new StatFarki { Name = "StatFarki" };
+        AddChild(StatFark);
+        UiKit.Corner(StatFark, 0.5f, 1f, new Vector2(0, 300), new Vector2(1500, 80));
+
         // Eşya sürükle bırak katmanı (her şeyin üstünde çizilir, dokunuşları engellemez).
         AddChild(UiKit.Fill(new SlotDrag { Name = "Surukle" }));
 
@@ -578,7 +590,7 @@ public partial class HudScreen : UiScreen
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 10);
         info.AddChild(row);
-        _portrait = new PortraitView(104);
+        _portrait = new PortraitView(122);
         row.AddChild(_portrait);
         var iv = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         iv.AddThemeConstantOverride("separation", 3);
@@ -653,6 +665,10 @@ public partial class HudScreen : UiScreen
     /// şeridin arkasında kalmasın.
     void HedefYeri()
     {
+        // Dar ekranda (tablet, çentik) kutu sol üstteki bilgi kutusuyla sağ üst düğmelerin arasına sığsın.
+        float sol = 20 + InfoW + 10 - Size.X / 2, sag = _topRight.Position.X - 12 - Size.X / 2;
+        float en = Mathf.Min(520, sag - sol), x = Mathf.Max(sol, Mathf.Min(140 - en / 2, sag - en));
+        if (Size.X > 0 && !Mathf.IsEqualApprox(_target.OffsetLeft, x) | !Mathf.IsEqualApprox(_target.OffsetRight, x + en)) (_target.OffsetLeft, _target.OffsetRight) = (x, x + en);
         Control serit = DuelBanner.Visible ? DuelBanner : EventBanner.Visible ? EventBanner : null;
         float want = _topShift + (serit != null ? serit.Size.Y + 16 : 0);
         float d = want - _hedefKayma;
@@ -816,7 +832,7 @@ public partial class HudScreen : UiScreen
         if (Bank.Visible && !(PlayerCombat.Instance?.NearNpc("bankaci") ?? true)) Bank.Close();
         if (Treasury.Visible && !(PlayerCombat.Instance?.NearNpc("hazinedar") ?? true)) Treasury.Close();
         if (Pvp.Visible && !(PlayerCombat.Instance?.NearNpc("pvp_tuccar") ?? true)) Pvp.Close();
-        if (Gates.Visible && !(PlayerCombat.Instance?.NearNpc(GateView.TypeId) ?? true)) Gates.Close();
+        if (Gates.Visible && !Gates.Ornek && !(PlayerCombat.Instance?.NearNpc(GateView.TypeId) ?? true)) Gates.Close();
         if (Kahya.Visible && !(PlayerCombat.Instance?.NearNpc("kahya") ?? true)) Kahya.Close();
         Quests.CheckNear();
     }

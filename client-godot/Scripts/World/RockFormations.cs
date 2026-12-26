@@ -26,7 +26,7 @@ public static class RockFormations
 
     /// Parçanın kenarı (m). Parça tek çizimdir: ya hepsi çizilir ya hiçbiri, ayrıntısı da en yakın köşesine göre seçilir.
     /// 256 m iken arkadaki ve uzaktaki kayalar da en ayrıntılı halleriyle çiziliyordu.
-    const float Hucre = 96f;
+    const float Hucre = 165f;
 
     public static void Build(Node3D parent, int mapId, Nature.Theme th, Rect2 area, ulong seed, TerrainMap terrain,
         System.Func<Vector2, bool> keepOut)
@@ -58,6 +58,15 @@ public static class RockFormations
             return y;
         }
 
+        // Nehrin içinde ya da hemen kıyısında mı (suyun ortasında kaya durmasın).
+        bool Islak(Vector2 p, float r)
+        {
+            if (terrain.Sivi(p.X - ox, p.Y)) return true;
+            for (int k = 0; k < 6; k++)
+                if (terrain.Sivi(p.X - ox + Mathf.Cos(k * Mathf.Tau / 6f) * r, p.Y + Mathf.Sin(k * Mathf.Tau / 6f) * r)) return true;
+            return false;
+        }
+
         bool Free(Vector2 p, float r)
         {
             foreach (var q in placedBig)
@@ -82,7 +91,7 @@ public static class RockFormations
         // open: açık düzlükteki kule öbekleri (yürünen yerde; eskiden rastgele saçılan "kaya kütleleri"nin yerine).
         bool Big(string model, Vector2 p, float height, bool cliff = false, bool open = false)
         {
-            if (!Inside(p, 10) || keepOut(p)) return false;
+            if (!Inside(p, 10) || keepOut(p) || Islak(p, height * 0.5f)) return false;
             if (Walk(p) && !open) return false;
             if (!cliff && !open && terrain.NormalLocal(p.X - ox, p.Y).Y < 0.78f) return false;
             // Oranlar: modelin taban yarıçapı (boy 1'e göre) → yürünen yere taşmasın diye yarıçapın yarısı kontrol edilir.

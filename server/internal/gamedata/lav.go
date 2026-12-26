@@ -85,6 +85,10 @@ func (h *Harita) buildLava() {
 	if !h.Lav || h.Terrain == nil || h.TerrainDef == nil {
 		return
 	}
+	if hm := h.TerrainDef.HM; hm != nil { // elle yontulan arazi: lavın yeri dosyada (yürünmez; kıyısı NearLava ile bulunur)
+		h.lavGrid = maskeIzgarasi(hm, terrain.MaskeLav)
+		return
+	}
 	if g, ok := h.memoGrid("lav"); ok {
 		h.lavGrid = g
 		return
@@ -103,6 +107,23 @@ func (h *Harita) buildLava() {
 			h.lavGrid[j*n+i] = w > 1-lavMiktar-lavEsik
 		}
 	}
+}
+
+// maskeIzgarasi: yükseklik haritasının maskesinde bit'i yanan kareler; hiç yoksa nil.
+func maskeIzgarasi(hm *terrain.Heightmap, bit uint8) []bool {
+	if !hm.Yontu {
+		return nil
+	}
+	var g []bool
+	for i, m := range hm.Mask {
+		if m&bit != 0 {
+			if g == nil {
+				g = make([]bool, len(hm.Mask))
+			}
+			g[i] = true
+		}
+	}
+	return g
 }
 
 // memoGrid, memoStore: lav ve su ızgaralarının test önbelleği (terrain.Memo; oyunda kapalı). Izgaralar yüklendikten sonra
@@ -249,6 +270,10 @@ func dokuOku(u, v float64) float64 {
 // buildSu, Su haritasının 2 m'lik ızgarasında su olan kareleri işaretler.
 func (d *Data) buildSu(h *Harita, bad func(string, ...any)) {
 	h.suGrid = nil
+	if h.TerrainDef != nil && h.TerrainDef.HM != nil { // Kızıl Kanyon'un nehri: sığ, yürünür; sıradan canavar içinde doğmaz
+		h.suGrid = maskeIzgarasi(h.TerrainDef.HM, terrain.MaskeSu)
+		return
+	}
 	if !h.Su || h.Terrain == nil || h.TerrainDef == nil {
 		return
 	}

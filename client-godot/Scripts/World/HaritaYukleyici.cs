@@ -171,6 +171,7 @@ public partial class WorldBuilder
             Ekle("res://Harita/" + ad + ".glb");
             Ekle("res://Harita/" + ad + "_kale.glb");
             Ekle("res://Harita/" + ad + "_kale_golge.glb");
+            foreach (var yol in Yontu.Dosyalar(m.Terrain.Heightmap)) Ekle(yol);
         }
         if (m.Model != null) Ekle("res://Harita/" + m.Model.Name + ".glb");
         if (m.Id == KaleSahnesi.MapId) Ekle("res://Harita/savas_kapisi.glb");

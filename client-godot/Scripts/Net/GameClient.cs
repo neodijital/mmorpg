@@ -145,7 +145,7 @@ namespace Mmo.Net
         public event Action<CastleState> OnCastleState;
         public event Action<CastleInfo> OnCastleInfo;
         public event Action<DungeonInfo> OnDungeonInfo;
-        /// Nöbet Kulesi (0.279.0): içerideyken saniyede bir gelen durum (dışarıdayken null), lütuf seçimi, sonuç ve pencere bilgisi.
+        /// Nöbet Kulesi (0.281.0): içerideyken saniyede bir gelen durum (dışarıdayken null), lütuf seçimi, sonuç ve pencere bilgisi.
         public TowerState Tower { get; private set; }
         public bool InTower => Tower != null;
         public event Action<TowerState> OnTowerState;

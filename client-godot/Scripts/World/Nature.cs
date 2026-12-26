@@ -256,8 +256,7 @@ public static class Nature
             case 1: return Themes[0];
             case 2: return Themes[1];
             case 3: return Themes[2];
-            case 4: return Themes[3];
-            case 6: return Themes[4];
+            case Yontu.Kanyon: case Yontu.Kul: return Yontu.Tema(mapId);   // elle yontulan araziler (Yontu.cs)
         }
         Theme best = Themes[0];
         float bd = float.MaxValue;
@@ -615,6 +614,7 @@ public static class Nature
         public float Width;
         public bool EastWest;       // doğu-batı yolu da var mı (şehirli harita)
         public Vector2 ZRange;      // kuzey-güney yolunun uzandığı z aralığı
+        public TerrainMap Arazi;    // yontulan arazi: yollar kıvrılır, uzaklıkları arazi dosyasından (TerrainMap.YolUzakligi)
     }
 
     /// zemin.gdshader'daki yolun kıvrımı: wob = (nMid - 0.5) * 6, nMid = gürültü(p * 0.013 + 0.31).
@@ -630,6 +630,15 @@ public static class Nature
     {
         float buyuk = NoiseAt(p, 0.0035f, 0f), kucuk = NoiseAt(p, 0.06f, 0.77f);
         float k = 1f - 0.6f * Mathf.SmoothStep(1f - th.BAmount - 0.08f, 1f - th.BAmount + 0.08f, buyuk * 0.65f + kucuk * 0.35f);
+        if (yol.Arazi is { } ar)
+        {
+            // Yontulan arazi (Yontu.cs): yol ve sıvı dosyadan; ot nehrin kıyısında gür, kuru yerde seyrek.
+            float lx = p.X - ar.OffX;
+            if (ar.Sivi(lx, p.Y)) return 0f;
+            float yesil = th.WaterGlow > 0f ? 0f : ar.ZeminTonu(lx, p.Y);
+            k = th.WaterGlow > 0f ? k * (1f - Mathf.SmoothStep(0.25f, 0.5f, ar.ZeminTonu(lx, p.Y))) : Mathf.Max(k * 0.45f, yesil);
+            return k * Mathf.SmoothStep(yol.Width * 0.5f - 0.2f, yol.Width * 0.5f + 2.2f, ar.YolUzakligi(lx, p.Y) + (kucuk - 0.5f) * 1.4f);
+        }
         if (th.Water > 0f)
         {
             float w = SuAlani(p, y);
@@ -670,7 +679,11 @@ public static class Nature
         {
             if (!KartCimen && KartCimenMi(dec)) return false;
             if (p.X < area.Position.X + 6 || p.X > area.End.X - 6 || p.Y < area.Position.Y + 6 || p.Y > area.End.Y - 6) return false;
-            if (dec.Water || th.WaterGlow > 0f)
+            if (terrain is { Yontu: true })
+            {
+                if (terrain.Sivi(p.X - terrain.OffX, p.Y)) return false;
+            }
+            else if (dec.Water || th.WaterGlow > 0f)
             {
                 // Nilüfer: gölgelendiricideki su lekesiyle aynı gürültü (yaklaşık). Lavın içine ise hiçbir şey konmaz.
                 // Lav (Kül Dağları) gölgelendiricideki gibi pürüzsüz hesaplanmış gürültüden (LavAlani); yol çevresindeki
@@ -690,7 +703,8 @@ public static class Nature
             if (dec.Edge)
                 // Yol kenarı süsleri yol boyunca 128 m'lik parçalarda (EdgeCell), yolun iki yanı aynı parçada (tek çizim).
                 // Görünürlük mesafesi parçanın ortasından ölçülür: 256 m'lik parçada kameranın yanındaki kenar da kaybolurdu.
-                cell = edgeLine == 2 ? 100000 + (int)((p.X - area.Position.X) / EdgeCell) : (int)((p.Y - area.Position.Y) / EdgeCell);
+                cell = path?.Arazi != null ? (int)((p.X - area.Position.X) / EdgeCell) + 100 * (int)((p.Y - area.Position.Y) / EdgeCell)
+                    : edgeLine == 2 ? 100000 + (int)((p.X - area.Position.X) / EdgeCell) : (int)((p.Y - area.Position.Y) / EdgeCell);
             else
             {
                 // Küçükler th.Hucre'lik, ağaç ve kayalar onun iki katı parçalarda (az çizim çağrısı).
@@ -865,9 +879,22 @@ public static class Nature
                         }
                     }
             }
+            if (pi.Arazi is { } ar)
+            {
+                // Kıvrılan yollar: kenar şeridine düşen rastgele noktalar.
+                for (int i = 0; i < 14000; i++)
+                {
+                    var p = new Vector2(area.Position.X + rnd.RandfRange(8, area.Size.X - 8), area.Position.Y + rnd.RandfRange(8, area.Size.Y - 8));
+                    float d = ar.YolUzakligi(p.X - ar.OffX, p.Y);
+                    if (d > hw + 0.3f && d < hw + 2.2f && Put(p, PickEdge())) edgePlaced++;
+                }
+            }
+            else
+            {
             float z0 = Mathf.Max(area.Position.Y, pi.ZRange.X), z1 = Mathf.Min(area.End.Y, pi.ZRange.Y);
             Line(true, z0, z1);
             if (pi.EastWest) Line(false, area.Position.X, area.End.X);
+            }
         }
 
         int inst = 0;
