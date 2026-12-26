@@ -346,7 +346,9 @@ func (w *World) applyDeliveries(p *Player, ds []store.Delivery) {
 		if w.delivered[d.ID] {
 			continue // az önceki girişte verildi, silme işlemi daha veritabanına yazılmamış
 		}
-		if d.ItemID != "" {
+		if tr, ok := timedDelivery(d); ok {
+			w.addTimed(p, tr, time.Now())
+		} else if d.ItemID != "" {
 			d.ItemID = gamedata.MigrateItemIDFor(d.ItemID, w.data.Classes[p.Class].Kod)
 			if w.data.Items[d.ItemID] == nil {
 				done = append(done, d.ID) // eşya veri dosyasından silinmiş
@@ -363,7 +365,9 @@ func (w *World) applyDeliveries(p *Player, ds []store.Delivery) {
 		if d.Gold > 0 {
 			note += fmt.Sprintf(": +%s Gold", binlik(d.Gold))
 		}
-		notes = append(notes, note)
+		if note != "" {
+			notes = append(notes, note)
+		}
 	}
 	if len(done) == 0 {
 		return

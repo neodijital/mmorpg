@@ -368,6 +368,10 @@ public static class GameDB
         if (Icons.TryGetValue(id, out var tex)) return tex;
         string path = $"res://Esya/Ikon/{id}.png";
         tex = ResourceLoader.Exists(path) ? ResourceLoader.Load<Texture2D>(path) : null;
+        // Aynı kostümün başka süreli olanı (warie_kaski_30) kardeşinin ikonunu kullanır.
+        if (tex == null && Item(id) is { Costume: not null } k)
+            foreach (var o in Data.Items)
+                if (o.Model == k.Model && o.Id != id && ResourceLoader.Exists($"res://Esya/Ikon/{o.Id}.png")) { tex = ItemIcon(o.Id); break; }
         Icons[id] = tex;
         return tex;
     }

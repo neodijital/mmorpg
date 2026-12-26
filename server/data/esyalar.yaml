@@ -697,9 +697,11 @@ esyalar:
 
   # ---------------- Süreli kostümler (kostumler.yaml) ----------------
   # tur: kostum → takılınca bonus seçilir ve süre başlar. bagli: true → takas edilemez, pazara, postaya konamaz, satılamaz
-  # (mağaza açılınca aynı kostüm orada satılacak; Yavuz isteği 23.12.2026).
+  # (30 günlük olanı mağazada satılır: magaza.yaml; Yavuz isteği 23.12.2026).
   - { kod: warie_kaski_7, ad: Warie Kaskı (7 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: cark, model: kask_warie, renk: "#b98cff", aciklama: "Gerçek kaskının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 7 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
   - { kod: warie_zirhi_7, ad: Warie Zırhı (7 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: cark, model: zirh_warie, renk: "#b98cff", aciklama: "Gövdeyi, kolları ve ayakları kaplar, gerçek zırhının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 7 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
+  - { kod: warie_kaski_30, ad: Warie Kaskı (30 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: magaza, model: kask_warie, renk: "#b98cff", aciklama: "Gerçek kaskının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 30 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
+  - { kod: warie_zirhi_30, ad: Warie Zırhı (30 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: magaza, model: zirh_warie, renk: "#b98cff", aciklama: "Gövdeyi, kolları ve ayakları kaplar, gerçek zırhının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 30 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
 
   # ---------------- Unutulmuş Mahzen: yalnız zindan ödülünden çıkan silah ve takılar (Yavuz isteği 25.12.2026) ----------------
   # Yavuz: "sadece bu zindana özel 5 sınıfa ait silah ... en güçlü silah olmasın ... bonusları farklı". Sayılar Claude

@@ -32,7 +32,15 @@ Testler: `go test ./...`
 Oyuncu Google Play'den Elmas paketi alır, telefon ödemenin anahtarını sunucuya verir. Sunucu ödemeyi Google'a sorar,
 Elmas'ı hesaba yükler (`accounts.store_balance`, hareketler `store_ledger`) ve teslimi Google'a bildirir. Bildirilemeyenler
 ve iadeler 30 dakikada bir denetlenir; iade edilen Elmas bakiyeden düşer, harcandıysa bakiye eksiye iner.
-Paketler `data/magaza.yaml`'dadır. **Şimdilik kapalı:** telefondan sunucuya satın alma mesajı ve mağaza ekranı henüz yok.
+Paketler ve Elmas'la alınan ürünler `data/magaza.yaml`'dadır.
+
+Ürün alma (`internal/game/magaza.go`): Elmas düşer ve ürün `character_deliveries`'e yazılır (tek işlem), sonra oyuncuya
+verilir. Arada sunucu kapansa da ürün sonraki girişte gelir. Süreli binek ve peri `binek:at` / `yardimci:peri` koduyla
+teslim edilir (adet = gün) ve kalan sürenin üstüne eklenir.
+
+**Şimdilik kapalı** (`acik: false`): mağazayı yalnız GM karakterler görür ve dener; `/elmas 1000` hesabına Elmas ekler.
+Elmas paketlerinin satışı telefonun Google Play ödeme eklentisini bekliyor (sunucudaki mesajı hazır: `StorePurchaseRequest`;
+telefon satın almaya `StoreState.account_tag`'i yazmalı, `retry` dönerse anahtarı saklayıp yeniden göndermeli).
 
 Bir kerelik kurulum (Play Console hesabı açılınca):
 1. Google Cloud'da bir proje aç, "Google Play Android Developer API"yi etkinleştir, bir servis hesabı oluştur ve JSON

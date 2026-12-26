@@ -13,7 +13,12 @@ import (
 const (
 	LedgerPurchase = 1
 	LedgerRefund   = 2
+	LedgerSpend    = 3
+	LedgerGM       = 4
 )
+
+// ErrStoreFunds: mağaza parası yetmiyor.
+var ErrStoreFunds = errors.New("mağaza parası yetmiyor")
 
 // ErrPurchaseTaken: bu ödeme başka bir hesaba verilmiş.
 var ErrPurchaseTaken = errors.New("ödeme başka hesaba ait")
@@ -120,4 +125,42 @@ func (s *Store) VoidPurchase(ctx context.Context, token string, reason int) (p P
 		return err
 	})
 	return p, balance, ok && err == nil, err
+}
+
+// SpendStore, hesabın mağaza parasından price düşer ve satılanları teslimat olarak yazar (tek işlemde): sunucu hemen
+// ardından kapansa da oyuncu aldığını sonraki girişinde bulur. Dönen teslimatların numaraları doludur.
+func (s *Store) SpendStore(ctx context.Context, accountID, price int64, product string, ds []Delivery) (balance int64, out []Delivery, err error) {
+	if price <= 0 {
+		return 0, nil, errors.New("mağaza fiyatı 0'dan büyük olmalı")
+	}
+	err = pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		var err error
+		if balance, err = moveBalance(ctx, tx, accountID, LedgerSpend, -price, product); err != nil {
+			return err
+		}
+		if balance < 0 {
+			return ErrStoreFunds
+		}
+		for _, d := range ds {
+			if err := tx.QueryRow(ctx, `INSERT INTO character_deliveries (character_id, item_id, count, reason)
+				VALUES ($1,$2,$3,$4) RETURNING id`, d.CharacterID, d.ItemID, d.Count, d.Reason).Scan(&d.ID); err != nil {
+				return err
+			}
+			out = append(out, d)
+		}
+		return nil
+	})
+	if err != nil {
+		return 0, nil, err
+	}
+	return balance, out, nil
+}
+
+// GrantStore, GM denemesi için hesaba mağaza parası ekler (eksi sayı düşürür).
+func (s *Store) GrantStore(ctx context.Context, accountID, amount int64, by string) (balance int64, err error) {
+	err = pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		balance, err = moveBalance(ctx, tx, accountID, LedgerGM, amount, by)
+		return err
+	})
+	return balance, err
 }

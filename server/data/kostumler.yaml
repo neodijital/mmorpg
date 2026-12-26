@@ -29,3 +29,5 @@ parcalar:
 esyalar:
   - { esya: warie_kaski_7, parca: warie_kask, gun: 7 }
   - { esya: warie_zirhi_7, parca: warie_zirh, gun: 7 }
+  - { esya: warie_kaski_30, parca: warie_kask, gun: 30 }   # mağaza (magaza.yaml)
+  - { esya: warie_zirhi_30, parca: warie_zirh, gun: 30 }

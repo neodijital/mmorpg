@@ -295,6 +295,10 @@ type World struct {
 	// delivered: sunucu açıldığından beri verilen teslimatlar. Hızlı çıkıp giren oyuncuya, silinmesi daha
 	// yazılmamış teslimat ikinci kez verilmez.
 	delivered map[int64]bool
+	// storeBusy: mağaza isteği veritabanında bekleyen hesaplar (magaza.go).
+	storeBusy map[int64]bool
+	storeDB   StoreDB
+	storePay  StorePay // nil: gerçek para satışı yok
 	badTicks  int
 	delayed   []delayedFn // efekt bitince çalışacak işler (kutu/yükseltme duyuruları)
 	nextID    uint32
@@ -392,6 +396,7 @@ func NewWorld(cfg WorldConfig, saver *Saver, stats *Stats, log *slog.Logger) *Wo
 		byResume:      make(map[string]*Player),
 		recentLeft:    make(map[int64]leftChar),
 		delivered:     make(map[int64]bool),
+		storeBusy:     make(map[int64]bool),
 		stats:         stats,
 		data:          cfg.Data,
 		monsters:      make(map[uint32]*Monster),
@@ -876,6 +881,12 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleWheelInfo(p, env.Seq)
 	case *pb.Envelope_WheelSpinReq:
 		w.handleWheelSpin(p, env.Seq, m.WheelSpinReq)
+	case *pb.Envelope_StoreInfoReq:
+		w.handleStoreInfo(p, env.Seq)
+	case *pb.Envelope_StoreBuyReq:
+		w.handleStoreBuy(p, env.Seq, m.StoreBuyReq)
+	case *pb.Envelope_StorePurchaseReq:
+		w.handleStorePurchase(p, env.Seq, m.StorePurchaseReq)
 	case *pb.Envelope_MapLoaded:
 		w.handleMapLoaded(p, m.MapLoaded)
 	case *pb.Envelope_PerfSummary:

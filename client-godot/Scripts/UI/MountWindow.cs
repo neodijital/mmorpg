@@ -13,6 +13,8 @@ public partial class MountWindow : GameWindow
 {
     /// "Yuvaya Koy": yetenek yuvası düzenleyicisini açar.
     public Action OnPlaceInBar;
+    /// "Mağazada": mağazayı o ürün seçili açar ("binek:at").
+    public Action<string> OnStore;
 
     VBoxContainer _list;
     Label _info;
@@ -97,6 +99,7 @@ public partial class MountWindow : GameWindow
     {
         if (!Visible) return;
         ClearChildren(_list);
+        MagazaWindow.DurumSor(() => { if (IsInstanceValid(this)) Yenile(); });
         var st = Client.Mounts;
         int owned = 0;
         foreach (var m in GameDB.AllMounts)
@@ -107,7 +110,7 @@ public partial class MountWindow : GameWindow
             string id = m.Id;
             Row("binek", m.Id, m.Name, m.Color, HudArt.BinekIkonu(m), have, riding, riding ? "Binildi" : "",
                 $"[color=#9fd8ff]Hız ×{m.Speed:0.0#}[/color]", m.Description,
-                have ? "" : $"{GameDB.ItemName(m.ItemId)}: kutulardan ve etkinlik ödüllerinden çıkar. Yakında mağazada.",
+                have ? "" : $"{GameDB.ItemName(m.ItemId)}: kutulardan ve etkinlik ödüllerinden çıkar.",
                 riding ? "İn" : "Bin", () =>
                 {
                     Client.ToggleMount(riding ? "" : id);
@@ -130,7 +133,7 @@ public partial class MountWindow : GameWindow
             string id = c.Id;
             Row("yardimci", c.Id, c.Name, c.Color, "peri", have, with, with ? "Yanında" : "",
                 $"[color=#9fd8ff]Sandık toplar · {c.PickupRange:0} m[/color]", c.Description,
-                have ? "" : "İlk giriş ödülünde (Kâhya) bir kez denenir. Yakında mağazada.",
+                have ? "" : "İlk giriş ödülünde (Kâhya) bir kez denenir.",
                 with ? "Gönder" : "Çağır", () => Client.ToggleCompanion(with ? "" : id));
         }
         _info.Text = owned > 0
@@ -187,6 +190,8 @@ public partial class MountWindow : GameWindow
             Refresh();
         };
 
+        if (!have && MagazaWindow.Satiliyor(kind, id))
+            SmallButton(row, "Mağazada", () => OnStore?.Invoke(key), UiTheme.AccentDark).SizeFlagsVertical = SizeFlags.ShrinkCenter;
         if (have)
         {
             var dugmeler = UiKit.Add(row, new VBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter });

@@ -672,6 +672,14 @@ namespace Mmo.Net
         public async Task<WheelSpinResponse> WheelSpinAsync(bool useGold) =>
             (await GameRequest(new Envelope { WheelSpinReq = new WheelSpinRequest { UseGold = useGold } })).WheelSpinResp;
 
+        /// Mağaza: bakiye, ürünler ve para paketleri.
+        public async Task<StoreState> StoreInfoAsync() =>
+            (await GameRequest(new Envelope { StoreInfoReq = new StoreInfoRequest() })).StoreState;
+
+        /// Mağaza parasıyla ürün alır. price: ekranda görünen fiyat (değiştiyse sunucu satmaz).
+        public async Task<StoreBuyResponse> StoreBuyAsync(string productId, long price) =>
+            (await GameRequest(new Envelope { StoreBuyReq = new StoreBuyRequest { ProductId = productId, Price = price } })).StoreBuyResp;
+
         /// Takı birleştirme (Demirci): çanta yuvalarındaki aynı takılar + Accessory Scroll.
         public async Task<MergeResponse> MergeAsync(IEnumerable<int> slots)
         {

@@ -323,6 +323,11 @@ func esyaKaynaklari(d *gamedata.Data) map[string][]string {
 			sayili(x.Choices, "Şans Çarkı")
 		}
 	}
+	if s := d.Shop; s != nil && s.Acik {
+		for _, u := range s.Urunler {
+			sayili(u.Items, "Mağaza")
+		}
+	}
 	if z := d.Zindan; z != nil {
 		sayili(z.Items, z.Ad+" ödülü")
 		sayili(z.FastItems, z.Ad+" ödülü")

@@ -244,6 +244,22 @@ public static partial class HudArt
                     ci.DrawCircle(p, s * 0.21f, para, true, -1, true);
                 }
                 break;
+            case "elmas":   // mağaza parası: kesme taş
+            {
+                var tas = Tint(new Color(0.42f, 0.82f, 1f), col, mono);
+                Vector2 P(float x, float y) => c + new Vector2(x, y) * s;
+                Vector2 ta = P(-0.27f, -0.36f), tb = P(0.27f, -0.36f), sol = P(-0.47f, -0.08f), sag = P(0.47f, -0.08f), uc = P(0, 0.46f), ia = P(-0.17f, -0.08f), ib = P(0.17f, -0.08f), ust = P(0, -0.36f);
+                ci.DrawColoredPolygon(new[] { ta, tb, sag, uc, sol }, tas);
+                if (mono) break;
+                ci.DrawColoredPolygon(new[] { ta, ia, sol }, tas.Lightened(0.25f));
+                ci.DrawColoredPolygon(new[] { ta, ust, ia }, tas.Lightened(0.6f));
+                ci.DrawColoredPolygon(new[] { ust, ib, ia }, tas.Lightened(0.4f));
+                ci.DrawColoredPolygon(new[] { tb, sag, ib }, tas.Darkened(0.12f));
+                ci.DrawColoredPolygon(new[] { sol, ia, uc }, tas.Lightened(0.12f));
+                ci.DrawColoredPolygon(new[] { ib, sag, uc }, tas.Darkened(0.35f));
+                ci.DrawPolyline(new[] { ta, tb, sag, uc, sol, ta }, tas.Darkened(0.55f), Mathf.Max(1.5f, s * 0.025f), true);
+                break;
+            }
             case "xp":      // dört uçlu yıldız
             {
                 var uc = new Vector2[8];

@@ -264,6 +264,7 @@ public partial class DevAutomation
         foreach (var k in new[] { "binek:ayi", "yardimci:peri" })
             await Bak("binek_" + k.Split(':')[1], () => { h.Mounts.Open(); h.Mounts.DevSec(k); }, h.Mounts);
         await Bak("cark", h.Wheel.Request, h.Wheel);
+        await Bak("magaza", () => h.Magaza.Request(), h.Magaza);
         await Bak("etkinlik", h.Events.Request, h.Events);
         await Bak("yuvalar", h.OpenActionEditor, h.BarEditor, h.BarEditor.Close);
         await Bak("ayarlar", h.OpenSettings, h.SettingsView, h.CloseSettings);
