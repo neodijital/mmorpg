@@ -64,6 +64,7 @@ public partial class HudScreen : UiScreen
     public TradeInvitePanel TradeInvite { get; private set; }
     public FriendsWindow Friends { get; private set; }
     public MailWindow MailWin { get; private set; }
+    public RehberWindow Rehber { get; private set; }
     public TalepWindow Talepler { get; private set; }
     public FriendInvitePanel FriendInvite { get; private set; }
 
@@ -80,6 +81,7 @@ public partial class HudScreen : UiScreen
     MiniMap _miniMap;
     QuestTracker _questTracker;
     WorldMapWindow _worldMap;
+    public WorldMapWindow WorldMap => _worldMap;
     Control _target;
     Label _targetName, _targetNot;
     UiBar _targetHp;
@@ -87,6 +89,7 @@ public partial class HudScreen : UiScreen
     BuffSatiri _myBuffs;
     Control _death;
     Label _deathText;
+    OlumOzeti _olumOzeti;
     Button _dirilBtn;
     IconButton _statsBtn;
     ActionButton _attack;
@@ -236,6 +239,7 @@ public partial class HudScreen : UiScreen
         Trade = AddWindow(new TradeWindow { Name = "Takas" });
         Friends = AddWindow(new FriendsWindow { Name = "Arkadaslar" });
         MailWin = AddWindow(new MailWindow { Name = "Posta" });
+        Rehber = AddWindow(new RehberWindow { Name = "Rehber" });
         Talepler = AddWindow(new TalepWindow { Name = "Talepler" });
         Friends.OnWhisper = n => Ozel.Ac(n);
         Friends.OnMail = n => { CloseWindows(); MailWin.ComposeTo(n); };
@@ -396,6 +400,9 @@ public partial class HudScreen : UiScreen
         Client.OnChest += SandikGeldi;
         Client.OnRewardState += OnRewards;
         Client.OnBeastBook += b => Quests.OnBeastBook(b);
+        Client.OnAchievements += b => Quests.OnAchievements(b);
+        Client.OnAchievementUnlocked += Kutlama.Basarim;
+        Client.OnDeathRecap += r => _olumOzeti.Goster(r);
         Client.OnBoxOpened += OnBoxOpened;
         Client.OnServerError += OnBoxError;
         // Etkinlik daveti ortada pencere açmaz: kenarda yanıp sönen simge (PvP'de, dövüşte de aynı).
@@ -409,6 +416,7 @@ public partial class HudScreen : UiScreen
             if (st.Active != _duelBar || st.Active) SetupSkills(Client.Me?.Level ?? 1);
         };
         _gameMenu.OnEvents = () => { CloseWindows(); Events.Request(); };
+        _gameMenu.OnGuide = () => { CloseWindows(); Rehber.Open(); };
         _gameMenu.OnWheel = () => { CloseWindows(); Wheel.Request(); };
         _gameMenu.OnClan = () => { CloseWindows(); Clan.Request(); };
         Client.OnClanInvite += inv => ClanInvite.Show(inv);
@@ -626,6 +634,7 @@ public partial class HudScreen : UiScreen
         v.AddThemeConstantOverride("separation", 18);
         UiKit.Title(v, "Öldün").AddThemeColorOverride("font_color", new Color(1f, 0.42f, 0.35f));
         _deathText = UiKit.Label(v, "", UiTheme.FontSmall, UiTheme.Text, HorizontalAlignment.Center);
+        _olumOzeti = UiKit.Add(v, new OlumOzeti { Name = "OlumOzeti" });
         _dirilBtn = UiKit.Button(v, "Dönüş Noktasında Diril", () => Client.Revive(), UiTheme.AccentDark, UiTheme.FontNormal, 100);
         _death = dim;
         _death.Visible = false;

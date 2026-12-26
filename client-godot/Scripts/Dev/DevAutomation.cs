@@ -151,6 +151,7 @@ public partial class DevAutomation : Node
             if (a == "--cusse") { await CusseTest(); return; }   // CusseTest.cs
             if (a == "--odunc-parca") { await OduncParcaTest(); return; }   // OduncParcaTest.cs
             if (a == "--kasklar") { await KaskTest(); return; }   // KaskTest.cs
+            if (a == "--yuzler") { await YuzTest(); return; }   // YuzTest.cs
             if (a == "--zirh-turu") { await ZirhTuruTest(); return; }   // ZirhTuruTest.cs
             if (a == "--silah-turu") { await SilahTuruTest(); return; }   // SilahTuruTest.cs
             if (a == "--giyim-suresi") { await GiyimSuresiTest(); return; }   // GiyimSuresiTest.cs
@@ -201,7 +202,8 @@ public partial class DevAutomation : Node
             if (a == "--tanitim") { await TanitimCekimi(); return; }   // TanitimCekimi.cs
             if (a == "--yaratik-resimleri") { await YaratikResimleri(); return; }   // HikayeResimleriTest.cs
             if (a == "--kisi-portreleri") { await KisiPortreleri(); return; }   // HikayeResimleriTest.cs
-            if (a == "--sinif-resimleri") { await SinifResimleri(); return; }   // SiteResimleriTest.cs
+            if (a.StartsWith("--sinif-pozlari=")) { await SinifPozlari(a.Substring(16)); return; }   // SiteModelleriTest.cs
+            if (a.StartsWith("--sinif-modelleri")) { await SinifModelleri(a.Contains('=') ? a.Substring(a.IndexOf('=') + 1) : ""); return; }   // SiteModelleriTest.cs
             if (a == "--giris-kamera") { await GirisKameraTest(); return; }   // GirisFotoTest.cs
         }
         await Wait(1.0);
@@ -297,6 +299,7 @@ public partial class DevAutomation : Node
             else if (a == "--zindan") { await ZindanTest(ui, client); return; }   // ZindanTest.cs
             else if (a == "--kostum") { await KostumTest(ui, client); return; }   // KostumTest.cs
             else if (a == "--bolge-tuccarlari") { await BolgeTuccarlari(client); return; }   // HikayeTest.cs
+            else if (a == "--harita-deneme") { await HaritaDeneme(ui, client); return; }   // HaritaDeneme.cs
             else if (a == "--oto-yuru") { await OtoYuruTest(ui, client); return; }   // OtoYuruTest.cs
             else if (a == "--ilk-adim") { await IlkAdimTest(ui, client); return; }   // IlkAdimTest.cs
             else if (a == "--klavye") { await KlavyeTuru(ui, client); return; }   // ArayuzTuru.cs
@@ -319,6 +322,7 @@ public partial class DevAutomation : Node
             else if (a == "--parti") { await PartyTest(ui, client); return; }
             else if (a == "--sosyal") { await SocialTest(ui, client); return; }   // SosyalTest.cs
             else if (a == "--ozel-mesaj") { await OzelMesajTest(ui, client); return; }   // OzelMesajTest.cs
+            else if (a == "--basarim") { await BasarimTest(ui, client); return; }   // BasarimTest.cs
             else if (a == "--parti-ara") { await PartiAraTest(ui, client); return; }   // PartiAraTest.cs
             else if (a == "--hesap") { await HesapTest(ui, client); return; }   // HesapTest.cs
             else if (a == "--sikayet") { await SikayetTest(ui, client); return; }   // SikayetTest.cs

@@ -320,8 +320,8 @@ func (w *World) gameDataMsg(p *Player) *pb.Envelope {
 	gd.City = &pb.CityDef{Name: sh.Ad, Center: &pb.Vec2{X: sh.X, Z: sh.Z}, BazaarName: pa.Ad,
 		BazaarCenter: &pb.Vec2{X: pa.X, Z: pa.Z}, BazaarWidth: pa.Genislik, BazaarDepth: pa.Derinlik,
 		StallTitleMax: int32(d.Genel.Pazar.TabelaUzunlugu)}
-	for _, n := range sh.Hizmetler() {
-		gd.City.Services = append(gd.City.Services, &pb.CityService{Type: n.Tur, Name: n.Ad, Pos: &pb.Vec2{X: n.X, Z: n.Z}})
+	for _, n := range cityNPCs(d) {
+		gd.City.Npcs = append(gd.City.Npcs, &pb.CityNpc{Type: n.typ, Name: n.npc.Ad, Pos: &pb.Vec2{X: n.npc.X, Z: n.npc.Z}})
 	}
 	for _, it := range d.ItemOrder {
 		gd.Items = append(gd.Items, &pb.ItemDef{
@@ -449,6 +449,11 @@ func (w *World) gameDataMsg(p *Player) *pb.Envelope {
 				Resist: t.Direnc, Attack: t.Saldiri, DefensePercent: t.Savunma})
 		}
 		gd.Sets = append(gd.Sets, sd)
+	}
+	gd.Achievements, gd.Emotes = d.BasarimlarPB(), d.HareketlerPB()
+	now := time.Now().In(istanbul)
+	if m := d.MevsimAt(now); m != nil {
+		gd.Season = m.PB(now)
 	}
 	return &pb.Envelope{Payload: &pb.Envelope_GameData{GameData: gd}}
 }

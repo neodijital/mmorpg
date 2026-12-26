@@ -37,6 +37,8 @@ public partial class LocalPlayer : Node3D
     bool _wasMoving;
     /// Son karede yer değiştirdi mi (sunucuya da böyle bildirildi).
     public bool Yuruyor => _wasMoving;
+    /// Oyuncu şu an joystick ya da klavyeyle kendisi mi yürüyor (otomatik yürüyüş sayılmaz).
+    public bool ElleYuruyor { get; private set; }
     Vector2 _min, _max;
 
     GameClient Client => NetworkManager.Instance.Client;
@@ -176,6 +178,7 @@ public partial class LocalPlayer : Node3D
         {
             _shownState = Client.Me;
             Sureler.Guncelle(Client.Me, Client.Me.Effects, Client.Me.EffectMs, Client.Me.EffectPausedMs);
+            Tag.SetTitle(Client.Me.Title);
         }
         if (fx != null && !fx.Equals(_shownFx))
         {
@@ -202,6 +205,7 @@ public partial class LocalPlayer : Node3D
         if (dead) input = Vector2.Zero;
         bool moving = input.LengthSquared() > 0.01f;
         var oto = OtoYuruyus.Instance;
+        ElleYuruyor = moving;
         if (moving)   // oyuncu kendisi yürüyor
         {
             AutoTarget = null;

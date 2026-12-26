@@ -83,7 +83,7 @@ haritalar:
     # client-godot/Harita/vadi.ada, aynı dosya). Üretimi: tools/meshy/OKU.md → "Kale ve ana harita".
     arazi: { yukseklik_haritasi: vadi.ada }
     # Yürünmez kutular [x, z, yarı en, yarı boy]: güney kapısının önündeki iki dev at heykelinin kaidesi (0.182.0;
-    # modeller client-godot/Harita/vadi_sus.json → heykel, aynı yerlerde) ve güney mahallesi (0.273.0; aynı dosyada
+    # modeller client-godot/Harita/vadi_sus.json → heykel, aynı yerlerde) ve güney mahallesi (0.278.0; aynı dosyada
     # esya ve yapi): demirhane, Ares'in çadırı, han, kuyu.
     engeller: [[514.5, 573, 11, 8.2], [555.5, 573, 11, 8.2],
                [534, 511.9, 4.8, 3.6], [536, 532.5, 1.9, 2.3], [586.6, 508.4, 3.5, 5.3], [560.5, 499, 0.9, 0.9]]

@@ -1,6 +1,7 @@
 // toon_ayrinti.gdshader (iki yüzlü) ve toon_ayrinti_tek.gdshader'ın (tek yüzlü) ortak gövdesi.
 #define TOON_RIM
 #define TOON_AYRINTI
+#define TOON_KAR
 #include "res://Stil/toon_ortak.gdshaderinc"
 #include "res://Stil/ruzgar.gdshaderinc"
 
@@ -19,6 +20,7 @@ uniform vec3 ton : source_color = vec3(1.0);   // ek renk tonu (PvP'de ırk reng
 uniform float ton_guc = 0.0;
 
 void vertex() {
+	kar_payi = canli > 0.5 ? 0.0 : kar_miktari((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz).y);
 	if (ruzgar > 0.0) VERTEX = ruzgar_salla(VERTEX, MODEL_MATRIX[3].xyz);
 }
 
@@ -44,6 +46,8 @@ void fragment() {
 	} else {
 		ALBEDO *= 1.0 - 0.3 * orm.b * metal_guc;   // yansıma yokken gümüş bembeyaz görünmesin
 	}
+	ALBEDO = kar_ort(ALBEDO);
+	METALLIC *= 1.0 - kar_payi;
 	EMISSION = emission_color;
 	if (mucevher_guc > 0.0) {
 		vec3 t = texture(albedo_tex, UV).rgb;

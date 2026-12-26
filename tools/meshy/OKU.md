@@ -518,6 +518,12 @@ Kredi harcamaz: eşyayı koddan kurar, Poly Haven (CC0) dokularıyla tek 1024 do
 python kume_model.py <poly haven klasörü> client-godot/Doga/Bitki Kit_OdunYigini
 ```
 
+`Kit_Demirhane` şehrin demirhanesidir (2048 doku, `Kur.blok` ile duvar ve direk).
+
+## Geçidin arka yüzü (`gecit_cift_yuz.py`)
+
+Kredi harcamaz: Meshy portalını ortadan keser, ön yarısını arkaya da koyar. Girdi ve komut betiğin başında.
+
 ## Klan Kale Savaşı'nın kalesi (`kale_savas.py`)
 
 Kredi harcamaz: Poly Haven ve ambientCG taramalarından (CC0) surları, kuleleri, avluyu ve tahtı kurar; `savas_kalesi.glb`,
@@ -619,6 +625,24 @@ python binek_kus.py -- <texture.fbx> <texture.png> kartal.glb 9000 2.4 0 KosucuK
 ```
 
 Çıktıdaki `EYER` ve `ADIM_HIZI` değerlerini `Scripts/Entities/MountView.cs`'teki `Specs` tablosuna gir.
+
+## Karakter yüzleri (`yuz_yap.py`, `zirh_sac_boya.py`)
+
+Sekiz oyuncu karakterinin (2 ırk × 4 sınıf) yüzü MakeHuman'ın CC0 baş modelinden kurulur, kredi harcamaz. Yüz hatları, ten,
+göz, kaş, sakal, yara, çil ve saç rengi `yuz/ayarlar.json`'dadır. Saç, giysi, iskelet ve animasyonlar eski modelden kalır.
+
+1. Kaynak: `makehuman-data` 1.1.1 Ubuntu paketi (`3dobjs/base.npz`, `skins`, `eyes`, `eyebrows`) ve PyPI `makehuman` 1.3.2
+   içindeki `data/targets.npz`. Görsel varlıklar CC0 (paketin kendi açıklaması ve dosya damgaları).
+2. `git show eb7b649:client-godot/Karakterler/<ad>.glb > ozgun/<ad>.glb` (0.271.0). Araç kendi çıktısının üstüne çalışmaz.
+3. `python yuz_yap.py <MakeHuman data> <targets.npz> ozgun/<ad>.glb client-godot/Karakterler/<ad>.glb`, sonra `--headless --import`.
+4. `--oto-test --yuzler [--zirh=titan]` önden, çaprazdan, yandan, arkadan ve oyun uzaklığından çeker; `--kasklar [--elf]` kasklar.
+
+- Yüz, dokunun altına eklenen yarım boy şeritte (1024x1536; Savaşçı 2048x2560). Ek yüzey ve çizim çağrısı yok. Kabartma
+  dokularının `size_limit`'i bu yüzden 768 (Savaşçı 640): gövdenin payı eskisi gibi 512 kalır.
+- Elf Büyücü ve Sağlıkçı zırhlarının ensesinde gümüş saç vardı. Saç rengi değişirse `zirh_sac_boya.py`'yi özgün zırhlarla
+  (git, 0.271.0) yeniden çalıştır: titan_buyucu `--on=0.15 --yan=0.2`, dragonlord_buyucu `--on=0.18 --sari=0.25`,
+  altin_saglikci `--alt=1.5 --yan=0.12 --on=0.02`, titan_saglikci `--alt=1.4 --yan=0.15`, dragonlord_saglikci ayarsız.
+- Bazı kasklar setin tam zırh modelinden kesilir (`OduncTak`); onlarda görünen yüz hâlâ setin modelininkidir.
 
 ## Ayrıntılı doku (kabartma + metal, 0.133.0)
 

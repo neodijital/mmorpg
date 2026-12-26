@@ -292,7 +292,9 @@ public partial class Ses : Node
         var lp = LocalPlayer.Instance;
         bool oyunda = Client.State is ClientState.InWorld or ClientState.Reconnecting && lp != null && lp.Active;
         var p = oyunda ? lp.GlobalPosition : Vector3.Zero;
-        (_ortamAd, _muzikAd) = Yer(oyunda ? GameDB.MapAt(p.X, p.Z) : null, p.X, p.Z);
+        var m = oyunda ? GameDB.MapAt(p.X, p.Z) : null;
+        (_ortamAd, _muzikAd) = Yer(m, p.X, p.Z);
+        if (m != null && Hava.Haritada(m.Id) == Hava.Yagis.Yagmur) _ortamAd = "ortam_yagmur";
     }
 
     readonly Dictionary<AudioStreamPlayer, string> _calan = new();

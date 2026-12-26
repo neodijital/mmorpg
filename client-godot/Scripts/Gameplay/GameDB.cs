@@ -28,7 +28,7 @@ public static class GameDB
     public static Vector2? HizmetYeri(string tur)
     {
         if (City != null)
-            foreach (var h in City.Services) if (h.Type == tur) return new Vector2(h.Pos.X, h.Pos.Z);
+            foreach (var h in City.Npcs) if (h.Type == tur) return new Vector2(h.Pos.X, h.Pos.Z);
         return null;
     }
 
@@ -49,6 +49,23 @@ public static class GameDB
 
     /// Oyunun hikâyesi (hikaye.yaml, 0.250.0+ sunucu); eski sunucuda null.
     public static Story Hikaye => Data?.Story;
+
+    /// Karakter hareketleri, başarımlar ve şu günlerin mevsimi (0.274.0+ sunucu); eski sunucuda boş.
+    public static IReadOnlyList<EmoteDef> Hareketler => (IReadOnlyList<EmoteDef>)Data?.Emotes ?? System.Array.Empty<EmoteDef>();
+    public static IReadOnlyList<AchievementDef> Basarimlar => (IReadOnlyList<AchievementDef>)Data?.Achievements ?? System.Array.Empty<AchievementDef>();
+    public static Season Mevsim => Data?.Season;
+
+    public static EmoteDef Hareket(string id)
+    {
+        foreach (var h in Hareketler) if (h.Id == id) return h;
+        return null;
+    }
+
+    public static AchievementDef Basarim(string id)
+    {
+        foreach (var b in Basarimlar) if (b.Id == id) return b;
+        return null;
+    }
 
     /// Hikâyede konuşan kişi; yoksa null.
     public static StoryPerson Kisi(string id)

@@ -49,6 +49,7 @@ public partial class CharacterView
     /// Saldırı/skill klibini başlatır: yürürken yalnız üst gövdede, dururken bütün gövdede.
     void Eylem(string ad, float bas, float hiz, double karisim)
     {
+        JestBitir();
         _eylem = _anim.GetAnimation(ad);
         _eylemHiz = hiz;
         _durBit = 0;

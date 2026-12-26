@@ -127,24 +127,6 @@ type Sehir struct {
 	Sur           Sur     `yaml:"sur"`
 }
 
-// Hizmet, şehirdeki bir NPC ve kodu (istemcideki model ve pencere bu koda göre açılır).
-type Hizmet struct {
-	Tur string
-	NPC
-}
-
-// Hizmetler, şehrin NPC'leri; adı boş olan yok sayılır.
-func (s *Sehir) Hizmetler() []Hizmet {
-	var out []Hizmet
-	for _, n := range []Hizmet{{"tuccar", s.Tuccar}, {"demirci", s.Demirci}, {"bankaci", s.Bankaci}, {"hazinedar", s.Hazinedar},
-		{"kahya", s.Kahya}, {"pvp_tuccar", s.PvPTuccar}, {"tellal", s.Tellal}} {
-		if n.Ad != "" {
-			out = append(out, n)
-		}
-	}
-	return out
-}
-
 type Sandik struct {
 	Sure         float64 `yaml:"sure"`
 	AcmaMesafesi float32 `yaml:"acma_mesafesi"`
@@ -1641,6 +1623,10 @@ type Data struct {
 
 	Story *Story // hikaye.yaml (hikaye.go)
 
+	Basarimlar []Basarim // basarimlar.yaml (basarim.go)
+	Hareketler []Hareket
+	Mevsimler  []Mevsim // mevsim.yaml
+
 	Binek   MountData // binekler.yaml (binek.go)
 	Duel    *Duel     // duello.yaml (duello.go)
 	Zindan  *Zindan   // zindan.yaml (zindan.go)
@@ -1743,6 +1729,8 @@ func Load(dir string) (*Data, error) {
 	var pf poolsFile
 	var hf mapsFile
 	var ef eventsFile
+	var bsf basarimFile
+	var mvf mevsimFile
 	var sf struct {
 		Yetenekler []Skill `yaml:"yetenekler"`
 	}
@@ -1755,6 +1743,7 @@ func Load(dir string) (*Data, error) {
 		{"canavarlar.yaml", &mf}, {"bolgeler.yaml", &af}, {"esyalar.yaml", &itf}, {"seviyeler.yaml", &lf},
 		{"bosslar.yaml", &bf}, {"havuzlar.yaml", &pf}, {"yukseltme.yaml", &d.Upgrade},
 		{"haritalar.yaml", &hf}, {"kutular.yaml", &boxf}, {"gorevler.yaml", &qf}, {"hikaye.yaml", &stf}, {"etkinlikler.yaml", &ef},
+		{"basarimlar.yaml", &bsf}, {"mevsim.yaml", &mvf},
 	} {
 		if err := readYAML(dir, f.name, f.out); err != nil {
 			errs = append(errs, err)
@@ -2606,6 +2595,7 @@ func Load(dir string) (*Data, error) {
 	d.loadClans(bad)
 	d.loadMapQuests(qf.HaritaGorevleri, bad)
 	d.loadStory(&stf, bad)
+	d.loadBasarimlar(&bsf, &mvf, bad)
 
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)

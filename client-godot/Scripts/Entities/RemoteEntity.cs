@@ -291,6 +291,7 @@ public partial class RemoteEntity : Node3D
                 View.SetWeapon(info.Weapon, info.WeaponPlus);
                 View.SetGearSirayla(info.Gear);
                 View.SetMount(GameDB.Mount(info.Mount)?.Model);
+                if (!info.Dead && !info.Moving) View.JestBasla(info.Pose, true, hemen: true);   // sonradan gördüğümüz oturan, dans eden
                 TopHeight = View.NameTagHeight + View.MountLift;
                 _companionId = info.Companion ?? "";
                 _companion = CompanionView.Sync(this, _companion, info.Dead ? null : _companionId, View, () => View?.MountLift ?? 0f);
