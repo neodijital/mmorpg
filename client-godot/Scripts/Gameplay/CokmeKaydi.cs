@@ -2,8 +2,8 @@
 // oyun kapanınca ya da bir şey bozulunca sebebi sonradan okunabilir. Godot'nun kendi günlüğü de telefonda açık
 // (project.godot → debug/file_logging; user://logs/godot.log, son 5 açılış): oyun içindeki hatalar
 // (_Process vb. içinde atılan istisnalar, GameClient dinleyici hataları) oraya düşer.
-// Okumak (debug imzalı APK): adb shell run-as com.neodijital.mmorpg cat files/cokme.log
-//                            adb shell run-as com.neodijital.mmorpg cat files/logs/godot.log
+// Yayımlanan APK hızlı (release) derlemedir, telefondaki dosya adb ile okunamaz: özet sunucuya gider (aşağıda). Dosyayı
+// okumak gerekirse elle --export-debug ile derle: adb shell run-as com.neodijital.mmorpg cat files/cokme.log
 //
 // Son çökmenin özeti sunucuya da gider (PerformansOzeti.cs, oturumun ilk performans özetinde, bir kez):
 //  - "C# hatası": cokme.log'daki henüz bildirilmemiş son kayıt (hata ve yığın izinin başı).
