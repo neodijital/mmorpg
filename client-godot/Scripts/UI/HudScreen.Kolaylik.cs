@@ -12,6 +12,7 @@ public partial class HudScreen
 
     public Kutlama Kutlama { get; private set; }
     public OneriKarti Oneri { get; private set; }
+    public YolOku YolOku { get; private set; }
     public IlkAdimlar Ipuclari { get; private set; }
     /// Hikâyenin konuşma kutusu (ne zaman konuşulacağına Hikaye.cs karar verir).
     public HikayeKutusu Konusma { get; private set; }
@@ -43,6 +44,9 @@ public partial class HudScreen
         UiKit.Corner(_topla, 1f, 1f, new Vector2(24 + 520 + 12, 150), new Vector2(210, 88));
         _topla.Visible = false;
         _touch.Blockers.Add(_topla);
+
+        YolOku = new YolOku(this) { Name = "YolOku" };
+        AddChild(YolOku);
 
         Oneri = new OneriKarti { Name = "Oneri" };
         _gOyuncu.AddChild(Oneri);

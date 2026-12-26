@@ -297,6 +297,7 @@ public partial class DevAutomation : Node
             else if (a == "--zindan") { await ZindanTest(ui, client); return; }   // ZindanTest.cs
             else if (a == "--kostum") { await KostumTest(ui, client); return; }   // KostumTest.cs
             else if (a == "--bolge-tuccarlari") { await BolgeTuccarlari(client); return; }   // HikayeTest.cs
+            else if (a == "--harita-deneme") { await HaritaDeneme(ui, client); return; }   // HaritaDeneme.cs
             else if (a == "--oto-yuru") { await OtoYuruTest(ui, client); return; }   // OtoYuruTest.cs
             else if (a == "--ilk-adim") { await IlkAdimTest(ui, client); return; }   // IlkAdimTest.cs
             else if (a == "--klavye") { await KlavyeTuru(ui, client); return; }   // ArayuzTuru.cs

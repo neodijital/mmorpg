@@ -332,6 +332,11 @@ public static partial class HudArt
                 }
                 ci.DrawCircle(c, s * 0.12f, col);
                 break;
+            case "rehber":
+                // Soru işareti: halkanın içinde.
+                ci.DrawArc(c, s * 0.44f, 0, Mathf.Tau, 40, col, s * 0.08f, true);
+                Text(ci, "?", c, (int)(s * 0.66f), col, 0);
+                break;
             case "kapat":
                 ci.DrawLine(c + new Vector2(-s * 0.28f, -s * 0.28f), c + new Vector2(s * 0.28f, s * 0.28f), col, s * 0.1f, true);
                 ci.DrawLine(c + new Vector2(s * 0.28f, -s * 0.28f), c + new Vector2(-s * 0.28f, s * 0.28f), col, s * 0.1f, true);
