@@ -20,9 +20,11 @@ public partial class MountView : Node3D
         public float Walk, Run;
         public bool Blanket;
         public float Spread; // binicinin uyluklarının yana açılması (geniş sırtlı binekte daha çok)
-        public Spec(Vector3 saddle, float walk, float run, bool blanket = false, float spread = 0.5f)
+        public float Ucus;   // koşarken yerden yükselme (m); 0: hep yerde (MountView.Ucus.cs)
+        public Color Iz;     // uçarken kanat uçlarının ışık izi
+        public Spec(Vector3 saddle, float walk, float run, bool blanket = false, float spread = 0.5f, float ucus = 0f, Color iz = default)
         {
-            Saddle = saddle; Walk = walk; Run = run; Blanket = blanket; Spread = spread;
+            Saddle = saddle; Walk = walk; Run = run; Blanket = blanket; Spread = spread; Ucus = ucus; Iz = iz;
         }
     }
 
@@ -30,6 +32,7 @@ public partial class MountView : Node3D
     {
         ["at"] = new Spec(new Vector3(0.024f, 1.752f, -0.414f), 1.86f, 7.45f),
         ["kartal"] = new Spec(new Vector3(0f, 1.873f, 0.197f), 2.41f, 8.02f, spread: 0.55f), // binek_kus.py, iki ayaklı
+        ["ejderha"] = new Spec(new Vector3(0f, 1.75f, 0f), 2.2f, 8f, spread: 0.6f, ucus: 1.3f, iz: new Color("#ffb347")),
     };
 
     static readonly Dictionary<string, PackedScene> Cache = new Dictionary<string, PackedScene>();
@@ -79,8 +82,10 @@ public partial class MountView : Node3D
                 if (s.EndsWith("idle")) _idle = n;
                 else if (s.EndsWith("walk")) _walk = n;
                 else if (s.EndsWith("run")) _run = n;
+                else if (s.EndsWith("fly")) _fly = n;
+                else if (s.EndsWith("glide")) _glide = n;
             }
-            foreach (var n in new[] { _idle, _walk, _run })
+            foreach (var n in new[] { _idle, _walk, _run, _fly, _glide })
                 if (n != null) _anim.GetAnimation(n).LoopMode = Animation.LoopModeEnum.Linear;
             Play(_idle);
         }
@@ -91,6 +96,7 @@ public partial class MountView : Node3D
             skel.AddChild(_seat);
         }
         if (_spec.Blanket) AddBlanket();
+        UcusKur(skel);
     }
 
     /// Biniciyi eyere oturt: modeli gövde kemiğine taşır, bacaklarını büker.
@@ -100,7 +106,7 @@ public partial class MountView : Node3D
         _rider = rider;
         _riderOld = rider.Transform;
         _riderParent = rider.GetParent();
-        var holder = (Node3D)_seat ?? this;
+        var holder = (Node3D)_seat ?? _body;   // uçan binekte gövdeyle birlikte yükselir
         // Binicinin kalçası eyerin biraz üstünde olsun.
         var rskel = Find<Skeleton3D>(rider);
         float hips = 1.0f;
@@ -158,23 +164,26 @@ public partial class MountView : Node3D
         if (_anim == null) return;
         bool moving = speed >= 0.3f;
         float runAt = (_spec.Walk + _spec.Run) * 0.45f;
-        bool run = _run != null && (_current == _run ? speed > runAt * 0.8f : speed > runAt);
-        if (!moving) Play(_idle);
+        bool run = _run != null && (_current == _run || _havada ? speed > runAt * 0.8f : speed > runAt);
+        bool ucuyor = UcusGuncelle(moving && run, dt);
+        if (ucuyor) { }   // klibi ve hızını UcusGuncelle seçti
+        else if (!moving) Play(_idle);
         else if (run) Play(_run);
         else Play(_walk ?? _run);
-        if (_current == _walk) _anim.SpeedScale = Mathf.Clamp(speed / _spec.Walk, 0.5f, 2.2f);
+        if (ucuyor) { }
+        else if (_current == _walk) _anim.SpeedScale = Mathf.Clamp(speed / _spec.Walk, 0.5f, 2.2f);
         else if (_current == _run) _anim.SpeedScale = Mathf.Clamp(speed / _spec.Run, 0.6f, 1.6f);
         else _anim.SpeedScale = 1f;
         if (_pose != null)
         {
             float k = 1f - Mathf.Exp(-dt * 5f);
-            _pose.Hiz = Mathf.Lerp(_pose.Hiz, _current == _run ? 1f : _current == _walk ? 0.25f : 0f, k);
+            _pose.Hiz = Mathf.Lerp(_pose.Hiz, ucuyor || _current == _run ? 1f : _current == _walk ? 0.25f : 0f, k);
             _pose.Kol = Mathf.Lerp(_pose.Kol, eylem ? 0f : 1f, 1f - Mathf.Exp(-dt * 10f));
             double boy = _anim.CurrentAnimationLength;
             _pose.Evre = boy > 0 ? (float)(_anim.CurrentAnimationPosition / boy) : 0f;
         }
         // Dörtnalda toynak tozu; parçacık düğümü ilk koşuda kurulur.
-        bool toz = _current == _run && ElementFx.Yakinda(GlobalPosition);
+        bool toz = _current == _run && !ucuyor && ElementFx.Yakinda(GlobalPosition);
         if (toz) _toz ??= ElementFx.ToynakTozu(this);
         if (_toz != null && _toz.Emitting != toz) _toz.Emitting = toz;
     }

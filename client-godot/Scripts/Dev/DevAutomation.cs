@@ -190,6 +190,7 @@ public partial class DevAutomation : Node
             if (a == "--dekor-yeni") { await DecorLineup(); return; }
             if (a.StartsWith("--model-vitrin=")) { await ModelLineup(a.Substring(15).Split(',')); return; }
             if (a == "--binekler") { await MountLineup(); return; }
+            if (a.StartsWith("--ucan-binek")) { await UcanBinekTest(a); return; }   // UcanBinekTest.cs
             if (a == "--silahlar") { await WeaponLineup(); return; }
             if (a == "--yeni-silahlar") { await NewWeaponLineup(); return; }
             if (a == "--unique-silahlar") { await UniqueWeaponLineup(); return; }
