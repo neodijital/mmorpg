@@ -395,6 +395,7 @@ public partial class StilOrtam : Node3D
         }
         HavaYaz();
         Gece = _gok.Gece;
+        RenderingServer.GlobalShaderParameterSet("stil_altin", _gok.Altin);
         if (gokYaz) GokYaz(p);
         e.AmbientLightColor = Srgb(p.Ortam);
         _ortamGuc = p.OrtamGuc;

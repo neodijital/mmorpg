@@ -8,6 +8,12 @@ float gok_payi() {
 	return mix(1.0, 0.13, stil_hava.x);
 }
 
+// Suda yansıyan göğün rengi için: gece kararır, gün batımında ve doğumunda gök gibi kızarır.
+global uniform float stil_altin;
+vec3 gok_yansi() {
+	return mix(vec3(1.0), vec3(1.45, 0.80, 0.55), stil_altin * 0.9) * gok_payi();
+}
+
 // Islak yer: renk koyulaşır, yüzey göğü yansıtır; cukur (0..1) olan yerde su birikir ve ayna gibi olur.
 // duz: yüzeyin düzlüğü (dünya normalinin y'si). Doku okumaz.
 // Dönen değer su birikintisinin payıdır (0..1): çağıran orada kabartmayı düzler.

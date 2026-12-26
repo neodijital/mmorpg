@@ -1,13 +1,13 @@
 {
-  "_aciklama": "Yükleme ekranının harita resimleri (client-godot/Arayuz/yukleme/<harita no>.jpg, oyunun kendi dünyasından). Dünya değişince yeniden çek: godot --rendering-method mobile --resolution 1280x576 -- --oto-test --giris-kamera --yukleme-resmi --rota-dosyasi=<bu dosyanın tam yolu> --cikti=<klasör>; çıkan png'leri jpg'e çevirip aynı ada koy. Noktalar giris_rotalari.json ile aynı biçimde: [x, z, yerden yükseklik, bakılan x, z, yükseklik].",
+  "_aciklama": "Yükleme ekranının harita resimleri (client-godot/Arayuz/yukleme/<harita no>.jpg, oyunun kendi dünyasından). Dünya değişince yeniden çek: godot --rendering-method mobile --resolution 1280x576 -- --oto-test --giris-kamera --yukleme-resmi --rota-dosyasi=<bu dosyanın tam yolu> --cikti=<klasör>; Günün saati --an ile seçilir (1, 4 ve 6: --an=18.3; 2, 3 ve 7: --an=23; öbürleri öğlen) ve --rota=1,4,6 yalnız o resimleri çeker. Çıkan png'leri jpg'e çevirip aynı ada koy. Noktalar giris_rotalari.json ile aynı biçimde: [x, z, yerden yükseklik, bakılan x, z, yükseklik].",
   "rotalar": [
     {"ad": "1", "harita": 1, "sure": 10, "noktalar": [[553, 645, 2.5, 542, 452, 14], [554, 645, 2.5, 542, 452, 14]]},
-    {"ad": "2", "harita": 2, "sure": 10, "noktalar": [[533, 531, 6, 490, 555, 16], [534, 531, 6, 490, 555, 16]]},
-    {"ad": "3", "harita": 3, "sure": 10, "noktalar": [[335, 216, 8, 360, 242, 10], [336, 216, 8, 360, 242, 10]]},
+    {"ad": "2", "harita": 2, "sure": 10, "noktalar": [[414, 258, 3, 404, 200, 4], [415, 258, 3, 404, 200, 4]]},
+    {"ad": "3", "harita": 3, "sure": 10, "noktalar": [[372, 282, 3, 360, 242, 8], [373, 282, 3, 360, 242, 8]]},
     {"ad": "4", "harita": 4, "sure": 10, "noktalar": [[440, 322, 16, 436, 420, 6], [441, 322, 16, 436, 420, 6]]},
     {"ad": "5", "harita": 5, "sure": 10, "noktalar": [[512, 560, 5, 512, 480, 4], [513, 560, 5, 512, 480, 4]]},
     {"ad": "6", "harita": 6, "sure": 10, "noktalar": [[380, 545, 14, 412, 600, 2], [381, 545, 14, 412, 600, 2]]},
-    {"ad": "7", "harita": 7, "sure": 10, "noktalar": [[560, 770, 8, 583, 812, 8], [561, 770, 8, 583, 812, 8]]},
+    {"ad": "7", "harita": 7, "sure": 10, "noktalar": [[405, 503, 3.5, 401, 485, 3], [406, 503, 3.5, 401, 485, 3]]},
     {"ad": "8", "harita": 8, "sure": 10, "noktalar": [[512, 560, 5, 512, 460, 4], [513, 560, 5, 512, 460, 4]]},
     {"ad": "9", "harita": 9, "sure": 10, "noktalar": [[512, 130, 4, 520, 330, 8], [513, 130, 4, 520, 330, 8]]},
     {"ad": "10", "harita": 10, "sure": 10, "noktalar": [[300, 600, 16, 300, 512, 4], [301, 600, 16, 300, 512, 4]]},

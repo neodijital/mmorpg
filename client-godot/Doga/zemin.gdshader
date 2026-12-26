@@ -177,7 +177,7 @@ void fragment() {
 		float ayna = z.m_su * (1.0 - mer);
 		ALBEDO = mix(ALBEDO, stil_renk(water_algae) * (0.55 + 0.75 * tane), mer * 0.92);
 		ALBEDO *= 1.0 - fres * ayna;
-		EMISSION += water_sky * (0.62 + 0.6 * vnoise(wpos * vec2(0.16, 0.10) + TIME * 0.05)) * fres * ayna * gok_payi();
+		EMISSION += water_sky * (0.62 + 0.6 * vnoise(wpos * vec2(0.16, 0.10) + TIME * 0.05)) * fres * ayna * gok_yansi();
 		ROUGHNESS = mix(ROUGHNESS, 0.5, z.m_su);
 		SPECULAR = mix(SPECULAR, 0.13, z.m_su);
 #else
@@ -218,7 +218,7 @@ void fragment() {
 				ayna *= 1.0 - nl.a * ob * 0.92;
 			}
 		}
-		EMISSION += water_sky * ((0.72 + 0.42 * bulut) * fres + 0.28 * max(halka, 0.0) * max(halka, 0.0)) * ayna * gok_payi();
+		EMISSION += water_sky * ((0.72 + 0.42 * bulut) * fres + 0.28 * max(halka, 0.0) * max(halka, 0.0)) * ayna * gok_yansi();
 		vec3 sN = normalize((VIEW_MATRIX * vec4(sW, 0.0)).xyz);
 		NORMAL = normalize(mix(NORMAL, sN, z.m_su));
 		ROUGHNESS = mix(ROUGHNESS, mix(0.42, 0.9, mer), z.m_su);

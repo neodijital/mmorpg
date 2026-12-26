@@ -34,5 +34,5 @@ void fragment() {
 	SPECULAR = 0.0;
 	kar_yer(ALBEDO, ROUGHNESS, SPECULAR, z.n_mid * 0.55 + z.n_small * 0.45, 0.72, wnorm.y * (1.0 - z.m_su) * (1.0 - z.lava));
 	EMISSION = vec3(1.0, 0.26, 0.04) * z.lava * z.lava_ic * 0.35;
-	if (water_glow <= 0.0) EMISSION += water_sky * 0.45 * z.m_su * gok_payi();   // alçak bakışta su göğü yansıtır
+	if (water_glow <= 0.0) EMISSION += water_sky * 0.45 * z.m_su * gok_yansi();   // alçak bakışta su göğü yansıtır
 }
