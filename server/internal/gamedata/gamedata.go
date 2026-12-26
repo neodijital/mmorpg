@@ -258,6 +258,15 @@ type Kiralik struct {
 	SifaCarpani     float64 `yaml:"sifa_carpani"`
 	DonusSn         float64 `yaml:"donus_sn"`
 	IsinlanmaMesafe float32 `yaml:"isinlanma_mesafesi"`
+	SurIci          SurIci  `yaml:"sur_ici"`
+}
+
+// SurIci: kiralık botların dolaşmadığı şehir içi (dünya koordinatı; yaricap 0: böyle bir yer yok).
+type SurIci struct {
+	X         float32 `yaml:"x"`
+	Z         float32 `yaml:"z"`
+	Yaricap   float32 `yaml:"yaricap"`
+	CikisPayi float32 `yaml:"cikis_payi"` // dışarı sayılmak için yaricap'tan bu kadar uzaklaşmalı
 }
 
 // BotLevel: level. seviyedeki oyuncunun botunun seviyesi.
@@ -2511,7 +2520,8 @@ func Load(dir string) (*Data, error) {
 		bad("genel.yaml: parti değerleri eksi olamaz")
 	}
 	if k := g.Kiralik; k.Acik && (k.EnFazla < 1 || k.EnFazla > 7 || k.SureSaat < 1 || k.BotEnFazlaSv < 0 || k.Fiyat < 1 || k.FiyatUssu < 0 ||
-		k.SaldiriCarpani <= 0 || k.CanCarpani <= 0 || k.SifaCarpani <= 0 || k.DonusSn < 1 || k.IsinlanmaMesafe < 15) {
+		k.SaldiriCarpani <= 0 || k.CanCarpani <= 0 || k.SifaCarpani <= 0 || k.DonusSn < 1 || k.IsinlanmaMesafe < 15 ||
+		k.SurIci.Yaricap < 0 || k.SurIci.CikisPayi < 0) {
 		bad("genel.yaml: kiralik değerleri eksik ya da hatalı")
 	}
 	if g.Takas.Mesafe == 0 {

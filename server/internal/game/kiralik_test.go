@@ -12,7 +12,7 @@ import (
 
 func hirePlayer(t *testing.T, w *World, acc int64, name string, lvl int32, gold int64) *Player {
 	t.Helper()
-	p, _ := joinFaction(t, w, acc, name, 1, 500, 500)
+	p, _ := joinFaction(t, w, acc, name, 1, 590, 600) // surların dışı
 	p.Level, p.gold = lvl, gold
 	w.recalc(p)
 	p.HP = p.MaxHP
@@ -137,6 +137,68 @@ func TestHireOnlySoloOnNormalMaps(t *testing.T) {
 	check("normal harita", 2)
 }
 
+// Şehirde surların içinde bot dolaşmaz: oyuncu girince gider, çıkınca döner; içeride de kiralanır, süre değişmez.
+func TestHireNotInsideCityWalls(t *testing.T) {
+	w := testWorld()
+	s := w.hireCfg().SurIci
+	p := hirePlayer(t, w, 1, "Oyuncu", 20, 1<<40)
+	check := func(ne string, x, z float32, want int) {
+		t.Helper()
+		p.X, p.Z = x, z
+		w.updateHires(time.Now())
+		if n := len(hireBots(p)); n != want || w.hiredBots != want {
+			t.Fatalf("%s: %d bot olmalı, %d (sayaç %d)", ne, want, n, w.hiredBots)
+		}
+	}
+	p.X, p.Z = 520, 440 // doğuş yeri
+	w.handleHire(p, &pb.HireRequest{Kind: "savasci"})
+	if len(p.progress.Kiralik) != 1 {
+		t.Fatal("şehirde de kiralanabilmeli")
+	}
+	w.handleHire(p, &pb.HireRequest{Kind: "saglikci"})
+	bitis := p.progress.Kiralik[0].Bitis
+	check("doğuş yeri", 520, 440, 0)
+	if w.hireAway(p) == "" || w.hireBlocked(p) != "" {
+		t.Fatal("içeride botun neden gelmediği yazmalı, kiralama kapanmamalı")
+	}
+	check("güney kapısının önü", s.X, s.Z+s.Yaricap+1, 0) // çıkış payı dolmadı
+	check("surların dışı", s.X, s.Z+s.Yaricap+s.CikisPayi+1, 2)
+	check("kapıya yaklaşınca", s.X, s.Z+s.Yaricap+1, 2) // girmeden kaybolmazlar
+	check("yeniden içeri", s.X, s.Z+s.Yaricap-1, 0)
+	check("yeniden dışarı", 590, 600, 2)
+	if len(p.progress.Kiralik) != 2 || p.progress.Kiralik[0].Bitis != bitis {
+		t.Fatal("şehre girmek kiralamayı bozmamalı")
+	}
+}
+
+// Kalenin içindeki her hizmet dairenin içinde, Agora'daki yaratık bölgeleri ise bütünüyle dışında kalmalı.
+func TestHireCityCircleFitsMap(t *testing.T) {
+	d, err := gamedata.Load("../../data")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, c := d.Genel.Kiralik.SurIci, d.Genel.Sehir
+	for ad, yer := range map[string][2]float32{"doğuş": {c.X, c.Z}, "dükkân": {c.Tuccar.X, c.Tuccar.Z}, "hazinedar": {c.Hazinedar.X, c.Hazinedar.Z},
+		"tellal": {c.Tellal.X, c.Tellal.Z}, "demirci": {c.Demirci.X, c.Demirci.Z}, "PvP tüccarı": {c.PvPTuccar.X, c.PvPTuccar.Z},
+		"kâhya": {c.Kahya.X, c.Kahya.Z}, "banka": {c.Bankaci.X, c.Bankaci.Z}} {
+		if !within(yer[0], yer[1], s.X, s.Z, s.Yaricap) {
+			t.Errorf("%s surların içinde sayılmalı", ad)
+		}
+	}
+	n := 0
+	for _, a := range d.Areas {
+		if d.MapAt(a.X, a.Z) == d.Maps[0] {
+			n++
+			if within(a.X, a.Z, s.X, s.Z, s.Yaricap+s.CikisPayi+a.Yaricap) {
+				t.Errorf("%s bölgesi (%.0f, %.0f) botların gelmediği yere taşıyor", a.Canavar, a.X, a.Z)
+			}
+		}
+	}
+	if n == 0 {
+		t.Fatal("Agora'da yaratık bölgesi bulunamadı")
+	}
+}
+
 // Botlar yalnız oyuncu Saldır'a basmışken saldırır, bırakınca durur; hasarları ve ödül oyuncunundur.
 func TestHireAttacksOnlyWithOwner(t *testing.T) {
 	synctest.Test(t, hireAttacksOnlyWithOwner) // sahte saat: yürüyüş gerçek zamana göre denetleniyor
@@ -144,7 +206,7 @@ func TestHireAttacksOnlyWithOwner(t *testing.T) {
 
 func hireAttacksOnlyWithOwner(t *testing.T) {
 	w := testWorld()
-	p, tc := joinFaction(t, w, 1, "Oyuncu", 1, 500, 500)
+	p, tc := joinFaction(t, w, 1, "Oyuncu", 1, 590, 600)
 	defer func() { w.removePlayer(p, "bitti"); tc.conn.Close(); tc.drain() }()
 	p.Level, p.gold = 20, 1<<40
 	w.recalc(p)
