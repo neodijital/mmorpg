@@ -70,12 +70,14 @@ public partial class MountWindow : GameWindow
             _vitrin = new KarakterVitrin();
             _sahne.AddChild(UiKit.Fill(_vitrin));
             _vitrin.Goster(c.Class, c.Faction, Client.Inventory?.Equipped);
-            _vitrin.Duzelt(-55);
         }
         var m = tur == "binek" ? GameDB.Mount(id) : null;
+        _vitrin.Duzelt(m != null ? -55 : 0);   // binek yandan, omuzdaki peri önden görünür
         _vitrin.Karakter.SetMount(m?.Model);
-        _vitrin.Kadraj(m != null ? 8.2f : 4.6f, m != null ? 1.45f : 0.98f);
+        _vitrin.Kadraj(m != null ? 8.2f : 5.3f, m != null ? 1.45f : 1.08f);
+        var onceki = _peri;
         _peri = CompanionView.Sync(_vitrin.Karakter, _peri, tur == "yardimci" ? id : null, _vitrin.Karakter, () => 0f);
+        if (_peri != null && _peri != onceki) _peri.Vitrinde();
         (_vitrinAd.Text, _vitrinBilgi.Text) = m != null ? (m.Name, $"Yürüme hızının {m.Speed:0.0#} katı".Replace('.', ',')) : (_peri != null ? (_adlar.GetValueOrDefault(_secili, ""), "Sandıklarını senin yerine toplar") : ("", ""));
     }
 
@@ -88,7 +90,7 @@ public partial class MountWindow : GameWindow
         Refresh();
     }
 
-    /// Oto-test: karta dokunulmuş gibi seçer ("binek:kartal").
+    /// Oto-test: karta dokunulmuş gibi seçer ("binek:ayi").
     public void DevSec(string key) { _secili = key; Refresh(); }
 
     public override void Refresh()

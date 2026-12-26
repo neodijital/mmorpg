@@ -170,8 +170,7 @@ public partial class ClanWindow : GameWindow
         foreach (var (b, t) in new[] { (_tabMembers, Tab.Members), (_tabDonate, Tab.Donate), (_tabShop, Tab.Shop) })
         {
             bool on = t == _tab;
-            b.SelfModulate = on ? new Color(1.6f, 1.25f, 0.6f) : new Color(1, 1, 1, 0.85f);
-            b.AddThemeColorOverride("font_color", on ? new Color(1f, 0.9f, 0.6f) : UiTheme.TextDim);
+            UiKit.SetButtonColor(b, on ? UiTheme.AccentDark : UiTheme.Button);
         }
         switch (_tab)
         {

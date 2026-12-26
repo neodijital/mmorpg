@@ -230,7 +230,7 @@ public partial class DevAutomation
         await Bak("arkadas", h.Friends.Request, h.Friends);
         await Bak("posta", h.MailWin.Request, h.MailWin);
         await Bak("binek", h.Mounts.Open, h.Mounts);
-        foreach (var k in new[] { "binek:kartal", "yardimci:peri" })
+        foreach (var k in new[] { "binek:ayi", "yardimci:peri" })
             await Bak("binek_" + k.Split(':')[1], () => { h.Mounts.Open(); h.Mounts.DevSec(k); }, h.Mounts);
         await Bak("cark", h.Wheel.Request, h.Wheel);
         await Bak("etkinlik", h.Events.Request, h.Events);
