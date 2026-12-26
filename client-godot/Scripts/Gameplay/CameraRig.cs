@@ -11,8 +11,9 @@ public partial class CameraRig : Camera3D
     public Node3D Target;
     public float LookHeight = 1.5f;
     /// Varsayılan duruş (Yavuz 22.12.2026): karakterin arkasında, alçakta. Ayarlar → Kamera'dan eski yüksek bakışa dönülür.
-    public const float ArkaUzaklik = 5.5f, ArkaEgim = 12f, YuksekUzaklik = 15f, YuksekEgim = 45f;
-    public float Distance = ArkaUzaklik, MinDistance = 3.5f, MaxDistance = 28f;
+    public const float ArkaUzaklik = 5.5f, ArkaEgim = 12f, YuksekUzaklik = 12f, YuksekEgim = 45f;
+    /// En uzak 13 m (Yavuz 26.12.2026: 28 m'nin en az yarısına insin; karakter küçülüyor, haritanın öbür ucu görünüyordu).
+    public float Distance = ArkaUzaklik, MinDistance = 3.5f, MaxDistance = 13f;
     /// Yukarıdan bakış açısı (derece).
     public float Pitch = ArkaEgim, MinPitch = 4f, MaxPitch = 70f;
     /// Kameranın hedefe göre konumu (derece). 0 = hedefin +Z tarafında.

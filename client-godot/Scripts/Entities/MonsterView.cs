@@ -117,7 +117,7 @@ public partial class MonsterView : Node3D
         ["lav_titani"] = new("lav_titani", 0.75f, "iki"),
         ["kul_ejderi"] = new("kul_ejderi", 0.7f, "dort"),
         // Jungle etkinliğinin yaratıkları (istemci 0.47.0): var olan modeller orman/çamur tonlarında.
-        ["jungle_kertenkele"] = new("ates_semenderi", 1.4f, "dort", new Color(0.55f, 1.15f, 0.5f)),
+        ["jungle_kertenkele"] = new("zehirli_kertenkele", 1.0f, "iki"),   // kendi modeli (boynuzlu, iki ayaklı; 26.12.2026)
         ["jungle_orumcek"] = new("dev_orumcek", 1.0f, "bocek", new Color(0.6f, 1.1f, 0.55f)),
         ["jungle_trol"] = new("bataklik_trolu", 1.0f, "iki", new Color(0.85f, 0.75f, 0.5f)),
         ["jungle_akrep"] = new("kara_cam_akrebi", 1.0f, "bocek", new Color(1.6f, 1.9f, 0.7f)),
@@ -163,7 +163,7 @@ public partial class MonsterView : Node3D
         ["lav_titani"] = (1.44f, 5.21f), ["mezar_krali"] = (1.45f, 5.26f), ["ogre"] = (1.47f, 5.33f), ["ork_buyucusu"] = (0.78f, 2.83f),
         ["ork_okcusu"] = (1.06f, 3.84f), ["ork_savascisi"] = (1.21f, 4.37f), ["tas_golem"] = (1.08f, 3.91f),
         ["tavsan"] = (1.57f, 0.00f), ["tepegoz"] = (1.33f, 4.82f), ["tilki"] = (0.53f, 3.20f), ["ustabasi"] = (1.26f, 4.55f),
-        ["yaban_domuzu"] = (0.85f, 5.73f),
+        ["yaban_domuzu"] = (0.85f, 5.73f), ["zehirli_kertenkele"] = (1.05f, 1.88f),
     };
 
     /// Animasyon adı eşleme tablosu: hangi paketin hangi adı hangi harekete karşılık gelir. "Armature|Idle" gibi
