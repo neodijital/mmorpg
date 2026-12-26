@@ -674,6 +674,9 @@ func (w *World) gmZindan(p *Player) {
 	}
 	for _, m := range mobs {
 		if !m.Dead {
+			if m.state == mReturn {
+				m.state = mChase // GM düşünce evine dönen boss da ölsün
+			}
 			w.damageMonster(m, p, m.HP, now)
 		}
 	}

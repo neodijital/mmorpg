@@ -196,6 +196,7 @@ type Player struct {
 	pvpFight     pvpFight              // son PvP dövüşünde yediği hasar (ölüm logu, pvp.go)
 
 	gm      bool            // oyun yöneticisi (gm.go)
+	olmez   bool            // GM denemesi (/olmez): canı bitince dolar
 	gmQuery string          // son /ver araması
 	gmGiven map[string]bool // o aramayla verilmiş eşyalar (aynı komut sıradakileri getirir)
 

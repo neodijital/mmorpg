@@ -104,7 +104,6 @@ type kuleRun struct {
 	son     time.Time // son güncelleme
 	bildir  time.Time // son TowerState
 	closed  bool
-	olmez   bool // GM denemesi (/kule olmez): can bitince dolar
 }
 
 func (w *World) kuleOf(p *Player) *kuleRun {
@@ -859,7 +858,7 @@ func (w *World) kuleListEntry(p *Player, now time.Time) *pb.EventListEntry {
 	return e
 }
 
-// gmKule (/kule [kat | olmez]): denemek için açık katı temizler, verilen kata atlar ya da GM'i bu çıkışta ölümsüz yapar.
+// gmKule (/kule [kat]): denemek için açık katı temizler ya da verilen kata atlar.
 func (w *World) gmKule(p *Player, args []string) {
 	k := w.kuleOf(p)
 	if k == nil || k.phase == kuleBitti {
@@ -868,10 +867,6 @@ func (w *World) gmKule(p *Player, args []string) {
 	}
 	now := time.Now()
 	n := 0
-	if len(args) > 0 && args[0] == "olmez" {
-		k.olmez = true
-		return
-	}
 	if len(args) > 0 {
 		fmt.Sscan(args[0], &n)
 	}

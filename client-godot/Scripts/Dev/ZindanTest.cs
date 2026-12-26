@@ -102,6 +102,8 @@ public partial class DevAutomation
             isik.QueueFree();
             await Bak("gez_hava", new(128, 95, 90), new(128, 0, 140));
         }
+        // Deneme karakteri zırhsızdır; kralın büyük saldırısı tek vuruşta düşürüyordu.
+        if (!gez) client.SendChat(ChatChannel.ChatLocal, "/olmez");
         for (int i = 1; !gez && i < d.Rooms.Count; i++)
         {
             var o = d.Rooms[i];

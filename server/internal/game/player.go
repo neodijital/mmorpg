@@ -249,10 +249,12 @@ func (w *World) damagePlayer(p *Player, amount int32, now time.Time) {
 		w.duelKO(p) // Düello Sezonu: maç biter; ölüm cezası, PvP puanı yok
 		return
 	}
-	if k := w.kuleOf(p); p.HP == 0 && k != nil {
-		if k.olmez {
-			p.HP = p.MaxHP
-		} else if !w.lutufSonNefes(p) {
+	if p.HP == 0 && p.olmez {
+		p.HP = p.MaxHP
+		return
+	}
+	if p.HP == 0 && w.kuleOf(p) != nil {
+		if !w.lutufSonNefes(p) {
 			w.kuleYenildi(p, now) // kulede ölüm yok: çıkış biter
 		}
 		return

@@ -71,6 +71,7 @@ const gmHelp = `GM komutları:
 /temizle — çantayı boşaltır (takılı eşyalar kalır)
 /gold 1000000 — Gold'u ayarlar
 /full — can ve manayı doldurur
+/olmez — ölümsüzlüğü açar, kapatır (canın bitince dolar; oyundan çıkınca kapanır)
 /sandik — önüne senin bir sandık düşürür (peri toplamasını denemek için)
 /bot — PvP haritasında 60. seviye test botları (/bot yardim)
 /etkinlik jungle 20 — etkinliği (kodu: etkinlikler.yaml) 20 sn sonra başlatır; duyuru hemen gider
@@ -141,6 +142,12 @@ func (w *World) handleGMCommand(p *Player, text string) bool {
 		p.gold = min(g, 2_000_000_000)
 		p.stateDirty = true
 		w.sendSystem(p, fmt.Sprintf("Gold: %d", p.gold))
+	case "/olmez":
+		if p.olmez = !p.olmez; p.olmez {
+			w.sendSystem(p, "Ölümsüzlük açık.")
+		} else {
+			w.sendSystem(p, "Ölümsüzlük kapalı.")
+		}
 	case "/full":
 		p.HP, p.MP = p.MaxHP, p.dv.MaxMP
 		p.hpDirty, p.stateDirty = true, true

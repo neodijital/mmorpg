@@ -57,22 +57,63 @@ public partial class DevAutomation
         var orta = new Vector3((h.Min.X + h.Max.X) / 2, 0, (h.Min.Z + h.Max.Z) / 2);
         await Wait(1);
         await Shot("giris");
-        await Komut("/kule olmez");
+        await Komut("/olmez");
+
+        // Adlar ve hasar yazıları, tanıtım resminde görünmesin.
+        var gizli = new System.Collections.Generic.List<Node3D>();
+        void Yazisiz(bool ac)
+        {
+            void Tara(Node n, int d)
+            {
+                foreach (var c in n.GetChildren())
+                    if (c is NameTag or FloatingText) { if (((Node3D)c).Visible) { gizli.Add((Node3D)c); ((Node3D)c).Visible = false; } }
+                    else if (d < 2) Tara(c, d + 1);
+            }
+            if (ac) { Tara(WorldView.Instance, 0); Tara(LocalPlayer.Instance, 0); return; }
+            foreach (var g in gizli) if (IsInstanceValid(g) && g is not FloatingText) g.Visible = true;
+            gizli.Clear();
+        }
 
         var cam = new Camera3D { Fov = 62, Far = 1200 };
         GetTree().Root.AddChild(cam);
-        async Task Bak(string ad, Vector3 goz, Vector3 hedef)
+        async Task Bak(string ad, Vector3 goz, Vector3 hedef, double bekle = 0.5)
         {
             hud.Visible = false;
             cam.GlobalPosition = orta + goz;
             cam.LookAt(orta + hedef);
             cam.MakeCurrent();
-            await Wait(0.5);
+            await Wait(bekle);
             await Shot(ad);
             ulong R(RenderingServer.RenderingInfo i) => RenderingServer.GetRenderingInfo(i);
             GD.Print($"[KULE] {ad}: {R(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} çizim, {R(RenderingServer.RenderingInfo.TotalPrimitivesInFrame) / 1000} bin üçgen, doku {R(RenderingServer.RenderingInfo.TextureMemUsed) >> 20} MB");
             CameraRig.Instance.MakeCurrent();
             hud.Visible = true;
+        }
+        if (yalniz == "alan")
+        {
+            // Uyarı alanları eğimli arazide de yere oturuyor mu: çevredeki en dik yerde dört biçim.
+            client.TowerLeave();
+            await Wait(0.5);
+            client.TowerLeave();
+            await Bekle(() => !client.InTower && WorldBuilder.Kuruldu(1) && !WorldBuilder.YuklemeEkraniAcik, "dışarı çıkıldı", 120);
+            var ben = LocalPlayer.Instance.GlobalPosition;
+            (float dik, Vector3 yer) = (0, ben);
+            for (float x = -140; x <= 140; x += 7)
+                for (float z = -140; z <= 140; z += 7)
+                {
+                    float Y(float a, float b) => WorldBuilder.GroundHeight(ben.X + x + a, ben.Z + z + b);
+                    float e = Mathf.Abs(Y(8, 0) - Y(-8, 0)) + Mathf.Abs(Y(0, 8) - Y(0, -8));
+                    if (e > dik && e < 7) (dik, yer) = (e, new Vector3(ben.X + x, Y(0, 0), ben.Z + z));
+                }
+            GD.Print($"[KULE] eğim {dik:0.0} m / 16 m, yer {yer}");
+            string[] renk = { "kor", "buz", "zehir", "golge" };
+            for (int i = 0; i < 4; i++)
+                YerUyari.Ekle(WorldView.Instance, new GroundWarning { Id = (uint)(900000 + i), Shape = i, Radius = i == 2 ? 14 : 7, Inner = 3, Angle = 100, Width = 4, Yaw = 40, Ms = 4000, Color = renk[i], Name = "Deneme", Pos = new Vec2 { X = yer.X + (i % 2) * 16 - 8, Z = yer.Z + (i / 2) * 16 - 8 } });
+            await Wait(1.6);
+            orta = Vector3.Zero;
+            await Bak("alan_egim", yer + new Vector3(-20, 16, -20), yer, 0.4);
+            await Bak("alan_egim_yan", yer + new Vector3(24, 7, -6), yer, 0.2);
+            return;
         }
         if (yalniz == "gok")
         {
@@ -81,7 +122,7 @@ public partial class DevAutomation
                 StilOrtam.SabitBolge = d.MapId + "_" + b.Sky;
                 KuleSahnesi.GokSec(b.Sky);
                 await Wait(2);
-                if (b == d.Belts[0]) await Bak("yukleme", new(-37, 11, -40), new(1, 0.5f, 3));
+                if (b == d.Belts[0]) await Bak("yukleme", new(-31, 10, -34), new(0, -1, 2));
                 await Bak("gok_" + b.Sky, new(-15, 5.5f, -17), new(4, 0.5f, 6));
             }
             await Bak("tepeden", new(0, 34, -26), new(0, 0, 0));
@@ -133,6 +174,20 @@ public partial class DevAutomation
             await Shot($"uyari{kat}");
             await Wait(uyari.Ms / 1000.0 * 0.45 + 0.15);
             await Shot($"patlama{kat}");
+            if (kat == 5)
+            {
+                // Sitenin ve haberin resmi: bekçi ve alanı, yazısız.
+                uyari = null;
+                for (double t = 0; t < 14 && uyari == null; t += 0.05) await Wait(0.05);
+                if (uyari != null)
+                {
+                    await Wait(uyari.Ms / 1000.0 * 0.35);
+                    Yazisiz(true);
+                    var b = new Vector3(uyari.Pos.X, 0, uyari.Pos.Z) - orta;
+                    await Bak("bekci", b + new Vector3(-7.5f, 3.2f, -8.5f), b + new Vector3(0, 1.2f, 0), 0.1);
+                    Yazisiz(false);
+                }
+            }
             if (client.Me.Hp <= 0) break;
             await Komut("/full");
         }
