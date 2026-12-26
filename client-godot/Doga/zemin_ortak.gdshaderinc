@@ -145,9 +145,10 @@ float kaya_x(vec3 n) {
 	return smoothstep(-0.18 * KAYA_BANT, 0.18 * KAYA_BANT, abs(n.x) - abs(n.z));
 }
 
-// Kayanın kaydırması (m): aynı karo yamaçta yan yana dizilmiş gibi durmasın diye doku yavaşça bükülür. Okunmuş gürültülerden.
+// Kayanın kaydırması (m): aynı karo yamaçta yan yana dizilmiş gibi durmasın diye doku yavaşça bükülür. Okunmuş gürültüden;
+// yalnız geniş olanından: küçük gürültü (n_small, ~5 m) kayayı mermer damarı gibi kıvırıyordu.
 vec2 kaya_buk(float n_mid, float n_small) {
-	return (vec2(n_small, n_mid) - 0.5) * 7.0;
+	return vec2(n_mid - 0.5) * vec2(6.0, -4.0);
 }
 
 // Yamaç kayasının bir ölçekteki rengi. yan: kaya_yan. Ağırlığı sıfır olan yön okunmaz (çoğu piksel 1 okuma).
