@@ -48,7 +48,7 @@ func istekTuruOf(payload any) istekTuru {
 		*pb.Envelope_BeastBookReq, *pb.Envelope_AchievementListReq, *pb.Envelope_TitleSelectReq, *pb.Envelope_DungeonInfoReq, *pb.Envelope_DungeonEnterReq, *pb.Envelope_DungeonLeaveReq,
 		*pb.Envelope_TowerInfoReq, *pb.Envelope_TowerEnterReq, *pb.Envelope_TowerLeaveReq, *pb.Envelope_TowerChooseReq,
 		*pb.Envelope_WeeklyGoalsReq, *pb.Envelope_WeeklyGoalClaimReq,
-		*pb.Envelope_TreasureDigReq, *pb.Envelope_TreasureDropReq:
+		*pb.Envelope_TreasureDigReq:
 		return istekSorgu
 	case *pb.Envelope_PartyInviteReq, *pb.Envelope_TradeReq, *pb.Envelope_FriendAddReq, *pb.Envelope_ClanInviteReq,
 		*pb.Envelope_FriendRemoveReq, *pb.Envelope_BlockReq, *pb.Envelope_StallTitleReq, *pb.Envelope_MailSendReq,

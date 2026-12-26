@@ -1004,7 +1004,6 @@ message TreasureState {
   int32 daily = 19;
 }
 message TreasureDigRequest {}
-message TreasureDropRequest {} // haritayı at
 message TreasureResult {
   Vec2 pos = 1;
   bool ancient = 2;
@@ -2394,7 +2393,6 @@ message Envelope {
     // Hazine Haritası (385-388; hazine.go)
     TreasureState treasure_state = 385;
     TreasureDigRequest treasure_dig_req = 386;
-    TreasureDropRequest treasure_drop_req = 387;
     TreasureResult treasure_result = 388;
     // arkadaş listesi ve engelleme (240-249)
     FriendListRequest friend_list_req = 240;

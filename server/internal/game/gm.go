@@ -72,7 +72,7 @@ const gmHelp = `GM komutları:
 /gold 1000000 — Gold'u ayarlar
 /full — can ve manayı doldurur
 /olmez — ölümsüzlüğü açar, kapatır (canın bitince dolar; oyundan çıkınca kapanır)
-/hazine — hazine haritası verir; /hazine kadim, /hazine git (yerine ışınlar)
+/hazine — hazine haritası verir; /hazine kadim, /hazine git (yerine ışınlar), /hazine yen (nöbetçileri düşürür)
 /sandik — önüne senin bir sandık düşürür (peri toplamasını denemek için)
 /bot — PvP haritasında 60. seviye test botları (/bot yardim)
 /etkinlik jungle 20 — etkinliği (kodu: etkinlikler.yaml) 20 sn sonra başlatır; duyuru hemen gider

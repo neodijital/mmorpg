@@ -57,6 +57,22 @@ public partial class DevAutomation
         if (yol < 3f) throw new Exception("döndükten sonra yürünemiyor");
     }
 
+    /// Bağlantıyı keser ve aynı oturuma dönülmesini bekler. Yerel sunucuya dönüş birkaç kare sürdüğü için kopma olaydan izlenir.
+    async Task KoparVeDon(GameClient client)
+    {
+        bool koptu = false;
+        void Dinle(ClientState st) => koptu |= st == ClientState.Reconnecting;
+        client.OnStateChanged += Dinle;
+        client.DevKopar();
+        for (int i = 0; i < 100 && !(koptu && client.State == ClientState.InWorld); i++) await Wait(0.1);
+        for (int i = 0; i < 200 && client.State == ClientState.Reconnecting; i++) await Wait(0.1);
+        client.OnStateChanged -= Dinle;
+        if (!koptu) throw new Exception("kopma fark edilmedi");
+        if (client.State != ClientState.InWorld || client.YeniOturum) throw new Exception("aynı oturuma dönülmedi: " + client.State);
+        await Wait(1.5);
+        GD.Print("[OTO-TEST] TAMAM: bağlantı koptu ve dönüldü");
+    }
+
     /// --kopma-saldiri: saldırırken bağlantı kesilir; dönünce saldırı kaldığı yerden sürmeli (düğme ve sunucu aynı şeyi söylemeli).
     async Task KopmaSaldiriTest(GameClient client)
     {

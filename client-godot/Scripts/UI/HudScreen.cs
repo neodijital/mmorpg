@@ -435,6 +435,8 @@ public partial class HudScreen : UiScreen
         Client.OnAchievementUnlocked += Kutlama.Basarim;
         Client.OnWeekly += b => Quests.OnWeekly(b);
         Client.OnTowerState += KuleDurumu;
+        Client.OnTreasureState += HazineDurumu;
+        Client.OnTreasureResult += HazineBulundu;
         Client.OnTowerChoice += c => { CloseWindows(); Lutuflar.Goster(c, Client.Tower); };
         Client.OnDeathRecap += r => _olumOzeti.Goster(r);
         Client.OnBoxOpened += OnBoxOpened;

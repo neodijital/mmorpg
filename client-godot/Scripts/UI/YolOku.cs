@@ -1,6 +1,6 @@
 // Yol işareti: sıradaki görevin yerini oyun alanında gösterir. Yer ekrandaysa üstünde altın işaret ve uzaklığı durur; ekranda
 // değilse ortadaki görünmez halkanın o yöndeki kenarında ok olur. "Git" ile yürürken yürünen yeri (camgöbeği) gösterir.
-// Yer başka haritadaysa geçit taşını gösterir. Yakına gelince, dövüşürken, pencere açıkken ve etkinliklerde görünmez.
+// Yer başka haritadaysa geçit taşını gösterir. Hazine kartı açıkken görevin değil arama çemberinin yönünü gösterir. Yakına gelince, dövüşürken, pencere açıkken ve etkinliklerde görünmez.
 // Dokunmayı engellemez. Ayarlar → "Yol işareti" ile kapanır.
 
 using Godot;
@@ -47,6 +47,12 @@ public partial class YolOku : Control
         _yuruyor = OtoYuruyus.Instance is { Aktif: true };
         if (_yuruyor) { _yer = OtoYuruyus.Instance.Hedef; return; }
         var harita = GameDB.MapAt(lp.GlobalPosition.X, lp.GlobalPosition.Z);
+        if (harita != null && _hud.Hazine is { Izleniyor: true, Durum: { } hz })   // çemberin içinde pusula konuşur, ok susar
+        {
+            if (hz.MapId == harita.Id && hz.Phase == 0 && new Vector2(lp.GlobalPosition.X - hz.Center.X, lp.GlobalPosition.Z - hz.Center.Z).Length() > hz.Radius)
+                _yer = new Vector2(hz.Center.X, hz.Center.Z);
+            return;
+        }
         if (harita == null || QuestLogWindow.Current(c.Rewards, c.Me.Level, harita) is not { } q) return;
         _yer = OtoYuruyus.GorevYeri(q, harita);
         if (_yer != null || q.MapId == harita.Id) return;

@@ -1018,8 +1018,6 @@ func (w *World) handlePacket(p *Player, env *pb.Envelope) {
 		w.handleTowerChoose(p, m.TowerChooseReq)
 	case *pb.Envelope_TreasureDigReq:
 		w.handleTreasureDig(p)
-	case *pb.Envelope_TreasureDropReq:
-		w.handleTreasureDrop(p)
 	case *pb.Envelope_WeeklyGoalsReq:
 		w.sendHedefler(p)
 	case *pb.Envelope_WeeklyGoalClaimReq:

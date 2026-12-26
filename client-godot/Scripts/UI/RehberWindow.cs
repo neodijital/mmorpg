@@ -144,6 +144,16 @@ public partial class RehberWindow : GameWindow
                 "Koruma Tılsımı kullanırsan tutmadığında eşya yanmaz, yalnız bir basamak düşer.",
             }, ("Demirci'ye git", () => Git("demirci"))),
 
+            new("hazine", "harita", "Hazine Haritası nedir?", "İpucu, pusula, kazı", () => new[]
+            {
+                "10. seviyeden sonra yaratık keserken arada bir hazine haritası bulursun. Çantada yer tutmaz, ipucu sol üstte görünür.",
+                "\"Git\" seni arama çemberine götürür. İpucuna dokununca çember büyük haritada açılır.",
+                "Çemberin içinde pusulayı izle: soğuk, ılık, sıcak. Üstüne gelince yerde kırmızı çarpı çıkar.",
+                "KAZ'a bas ve kıpırdama. Toprağın altından nöbetçiler çıkar; hepsini yenince sandık açılır.",
+                "Sandığın dibinden bazen yeni bir harita çıkar. Yolun son durağı Kadim Hazine'dir: reisi güçlü, ödülü büyüktür.",
+                "Yenilirsen ya da oyundan çıkarsan haritan kaybolmaz, sonra yeniden kazarsın.",
+            }, ("Haritayı aç", () => Hud.ToggleWorldMap())),
+
             new("gold", "altin", "Gold'u nasıl kazanırım?", "Satış, görev, pazar", () => new[]
             {
                 "Yaratıkların sandığından Gold ve eşya çıkar.",

@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"mmo/internal/gamedata"
-	"mmo/internal/pb"
 )
 
 func hazineci(t *testing.T, seviye int32, durak int, kadim bool) (*World, *Player, *HazineHarita, time.Time) {
@@ -198,9 +197,5 @@ func TestHazineKayit(t *testing.T) {
 	w.hazineInit(p2, now)
 	if z = p2.hazineHaritasi(); z == nil || z.Harita == "yok_boyle_harita" || z.Durak != 2 {
 		t.Fatalf("bozuk harita yenilenmeli: %+v", z)
-	}
-	w.handlePacket(p2, &pb.Envelope{Payload: &pb.Envelope_TreasureDropReq{TreasureDropReq: &pb.TreasureDropRequest{}}})
-	if p2.hazineHaritasi() != nil {
-		t.Error("harita atılmalı")
 	}
 }

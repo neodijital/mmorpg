@@ -156,14 +156,15 @@ func (w *World) hazineYeri(p *Player, onceki *HazineHarita) *HazineHarita {
 }
 
 func (w *World) hazineYeriUygun(h *gamedata.Harita, x, z float32, seviye int32) bool {
-	dx := x + h.OffX
+	dx, yuk := x+h.OffX, h.Terrain.Def.Height(float64(x), float64(z))
 	for i := range 9 { // çevresi de açık olsun: nöbetçiler ve oyuncu sığsın
 		a := float64(i) * math.Pi / 4
 		r := 5.0
 		if i == 8 {
 			r = 0
 		}
-		if !w.walkable(dx+float32(r*math.Cos(a)), z+float32(r*math.Sin(a))) {
+		cx, cz := float32(r*math.Cos(a)), float32(r*math.Sin(a))
+		if !w.walkable(dx+cx, z+cz) || math.Abs(h.Terrain.Def.Height(float64(x+cx), float64(z+cz))-yuk) > 1.8 { // dik yamaçta sandık havada durur
 			return false
 		}
 	}
@@ -376,18 +377,6 @@ func (w *World) handleTreasureDig(p *Player) {
 	w.sendTreasureState(p, false, now)
 }
 
-// handleTreasureDrop: haritadan vazgeçer (günlük hak geri gelmez).
-func (w *World) handleTreasureDrop(p *Player) {
-	if p.hazineHaritasi() == nil {
-		return
-	}
-	w.hazineBirak(p)
-	p.progress.Hazine.Harita = nil
-	w.sendSystem(p, "Hazine haritasını attın.")
-	w.sendTreasureState(p, false, time.Now())
-	w.saveAsync(p)
-}
-
 // hazineBirak: nöbetçiler kalkar, iş baştan başlar (harita kalır). Oyuncu çıkarken de çağrılır.
 func (w *World) hazineBirak(p *Player) {
 	if s := p.hazine; s != nil {
@@ -538,10 +527,20 @@ func (w *World) sendTreasureState(p *Player, yeni bool, now time.Time) {
 	p.conn.Send(&pb.Envelope{Payload: &pb.Envelope_TreasureState{TreasureState: m}})
 }
 
-// gmHazine: /hazine [kadim|git]
+// gmHazine: /hazine [kadim|git|yen]
 func (w *World) gmHazine(p *Player, args []string) {
 	now := time.Now()
 	if w.data.Hazine == nil || p.progress == nil {
+		return
+	}
+	if len(args) > 0 && args[0] == "yen" {
+		if s := p.hazine; s != nil {
+			for _, m := range s.mobs {
+				if !m.Dead {
+					w.damageMonster(m, p, m.HP, now)
+				}
+			}
+		}
 		return
 	}
 	if len(args) > 0 && args[0] == "git" {
