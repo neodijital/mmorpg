@@ -131,6 +131,9 @@ func (w *World) applyPotion(p *Player, it *gamedata.Item, now time.Time) bool {
 		if k := w.data.Genel.PvP.IksirCarpani; k != 1 && w.pvpMap(p.X, p.Z) != nil {
 			hp = max(1, int32(math.Round(float64(hp)*k))) // PvP haritasında can iksiri zayıf (pvp.iksir_carpani)
 		}
+		if k := w.kuleOf(p); k != nil && k.lanet.Tur == gamedata.LanetIksir {
+			hp = max(1, int32(math.Round(float64(hp)*(1-k.lanet.Deger))))
+		}
 		w.pvpHealed(p, min(hp, p.MaxHP-p.HP), now)
 		p.HP = min(p.MaxHP, p.HP+hp)
 		p.hpDirty = true
@@ -429,7 +432,7 @@ func (w *World) gameDataMsg(p *Player) *pb.Envelope {
 		BurnFrom: int32(u.YanmaBaslangici), FeeRatio: u.UcretOrani, Types: u.Turler,
 		CharmItem: u.KorumaTilsimi}
 	gd.Castle = w.castleLayoutMsg()
-	gd.Dungeon = w.dungeonDefMsg()
+	gd.Dungeon, gd.Tower = w.dungeonDefMsg(), w.towerDefMsg(p)
 	if t := d.Genel.Tamir; t.Acik {
 		gd.Repair = &pb.RepairConfig{Enabled: true, FeeRatio: t.UcretOrani, PlusFactor: t.ArtiCarpani,
 			MaxWear: gamedata.MaxWear, WarnWear: int32(t.UyariEsigi)}

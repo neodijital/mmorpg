@@ -26,7 +26,7 @@ func (w *World) speedMul(p *Player, now time.Time) float32 {
 		mul = max(mul, p.fastMul)
 	}
 	// Yavaşlatma (Yer Sarsıntısı, Halsizlik): oran eksi yazılır.
-	return mul * float32(p.fx.mul(gamedata.FxSlow, now))
+	return mul * float32(p.fx.mul(gamedata.FxSlow, now)*p.lutufHiz())
 }
 
 // ownsMount: kalıcı olarak öğrenilmiş ya da süresi dolmamış (günlük giriş ödülü) binek.

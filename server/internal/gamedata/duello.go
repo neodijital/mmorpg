@@ -81,8 +81,8 @@ type Duel struct {
 		Mesafe  float32 `yaml:"baslangic"` // iki oyuncunun merkeze uzaklığı (karşılıklı uçlar)
 	} `yaml:"arena"`
 
-	Degerler DuelStats `yaml:"degerler"`
-	Skiller  []string  `yaml:"skiller"`
+	Degerler DuelStats   `yaml:"degerler"`
+	Skiller  []string    `yaml:"skiller"`
 	Iksir    DuelPotions `yaml:"iksir"`
 
 	Odul struct {

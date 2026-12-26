@@ -262,6 +262,7 @@ public partial class Ses : Node
             2 => ("ortam_orman", "muzik_yol"),
             3 => ("ortam_bataklik", "muzik_kor"),
             4 or 6 or 7 => ("ortam_kor", "muzik_kor"),
+            13 => ("ortam_bataklik", "muzik_kor"),           // Nöbet Kulesi: rüzgâr ve gerilim
             _ => ("ortam_orman", "muzik_yol"),
         };
     }

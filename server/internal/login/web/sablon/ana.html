@@ -32,6 +32,12 @@
   <div class="haritalar">{{range .Veri.Haritalar}}<a href="/dunya#{{.Kod}}"><img src="{{resim .Resim}}" alt="" loading="lazy"><b>{{.Ad}}</b><span>{{.Seviye}}. seviye</span></a>{{end}}</div>
 </section>
 
+{{with .Veri.Kule}}<section class="sahne"><img class="zemin" src="{{resim "harita_kule"}}" alt="Bulutların üstünde yükselen yuvarlak taş kule" loading="lazy">
+  <div class="kap"><h2>Bu gece nöbet sende</h2>
+  <p>{{.Aciklama}} {{.Lutuf}} lütuf, {{len .Bolumler}} bekçi ve her hafta yeni bir sıralama.</p>
+  <p><a class="dugme cam" href="/kule">{{.Ad}}'ni keşfet</a></p></div>
+</section>{{end}}
+
 {{with .Veri.Zindan}}<section class="sahne"><img class="zemin kral" src="{{resim "zindan_kral"}}" alt="{{.Kral.Ad}} mahzenin meşaleleri arasında" loading="lazy">
   <div class="kap"><h2>{{.Ad}} seni bekliyor</h2>
   <p>{{.Aciklama}} Süren {{.SureDk}} dakika, zindana 1-{{.EnFazlaKisi}} kişiyle girilir.</p>

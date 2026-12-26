@@ -322,8 +322,28 @@ message WorldUpdate {
   repeated AreaCast areas = 7;        // bu tick'te yere atılan alan skill'leri (efekt için); istemci 0.51.0+
   repeated ArrowShot arrows = 8;      // bu tick'te yaydan çıkan oklar (efekt için); istemci 0.75.0+
   PackedMoves packed_moves = 10;      // moves'un sık gelen kısmı, sıkışık biçimde; istemci sürümü 14+
+  repeated GroundWarning warnings = 12;   // yerde beliren saldırı alanları (uyari.go); istemci 0.275.0+
+  repeated uint32 warning_cancels = 13;   // iptal edilenler (kaynağı öldü ya da sersemledi): GroundWarning.id
   repeated EmoteEvent emotes = 11;    // bu tick'te başlayan hareketler (selam, dans...); istemci 0.274.0+
   repeated SkillCast casts = 9;       // bu tick'te başlayan skill'ler ve içilen iksirler (animasyon/efekt için); istemci 0.115.0+
+}
+
+// Yerde önceden beliren saldırı alanı: ms sonra içinde kalan oyuncu vurulur. ms 0 ve friendly ise oyuncunun kendi
+// etkisidir, yalnız patlaması çizilir (Nöbet Kulesi'nin lütufları).
+message GroundWarning {
+  uint32 id = 1;
+  uint32 entity_id = 2;   // saldıran; 0: kaynaksız (Kor Yağmuru)
+  int32 shape = 3;        // 0 daire, 1 koni, 2 çizgi, 3 halka
+  Vec2 pos = 4;           // dairenin merkezi; konide ve çizgide çıktığı nokta
+  float yaw = 5;          // derece, 0 = +Z
+  float radius = 6;       // yarıçap; çizgide boy
+  float inner = 7;        // halkada güvenli ortanın yarıçapı
+  float angle = 8;        // konide toplam açı (derece)
+  float width = 9;        // çizgide genişlik
+  int32 ms = 10;
+  string color = 11;      // kor | buz | zehir | golge | gunes
+  string name = 12;       // saldırının adı
+  bool friendly = 13;
 }
 
 // Bir skill kullanıldı ya da iksir içildi (yalnız görsel): istemci kullananın skill klibini başlatır. Hasar, iyileştirme,
@@ -561,6 +581,7 @@ message PlayerState {
   // Üstümdeki yavaşlatmaların toplamı (yüzde): 0 = yok, 40 = %40 yavaş, 100 = yürüyemez. İstemci yürüyüş hızını
   // bu kadar düşürür. 0.173.0+
   int32 slow_pct = 28;
+  int64 rested_xp = 30;         // dinlenme payı: canavar XP'sine eklenecek kalan ek (genel.yaml → dinlenme). 0.275.0+
   string title = 29;            // kendi adımın altında görünen unvan (EntityInfo.title gibi); boş: yok. 0.274.0+
 }
 
@@ -802,6 +823,7 @@ message GameData {
   DungeonDef dungeon = 71;          // süreli zindan (zindan.yaml); yoksa zindan kapalı
   repeated AchievementDef achievements = 72; // başarımlar (basarimlar.yaml)
   repeated EmoteDef emotes = 73;    // karakter hareketleri (basarimlar.yaml → hareketler)
+  TowerDef tower = 75;              // Nöbet Kulesi (kule.yaml); kapalıysa yok
   Season season = 74;               // şu günlerin süsü (mevsim.yaml); yoksa mevsim yok
 }
 
@@ -836,6 +858,151 @@ message Season {
   int32 fireworks_seconds = 7; // her saat başı bu kadar sürer
   int64 grand_ms = 8;         // büyük gösteri (yılbaşı gecesi 00.00)
   int32 grand_seconds = 9;
+}
+
+// Nöbet Kulesi (kule.yaml).
+message TowerDef {
+  int32 map_id = 1;
+  string name = 2;
+  string description = 3;
+  int32 min_level = 4;
+  float radius = 5;                    // yürünen dairenin yarıçapı; ortası haritanın ortası
+  repeated TowerBoon boons = 6;
+  repeated TowerBelt belts = 7;        // beşer katlık bölümler, sırayla; sonuncusundan sonra başa döner
+  repeated TowerPrize daily = 8;       // bugün ulaşılan kata göre
+  repeated TowerPrize first = 9;       // ömürde bir kez
+  repeated TowerPrize weekly = 10;     // floor: sıra
+  int32 weekly_min_floor = 11;
+  string weekly_title = 12;
+  int32 floor_seconds = 13;
+  int32 boss_seconds = 14;
+}
+message TowerBoon {
+  string id = 1;
+  string name = 2;
+  string description = 3;     // "{d}": birikmiş değer
+  string kind = 4;
+  float value = 5;            // her alışta eklenen
+  int32 max = 6;
+  int32 rarity = 7;           // 0 sıradan, 1 nadir, 2 efsane
+  string family = 8;          // aurelian | sylvara | daidalos
+}
+message TowerBelt {
+  string name = 1;
+  string sky = 2;             // istemcideki gökyüzü
+  string boss_id = 3;
+  repeated string monsters = 4;
+}
+message TowerPrize {
+  int32 floor = 1;
+  repeated string items = 2;  // "kod xADET"
+  int64 gold = 3;             // oyuncunun seviyesine göre (yalnız first)
+}
+
+// Etkinlikler → Nöbet Kulesi penceresi.
+message TowerInfoRequest {}
+message TowerInfo {
+  string blocked = 1;          // şu an girilemiyorsa nedeni
+  bool inside = 2;
+  int32 best_floor = 3;
+  int32 today_floor = 4;       // bugün temizlenen en yüksek kat (sandıkları alındı)
+  int32 week_floor = 5;
+  int32 week_seconds = 6;
+  int32 week_rank = 7;         // 0: sıralamada yok
+  string curse = 8;            // haftanın laneti
+  string curse_text = 9;
+  int64 week_ends_ms = 10;
+  repeated TowerRank ranking = 11;
+  repeated TowerRank last_week = 12;   // geçen haftanın ilk üçü
+  repeated TowerPage pages = 13;       // bulunan günlük sayfaları
+  int32 page_count = 14;               // toplam sayfa
+}
+message TowerRank {
+  int32 rank = 1;
+  string name = 2;
+  int32 level = 3;
+  CharacterClass class = 4;
+  int32 floor = 5;
+  int32 seconds = 6;
+  bool me = 7;
+  Faction faction = 8;
+}
+message TowerPage {
+  int32 floor = 1;
+  string text = 2;
+}
+message TowerEnterRequest {}
+message TowerLeaveRequest {}
+
+// Kulenin içindeki gösterge; saniyede bir ve her değişiklikte gelir.
+message TowerState {
+  int32 phase = 1;             // 0 hazırlık, 1 dövüş, 2 lütuf seçimi, 3 ara, 4 bitti
+  int32 floor = 2;
+  int32 left_ms = 3;           // bu evreye kalan süre
+  int32 alive = 4;
+  int32 total = 5;
+  bool boss = 6;               // bekçi katı
+  string belt = 7;
+  string sky = 8;
+  repeated TowerStack boons = 9;
+  string curse = 10;
+  string curse_text = 11;
+  int32 best_floor = 12;       // bu çıkıştan önceki rekor
+  uint32 boss_entity = 13;
+  bool active = 14;            // false: kuleden çıktı
+}
+message TowerStack {
+  string id = 1;
+  int32 count = 2;
+}
+// Kat temizlendi: üç lütuftan biri seçilir.
+message TowerChoice {
+  int32 floor = 1;
+  repeated string options = 2;
+  int32 left_ms = 3;
+  int32 rerolls = 4;
+}
+message TowerChooseRequest {
+  string id = 1;
+  bool reroll = 2;             // üçünü yeniden dağıt
+}
+message TowerResult {
+  int32 floor = 1;             // temizlenen kat
+  int32 seconds = 2;
+  int32 kills = 3;
+  int64 xp = 4;
+  int64 gold = 5;
+  bool new_best = 6;
+  int32 week_rank = 7;
+  repeated string items = 8;   // bu çıkışta kazanılanlar, "kod xADET"
+  repeated TowerStack boons = 9;
+  string reason = 10;          // "Süre doldu", "Mezar Kralı seni yendi", ...
+  repeated TowerPage pages = 11; // bu çıkışta bulunan sayfalar
+  int32 left_ms = 12;          // geldiği yere dönüşe kalan süre
+}
+
+// Haftalık hedefler (hedefler.yaml).
+message WeeklyGoalDef {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  int64 need = 4;
+  int64 gold = 5;              // oyuncunun seviyesine göre
+  int64 xp = 6;
+  string where = 7;            // penceredeki "Git" düğmesi: kule | zindan | etkinlik | ""
+}
+message WeeklyGoalsRequest {}
+message WeeklyGoals {
+  repeated WeeklyGoalDef goals = 1;
+  repeated int64 values = 2;     // goals sırasıyla
+  repeated bool claimed = 3;
+  repeated string prize = 4;     // hepsi bitince
+  bool prize_claimed = 5;
+  int64 ends_ms = 6;
+  int32 min_level = 7;
+}
+message WeeklyGoalClaimRequest {
+  string id = 1;                 // boş: hepsinin ödülü
 }
 
 message AchievementListRequest {}
@@ -2177,6 +2344,18 @@ message Envelope {
     AchievementUnlocked achievement_unlocked = 363;
     TitleSelectRequest title_select_req = 364;
     DeathRecap death_recap = 365;
+    // Nöbet Kulesi (367-374; kule.go) ve haftalık hedefler (375-377; hedef.go)
+    TowerInfoRequest tower_info_req = 367;
+    TowerInfo tower_info = 368;
+    TowerEnterRequest tower_enter_req = 369;
+    TowerLeaveRequest tower_leave_req = 370;
+    TowerState tower_state = 371;
+    TowerChoice tower_choice = 372;
+    TowerChooseRequest tower_choose_req = 373;
+    TowerResult tower_result = 374;
+    WeeklyGoalsRequest weekly_goals_req = 375;
+    WeeklyGoals weekly_goals = 376;
+    WeeklyGoalClaimRequest weekly_goal_claim_req = 377;
     // arkadaş listesi ve engelleme (240-249)
     FriendListRequest friend_list_req = 240;
     FriendList friend_list = 241;

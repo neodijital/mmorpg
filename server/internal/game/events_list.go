@@ -78,6 +78,9 @@ func (w *World) handleEventList(p *Player) {
 	if d := w.duelListEntry(p, now); d != nil {
 		list = append(list, d)
 	}
+	if e := w.kuleListEntry(p, now); e != nil {
+		list = append(list, e)
+	}
 	if e := w.zindanListEntry(p); e != nil {
 		list = append(list, e)
 	}
@@ -89,7 +92,7 @@ func (w *World) handleEventList(p *Player) {
 		if a.Running != b.Running {
 			return a.Running
 		}
-		if z := a.Id == zindanEventID; z != (b.Id == zindanEventID) { // saati yok, her an girilir: yaklaşanların önünde
+		if z := a.Id == zindanEventID || a.Id == kuleEventID; z != (b.Id == zindanEventID || b.Id == kuleEventID) { // saati yok, her an girilir: yaklaşanların önünde
 			return z
 		}
 		switch {
