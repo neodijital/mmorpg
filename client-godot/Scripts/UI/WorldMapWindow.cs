@@ -21,7 +21,6 @@ public partial class WorldMapWindow : Control
     Button _yerlerBtn, _canavarBtn, _yakinBtn, _uzakBtn;
     MapDef _shown;
     bool _canavarlar;             // liste: canavarlar (değilse yerler)
-    bool _etkinlikler;            // sekmeler: etkinlik ve PvP haritaları (değilse av bölgeleri)
     const float SagPanel = 580;   // sağ panelin en az genişliği
     float _kare = 1032;           // harita karesinin kenarı
 
@@ -144,7 +143,6 @@ public partial class WorldMapWindow : Control
 
     /// Bu haritaya geçit taşından gidilir mi (etkinlik haritalarında geçit yoktur).
     static bool GecitleGidilir(MapDef m) => m.Gates.Count > 0;
-    static bool AvBolgesi(MapDef m) => GecitleGidilir(m) && !m.Pvp && m.Spawns.Count > 0;
 
     public void Open()
     {
@@ -189,7 +187,6 @@ public partial class WorldMapWindow : Control
         _view.Isaret = null;
         if (map != null)
         {
-            _etkinlikler = !AvBolgesi(map);
             _taban = ContentRect(map);
             _yakinlik = _hedefYakinlik = 1;
             _hedefOrta = null;
@@ -397,13 +394,13 @@ public partial class WorldMapWindow : Control
         }
         foreach (var m in GameDB.Maps)
         {
-            if (AvBolgesi(m) == _etkinlikler) continue;
+            // Etkinlik haritaları (Er Meydanı, arena...) listede çıkmaz (Yavuz 26.12.2026); içindeyken bulunulan harita görünür.
+            if (!GecitleGidilir(m) && m.Id != here?.Id) continue;
             var map = m;
             string text = (here?.Id == m.Id ? "◆ " : "") + m.Name + (m.MinLevel > 0 && m.Spawns.Count > 0 ? $"  {m.MinLevel}-{m.MaxLevel}" : "");
             var b = Ekle(text, () => Show(map), m.Id == _shown?.Id ? UiTheme.AccentDark : UiTheme.Button);
-            if (!_etkinlikler && benim >= m.MinLevel && benim <= m.MaxLevel) b.AddThemeColorOverride("font_color", new Color(0.6f, 1f, 0.6f));
+            if (m.Spawns.Count > 0 && benim >= m.MinLevel && benim <= m.MaxLevel) b.AddThemeColorOverride("font_color", new Color(0.6f, 1f, 0.6f));
         }
-        Ekle(_etkinlikler ? "‹ Av bölgeleri" : "Etkinlik alanları ›", () => { _etkinlikler = !_etkinlikler; BuildTabs(); }, UiTheme.PanelLight);
         for (; i % 3 != 0; i++) row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
     }
 

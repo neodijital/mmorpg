@@ -85,6 +85,7 @@ type siteVeri struct {
 	Zindan       *siteZindan // kapalıysa nil: sayfa ve bağlantıları görünmez
 	Kule         *siteKule   // kapalıysa nil
 	Hazine       *siteHazine // kapalıysa nil
+	Duello       *siteDuello // kapalıysa nil
 	Kutular      []siteKutu
 	EsyaGruplari []siteEsyaGrubu
 	sinifNo      map[string]pb.CharacterClass
@@ -257,6 +258,7 @@ func siteVerisi(dir string) (*siteVeri, error) {
 		}
 		v.Etkinlikler = append(v.Etkinlikler, s)
 	}
+	v.Duello = duelloBilgisi(d)
 	return v, nil
 }
 

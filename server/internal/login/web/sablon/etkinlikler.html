@@ -4,7 +4,11 @@
 <p class="kunye">Her gün, günün her saati · tek başına · en az {{.MinSeviye}}. seviye</p>
 <p class="kalan"><a href="/kule">Lütufları ve ödülleri gör</a></p></div></article>{{end}}{{with .Veri.Zindan}}<article><img src="{{resim "harita_mahzen"}}" alt=""><div><h2>{{.Ad}}</h2><p>{{.Aciklama}}</p>
 <p class="kunye">Her gün, günün her saati · {{.SureDk}} dakika · 1-{{.EnFazlaKisi}} kişi · en az {{.MinSeviye}}. seviye</p>
-<p class="kalan"><a href="/zindan">Odaları ve ödülleri gör</a></p></div></article>{{end}}{{range .Sirada}}<article><img src="{{resim .Resim}}" alt="" loading="lazy"><div><h2>{{.Ad}}</h2><p>{{.Aciklama}}</p>
+<p class="kalan"><a href="/zindan">Odaları ve ödülleri gör</a></p></div></article>{{end}}{{with .Veri.Duello}}<article id="duello"><img src="{{resim "harita_arena"}}" alt="Düello Arenası" loading="lazy"><div><h2>{{.Ad}}</h2><p>Haftalık bire bir eleme turnuvası. Arenada herkes aynı güçte ve aynı {{.Yetenek}} yetenekle dövüşür, eşyan değil becerin sayılır.</p>
+<p><b>Kayıt:</b> {{.Kayit}}. Oyunda Menü, Etkinlikler, {{.Ad}} yolundan. En az {{.EnAzKisi}} kişi kaydolursa kura çekilir.</p>
+<p><b>Maçlar:</b> {{.Turlar}}. Yarı final {{.YariFinal}}, final {{.Final}}. Davetten sonra {{.GirisDk}} dakika içinde gelmeyen elenir.</p>
+<p><b>Ödüller:</b> Her galibiyete {{.Galibiyet}}. {{.Sira}}.</p>
+<p class="kunye">Her hafta · maç en çok {{.MacDk}} dakika · en az {{.MinSeviye}}. seviye</p></div></article>{{end}}{{range .Sirada}}<article><img src="{{resim .Resim}}" alt="" loading="lazy"><div><h2>{{.Ad}}</h2><p>{{.Aciklama}}</p>
 <p class="kunye">{{.Gunler}}, saat {{.Saat}} · {{.SureDk}} dakika · en az {{.MinSeviye}}. seviye</p>
 <p class="kalan">{{if .Suruyor}}Şu an sürüyor{{else}}Sıradaki: <time data-an="{{ms .Bas}}">{{gun .Bas}} {{saat .Bas}}</time>{{end}}</p></div></article>{{end}}</section>
 <section class="kap bolum"><div class="bas"><h2>Dünya bossları</h2><a href="/dunya#bosslar">Onları tanı</a></div><ul class="bosslar">{{range .Veri.Bosslar}}<li>{{if .Resim}}<img src="{{resim .Resim}}" alt="" loading="lazy">{{end}}<b>{{.Ad}}</b><span>{{.Seviye}}. seviye</span><span>{{.Siklik}}</span></li>{{end}}</ul></section>{{end}}{{end}}
