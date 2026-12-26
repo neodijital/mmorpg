@@ -71,7 +71,7 @@ public partial class GateWindow : GameWindow
             int benim = Client.Me?.Level ?? 0;
             if (benim > 0 && e.MinLevel > 0 && !e.Pvp && !e.Event)
                 lv += benim < e.MinLevel - 2 ? "  [color=#ff7a6a]Sana zor[/color]" : benim <= e.MaxLevel ? "  [color=#7ee07e]Seviyene uygun[/color]" : "";
-            if (e.MapId == hedef) lv += "  [color=#7ee07e]Görevin burada[/color]";
+            if (e.MapId == hedef) lv += "  [color=#7ee07e]Gideceğin yer[/color]";
             string note = string.IsNullOrEmpty(e.Note) ? "" : $"\n[color=#a0a4ad]{UiKit.EscapeBb(e.Note)}[/color]";
             text.Text = $"[color={col}]{UiKit.EscapeBb(e.Name)}[/color]{lv}{note}";
             row.AddChild(text);

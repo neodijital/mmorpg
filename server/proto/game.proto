@@ -1128,6 +1128,14 @@ message CityDef {
   float bazaar_width = 5;   // doğu-batı (m)
   float bazaar_depth = 6;   // kuzey-güney (m)
   int32 stall_title_max = 7; // tezgâh tabelası en fazla bu kadar harf
+  repeated CityNpc npcs = 8; // şehirde duranlar (haritadaki yerler listesi); istemci 0.272.0+
+}
+
+// Şehirdeki bir NPC. Dünyada aynı türde (type_id) bir NPC olarak da görünür (aynı konumda).
+message CityNpc {
+  string type = 1;   // tuccar, hazinedar, demirci, kahya, tellal, bankaci, pvp_tuccar
+  string name = 2;
+  Vec2 pos = 3;
 }
 
 // Bir harita (bölge). Koordinatlar dünya koordinatıdır.

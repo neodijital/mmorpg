@@ -10,7 +10,7 @@ metadata={
 "vram_texture": true
 }
 generator_parameters={
-"md5": "d7eb8e3d8b9d5c926ce1aa73c92add4a"
+"md5": "26dbcf82f9a4a98b9088192e8419aaf6"
 }
 
 [deps]
@@ -44,5 +44,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=512
+process/size_limit=768
 detect_3d/compress_to=1

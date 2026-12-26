@@ -2,7 +2,8 @@
 // karakteri oraya yürütür (yol: World/YolBul.cs). Yalnız yürütür; saldırmaz, konuşmaz.
 //   - Joystick'e dokunmak, saldırmak, bir şeye dokunup ona yürümek, ölmek ya da harita değişmek yürüyüşü bitirir.
 //   - Kesme görevinde canavarın en yakın bölgesine gider, varınca o canavardan birini seçer (saldırıyı oyuncu başlatır).
-//   - Görev başka haritadaysa en yakın geçit taşına gider ve geçit listesini açar.
+//   - Hedef başka haritadaysa en yakın geçit taşına gider ve geçit listesini açar; oyuncu o haritaya geçince yürüyüş
+//     kendiliğinden hedefe sürer (_devam).
 
 using System;
 using System.Collections.Generic;
@@ -23,6 +24,8 @@ public partial class OtoYuruyus : Node
     public IReadOnlyList<Vector2> Yol => _yol;
     /// Hedefe kalan yol (m).
     public float Kalan { get; private set; }
+    /// Yürünen yer (dünya x, z).
+    public Vector2 Hedef => _hedef;
     /// Gidilecek başka harita: geçit penceresi o satırı öne çıkarır (0: yok).
     public int GecitHedefi { get; private set; }
 
@@ -41,6 +44,10 @@ public partial class OtoYuruyus : Node
     double _sonDonus = -100;
     double _sonDovus = -100;
     int _sonCan;
+
+    // Geçitten sonra sürecek yürüyüş: oyuncu bu haritaya geçince çalışır. Başka bir yürüyüş ya da süre silinir.
+    (int Harita, Action Is, double Bitis)? _devam;
+    const double DevamSuresi = 120;   // geçit listesinde oyalanma ve yükleme payı (sn)
 
     static double Simdi => Time.GetTicksMsec() / 1000.0;
     /// Son vuruştan ya da son alınan hasardan beri geçen süre (sn).
@@ -63,6 +70,7 @@ public partial class OtoYuruyus : Node
         if (lp == null || !lp.Active || (Client.Me?.Dead ?? true)) return;
         PlayerCombat.Instance?.YuruyusBasliyor();
         Birak();
+        _devam = null;
         GorevId = gorev;
         _hedef = hedef;
         _dur = dur;
@@ -122,7 +130,29 @@ public partial class OtoYuruyus : Node
     void NoktayaGit(int harita, Vector2 p, float dur, string id, string canavar = "")
     {
         if (Burasi()?.Id == harita) Git(p, dur, canavar != "" ? () => CanavarSec(canavar) : null, id);
-        else HaritayaGit(harita, id);
+        else HaritayaGit(harita, id, () => NoktayaGit(harita, p, dur, id, canavar));
+    }
+
+    /// Haritadaki bir yere (dünya x, z) yürü; başka haritadaysa geçit üzerinden.
+    public void YereGit(int harita, Vector2 p, float dur) => NoktayaGit(harita, p, dur, "");
+
+    /// Görevin bu haritadaki yeri: gidilecek nokta ya da canavarın oyuncuya en yakın bölgesi; başka haritadaysa null.
+    public static Vector2? GorevYeri(MapQuestInfo q, MapDef harita)
+    {
+        if (harita == null) return null;
+        if (q.HasTarget && q.Target != null)
+            return q.Target.X >= harita.Min.X && q.Target.X <= harita.Max.X && q.Target.Z >= harita.Min.Z && q.Target.Z <= harita.Max.Z
+                ? new Vector2(q.Target.X, q.Target.Z) : null;
+        if (q.MonsterId == "" || q.MapId != harita.Id || LocalPlayer.Instance is not { } lp) return null;
+        var ben = Duz(lp.Position);
+        Vector2? en = null;
+        foreach (var s in harita.Spawns)
+        {
+            if (s.MonsterId != q.MonsterId) continue;
+            var c = new Vector2(s.Center.X, s.Center.Z);
+            if (en == null || ben.DistanceTo(c) < ben.DistanceTo(en.Value)) en = c;
+        }
+        return en;
     }
 
     static MapDef Burasi()
@@ -179,7 +209,7 @@ public partial class OtoYuruyus : Node
             foreach (var m in GameDB.Maps)
                 foreach (var s in m.Spawns)
                     if (harita == 0 && s.MonsterId == canavar) harita = m.Id;
-        if (harita != 0) HaritayaGit(harita, id);
+        if (harita != 0 && harita != burasi.Id) HaritayaGit(harita, id, () => CanavaraGit(canavar, harita, id));
     }
 
     /// Hazır günlük görevi teslim etmek ya da giriş ödülünü almak için Kâhya'ya yürü ve penceresini aç.
@@ -196,7 +226,7 @@ public partial class OtoYuruyus : Node
         if (burasi.City == null || burasi.CityRadius <= 0)
         {
             foreach (var m in GameDB.Maps)
-                if (m.City != null && m.CityRadius > 0) { HaritayaGit(m.Id, npc); return; }
+                if (m.City != null && m.CityRadius > 0) { HaritayaGit(m.Id, npc, () => NpcyeGit(npc, bulunamadi)); return; }
             return;
         }
         foreach (var e in WorldView.Instance.Entities)
@@ -293,8 +323,8 @@ public partial class OtoYuruyus : Node
             : $"{GameDB.Monster(canavar)?.Name} buralarda doğar, birazdan çıkar");
     }
 
-    /// Başka haritaya: en yakın geçit taşına yürü, varınca geçit listesini aç.
-    public void HaritayaGit(int harita, string id)
+    /// Başka haritaya: en yakın geçit taşına yürü, varınca geçit listesini aç. devam: o haritaya geçilince yapılacak iş.
+    public void HaritayaGit(int harita, string id, Action devam = null)
     {
         var burasi = Burasi();
         var lp = LocalPlayer.Instance;
@@ -317,6 +347,7 @@ public partial class OtoYuruyus : Node
         Git(new Vector2(en.Pos.X, en.Pos.Z), 3f, () =>
         {
             GecitHedefi = harita;
+            if (devam != null) _devam = (harita, devam, Simdi + DevamSuresi);
             GameUI.Instance?.Hud?.OpenGates();
         }, id);
         GameUI.Instance?.Toast($"{ad} için geçit taşına gidiliyor");
@@ -331,6 +362,26 @@ public partial class OtoYuruyus : Node
         while (_yol.Count > 1 && ben.DistanceTo(_yol[0]) < 0.8f) _yol.RemoveAt(0);
         if (_yol.Count == 0) return null;
         return _yol[0];
+    }
+
+    double _varisSonra;
+
+    /// Geçitten geçildi: harita kurulup oyuncu yerine oturunca kalan yola başla.
+    void DevamEt(double delta)
+    {
+        if (_devam is not { } d) return;
+        if (Simdi > d.Bitis) { _devam = null; return; }
+        var lp = LocalPlayer.Instance;
+        if (GameUI.Instance?.Hud?.Joystick?.Engaged ?? false) { _devam = null; return; }   // oyuncu kendisi yürüyor
+        if (WorldBuilder.YuklemeEkraniAcik || Client.State != ClientState.InWorld || lp is not { Active: true } || (Client.Me?.Dead ?? true) || Burasi()?.Id != d.Harita)
+        {
+            _varisSonra = 0;
+            return;
+        }
+        if ((_varisSonra += delta) < 1) return;
+        _varisSonra = 0;
+        _devam = null;
+        if (!Aktif) d.Is();
     }
 
     /// Uzun yolda "Dönüş": şehir merkezinden hedefe kalan yol belirgin kısaysa. Bir yürüyüşte bir kez.
@@ -351,6 +402,7 @@ public partial class OtoYuruyus : Node
         var can = Client.Me?.Hp ?? 0;
         if ((PlayerCombat.Instance?.Attacking ?? false) || can < _sonCan) _sonDovus = Simdi;
         _sonCan = can;
+        DevamEt(delta);
         if (!Aktif) return;
         var lp = LocalPlayer.Instance;
         if (Client.State != ClientState.InWorld || lp == null || (Client.Me?.Dead ?? true) ||

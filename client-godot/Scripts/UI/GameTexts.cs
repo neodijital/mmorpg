@@ -16,6 +16,40 @@ public static class GameTexts
     public const string GameTitle = "Elvoras Online";
     public const string GameSubtitle = "Güneş Mührü";
 
+    /// Şehirdeki kişinin mesleği: haritada, yerler listesinde ve rehberde ("" : tanınmayan tür).
+    public static string KisiIsi(string tur) => tur switch
+    {
+        "kahya" => "Kâhya", "tuccar" => "Tüccar", "demirci" => "Demirci", "bankaci" => "Bankacı",
+        "hazinedar" => "Hazinedar", "tellal" => "Tellal", "pvp_tuccar" => "PvP Tüccarı", _ => "",
+    };
+
+    /// O kişide ne yapılır.
+    public static string KisiNeYapar(string tur) => tur switch
+    {
+        "kahya" => "Giriş ödülü, günlük görevler, puan sıfırlama",
+        "tuccar" => "İksir, silah ve zırh al, eşyanı sat",
+        "demirci" => "Eşyanı +1, +2 diye yükselt, birleştir",
+        "bankaci" => "Eşyanı sakla, öbür karakterlerin de alsın",
+        "hazinedar" => "Kutuları burada aç",
+        "tellal" => "Pazarı aç, oyunculardan al",
+        "pvp_tuccar" => "PvP puanınla alışveriş, haftalık sıralama",
+        _ => "",
+    };
+
+    public static string KisiSimgesi(string tur) => tur switch
+    {
+        "kahya" => "gorev", "tuccar" => "canta", "demirci" => "kilic", "bankaci" => "kilit",
+        "hazinedar" => "store", "tellal" => "pazar", "pvp_tuccar" => "klan", _ => "kisi",
+    };
+
+    /// Uzaktan görünen yapının haritadaki adı (haritalar.yaml → isaret_yapilari); adı yazılmayan yapı gösterilmez.
+    public static string YapiAdi(string kod) => kod switch
+    {
+        "yikik_katedral" => "Yıkık Katedral", "cokmus_kule" => "Çökmüş Kule", "tas_kemer" => "Taş Kemer",
+        "kul_tapinagi" => "Yanık Katedral", "devasa_agac" => "Devasa Ağaç", "dev_mese" => "Dev Meşe", "banyan" => "Kadim Banyan",
+        _ => null,
+    };
+
     public static string ClassName(CharacterClass c)
     {
         switch (c)

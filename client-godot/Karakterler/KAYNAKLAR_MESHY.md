@@ -31,3 +31,6 @@ silahlar Quaternius "RPG Characters" paketinden (CC0, `KAYNAKLAR.md`).
 Dönüştürme: `tools/meshy/` (animasyon.py, portal.py, cards.py; eski Quaternius iskeleti için rig.py). Bu .glb'ler silinirse oyun eski Quaternius modellerine döner.
 
 Tripo3D modelleri (0.61.0) Yavuz'un Tripo hesabıyla üretildi; ücretli planla üretilen modeller ticari kullanılabilir.
+
+Oyuncu karakterlerinin yüzleri (0.274.0) MakeHuman'ın baş modeli, hedefleri ve ten/göz/kaş dokularından (CC0, makehumancommunity.org)
+`tools/meshy/yuz_yap.py` ile kuruldu; saç, giysi ve iskelet önceki modelden.
