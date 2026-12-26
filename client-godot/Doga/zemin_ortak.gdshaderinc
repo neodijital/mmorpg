@@ -52,6 +52,13 @@ uniform vec2 esik_z = vec2(-100000.0, 100000.0);
 // (radyan). Üç kapıdan kamplara giden yollar, kampları kulelere bağlayan halka yol, çiğnenmiş kamp ve kule meydanları;
 // meydan (plaza) da surların içini dolduran altıgen olur. Kale üç kere kendini tekrarladığı için tek dilim hesaplanır.
 uniform vec4 kale = vec4(0.0);
+// Elle yontulan arazi (Kızıl Kanyon, Kül Dağları; Yontu.cs): yollar kıvrıldığı için düz çizgiden değil köşe renginden okunur
+// (COLOR.g: en yakın yolun ekseni / 32 m, COLOR.b: zemin tonu; ikisi de arazi dosyasından).
+uniform float yol_kose = 0.0;            // 1: yol uzaklığı köşeden
+uniform vec3 ton_renk : source_color = vec3(0.3, 0.4, 0.2);   // tonun rengi (kanyonda nehir kıyısının otu, külde yanık toprak)
+uniform float ton_guc = 0.0;
+// Kaya yüzünde kat kat tortul şeritler (Kızıl Kanyon): kızıl, turuncu, krem ve koyu bantlar.
+uniform float katman_guc : hint_range(0.0, 1.0) = 0.0;
 uniform float path_shoulder = 1.6;       // yolun iki yanındaki toprak/çakıl omzunun genişliği (m); 0: omuz yok
 uniform vec3 shoulder_tint = vec3(0.95, 0.88, 0.78);    // omuzun toprağı: ikinci doku (b) bu tonla, yol dokusuyla karışık
 // Meydan (şehir): taş döşeme daire.
@@ -87,6 +94,7 @@ struct ZeminOrnek {
 	float m_omuz;    // yol omzu (toprak: b ile yol dokusu karışık, üstünde çakıl)
 	float m_yolic;   // yolun kendisi
 	float islak;     // 0..1: su kıyısındaki ıslak şerit (lavda 0)
+	float yanik;     // 0..1: kara kül ve yanık toprak (yontulan külde); üstüne ot rengi sürülmez
 	float cakil;     // omuzdaki çakıl serpintisi (yol dokusunun payı)
 };
 
@@ -154,7 +162,8 @@ vec3 kaya_renk(vec2 p, float wy, vec3 n, float yan, vec2 buk, float tile) {
 }
 
 // uzak: kameraya uzaklık (m). Kaya 80-120 m'den ötede dört kat iri döşenir: karo tekrarı kaybolur, dağ iri kütleli görünür.
-ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm, float uzak) {
+// kose: köşe renginin g ve b'si (yalnız yol_kose = 1 iken okunur).
+ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm, float uzak, vec2 kose) {
 	ZeminOrnek z;
 	float nBig = NTEX(noise_tex, p * 0.0035).r;           // ~285 m'lik lekeler
 	float nMid = NTEX(noise_tex, p * 0.013 + 0.31).r;     // ~75 m
@@ -173,6 +182,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm, float uzak) {
 	z.m_ortu = 0.0;
 	z.m_yolic = 0.0;
 	z.cakil = 0.0;
+	z.yanik = 0.0;
 	z.islak = 0.0;
 
 	// Kayanın payı önce: yamacı tamamen örttüğü yerde alttaki çimen/toprak dokuları hiç okunmaz.
@@ -206,11 +216,20 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm, float uzak) {
 	// Büyük ölçekli parlaklık/ton farkı.
 	col *= tint * (1.0 + (nBig - 0.5) * 2.0 * macro_strength);
 
+	// Zemin tonu: lekenin kenarı dokunun parlaklığına göre kırpılır (ot taşların arasından çıkar).
+	float ton = 0.0;
+	if (ton_guc > 0.0 && ustu) {
+		float tl = luma(col);
+		ton = smoothstep(0.30, 0.62, kose.y + (nSmall - 0.5) * 0.45 + (vnoise(p * 0.8) - 0.5) * 0.35 - (tl - 0.2) * 0.4);
+		col = mix(col, ton_renk * (0.45 + tl * 2.2) * (0.85 + 0.3 * nMid), ton * ton_guc);
+		if (water_glow > 0.0) z.yanik = ton;
+	}
+
 	// Örtü: ~75 m'lik yığınlar, kenarı dokunun çukurlarına dolarak biter (taşların tepesi açıkta kalır).
 	if (ustu && ortu_guc > 0.0) {
 		float l = luma(col);
 		float o = nMid * 0.55 + (1.0 - nBig) * 0.27 + nSmall * 0.18;
-		float mo = smoothstep(0.51, 0.63, o - (l - luma(ortu_ton) * 0.6) * 0.35) * ortu_guc;
+		float mo = smoothstep(0.51, 0.63, o - (l - luma(ortu_ton) * 0.6) * 0.35) * ortu_guc * (1.0 - ton);
 		vec3 ton = ortu_ton * (0.80 + 0.30 * nSmall);
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 		ton *= 0.86;   // OpenGL çizicide renk sRGB karışır, örtü soluk kalıyordu
@@ -237,12 +256,21 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm, float uzak) {
 			// Katman ve leke: yamaç boyunca yatay şeritler ve oluklarda koyulaşan kaya (doku okumadan).
 			float serit = vnoise(vec2(wy * 0.22 + nMid * 5.0, (p.x + p.y) * 0.012));
 			rc *= rock_tint * (0.72 + 0.34 * serit + 0.24 * nSmall);
+			if (katman_guc > 0.0) {
+				// Tortul katlar: kot boyunca değişen kalınlıkta bantlar, harita boyunca hafifçe dalgalanır.
+				float ky = wy + (nMid - 0.5) * 5.0 + (nBig - 0.5) * 6.0 + (nSmall - 0.5) * 0.9;
+				float k1 = vnoise(vec2(ky * 0.42, 3.5)), k2 = vnoise(vec2(ky * 1.35, 11.5));
+				vec3 kat = mix(vec3(1.18, 0.70, 0.52), vec3(1.30, 1.02, 0.74), smoothstep(0.42, 0.62, k1));
+				kat = mix(kat, vec3(1.50, 1.32, 1.08), smoothstep(0.66, 0.80, k2) * 0.75);
+				kat = mix(kat, vec3(0.72, 0.44, 0.38), smoothstep(0.70, 0.86, 1.0 - k2) * 0.8);
+				rc *= mix(vec3(1.0), kat, katman_guc);
+			}
 			col = mix(col, rc, mr);
 		}
 	}
 
 	// Dağ yüzü: su, yol ve meydan 3 m'den yukarıdaki çıplak kayaya çıkmaz, hesaplanmaz (lav çıkar: yanardağ).
-	if (!ustu && wy > 3.0 && water_glow <= 0.0 && distance(p, plaza_center) > plaza_radius * 1.2 + 3.0) {
+	if (!ustu && (wy > 3.0 || yol_kose > 0.5) && water_glow <= 0.0 && distance(p, plaza_center) > plaza_radius * 1.2 + 3.0) {
 		z.col = mix(vec3(luma(col)), col, saturation);
 		z.rough = rough;
 		z.spec = spec;
@@ -304,6 +332,9 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm, float uzak) {
 		spec = mix(spec, 0.15, mw * mw);
 	}
 
+	// Yontulan külde lavın çevresi: kızıl parıltı ve ısınmış toprak (lavın kendisi ayrı örgü, Doga/lav.gdshader).
+	if (yol_kose > 0.5 && water_glow > 0.0) z.lava_kiyi = smoothstep(0.55, 1.0, kose.y) * (0.6 + 0.4 * nSmall) * (1.0 - 0.75 * z.m_kaya);
+
 	// Yollar: kenarları kırpık, hafifçe kıvrılan şerit; iki yanında toprak/çakıl omzu. Kenar, yol dokusunun
 	// parlaklığı ve hesapla üretilen ince gürültüyle (vnoise, doku okumadan) dağılır: çimen yola çizgiyle değmez.
 	if (path_width > 0.0) {
@@ -311,6 +342,7 @@ ZeminOrnek zemin_ornek(vec2 p, float wy, vec3 wnorm, float uzak) {
 		float d = 1e6;
 		if (path_ns > 0.5 && p.y > path_z_range.x && p.y < path_z_range.y) d = min(d, abs(p.x - path_center.x + wob));
 		if (path_ew > 0.5) d = min(d, abs(p.y - path_center.y + wob));
+		if (yol_kose > 0.5) d = max(kose.x * 32.0 - 0.6, 0.0) + (nSmall - 0.5) * 0.8 + z.m_kaya * 9.0;
 		if (kale.z > 0.0) d = min(d, kale_yolu(p, wob, path_width * 0.5));
 		// Kayaya tırmanmaz: dik yamaçta şerit biter.
 		d = min(d, min(abs(p.y - esik_z.x), abs(p.y - esik_z.y)) - 3.0 + path_width * 0.5 + z.m_kaya * 8.0);

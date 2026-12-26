@@ -577,7 +577,7 @@ func (w *World) join(e evJoin) joinResult {
 			// Aynı karakter: veritabanından değil bellekteki güncel halinden devam et.
 			old.clientVer = e.clientVer
 			old.appCode = e.appCode
-			if e.clientVer < gateMinClient && !w.onCityMap(old.X, old.Z) {
+			if w.tooOldFor(e.clientVer, old.X, old.Z) {
 				w.teleport(old, w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z)
 			}
 			w.attach(old, e.conn)
@@ -608,7 +608,7 @@ func (w *World) join(e evJoin) joinResult {
 	}
 	x, z := ch.X, ch.Z
 	if h := w.data.MapAt(x, z); (h == nil && len(w.data.Maps) > 0) || (h != nil && h.ID != ch.MapID) || w.data.IsEventMap(h) ||
-		!w.grid.InBounds(x, z) || (e.clientVer < gateMinClient && !w.onCityMap(x, z)) {
+		!w.grid.InBounds(x, z) || w.tooOldFor(e.clientVer, x, z) {
 		// Kayıttaki konum haritasıyla uyuşmuyorsa (harita kaldırıldı vb.) şehirde başlat.
 		x, z = w.data.Genel.Sehir.X, w.data.Genel.Sehir.Z
 	}
