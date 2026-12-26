@@ -15,6 +15,7 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, r
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform float vertex_renk = 0.0;      // 1: köşe/örnek rengi (MultiMesh ağaçlarının ton farkı) albedoya çarpılır
 uniform vec3 emission_color : source_color = vec3(0.0);
+uniform vec3 gece_isik = vec3(0.0);    // geceleri bu renkte ışıldar (orman mantarları; Nature.cs)
 uniform vec3 ton : source_color = vec3(1.0);   // ek renk tonu (PvP'de ırk rengi, aynı modelin açık/koyu türleri)
 uniform float ton_guc = 0.0;          // 0: ton yok; 1: tam ton (parlaklık korunur)
 
@@ -36,4 +37,5 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	EMISSION = emission_color;
+	if (gece_isik.g > 0.0) EMISSION += stil_luma(c) * gece_isik * (stil_hava.x * (0.8 + 0.2 * sin(TIME * 0.9 + UV.x * 40.0)));
 }

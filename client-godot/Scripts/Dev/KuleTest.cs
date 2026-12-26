@@ -44,6 +44,8 @@ public partial class DevAutomation
         await Wait(1.2);
         await Shot("etkinlikler");
         hud.Events.OnOpenTower();
+        // Haritaya yeni girene sunucu birkaç saniye "Harita yükleniyor" der; pencere o arada açılmışsa yeniden sorulur.
+        for (int i = 0; i < 20 && (bilgi == null || bilgi.Blocked == "Harita yükleniyor."); i++) { await Task.Delay(500); bilgi = null; hud.Events.OnOpenTower(); await Bekle(() => bilgi != null, "kule bilgisi yeniden"); }
         await Bekle(() => bilgi != null, "kule bilgisi geldi");
         await Wait(0.4);
         Dogru(Sigar(hud.KuleWin), "pencere ekrana sığıyor");

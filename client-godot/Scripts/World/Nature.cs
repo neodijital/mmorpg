@@ -41,7 +41,7 @@ public static class Nature
         public float TileRock = 9f, RockHeight = 22f;
         public Color RockTint = Colors.White;
         public float TileA = 5f, TileB = 7f, TilePath = 6f;
-        public float BAmount = 0.35f, Water;
+        public float BAmount = 0.35f, Water, SigSu;   // SigSu: derin gölcüğün çevresindeki sığ su (yalnız görüntü)
         public Color? WaterColor;               // su lekelerinin rengi (yoksa bataklık suyu)
         public float WaterGlow;                 // > 0: su değil kendi ışığıyla parlayan lav (Kül Dağları)
         public Color DecorTint = Colors.White;  // bütün süslerin (ağaç, kaya, Meshy kit parçaları) renk çarpanı
@@ -67,6 +67,7 @@ public static class Nature
         public int Groves = 45;                 // koru (ağaç kümesi) sayısı
         public float GroveRadius = 28f;         // bir korunun yaklaşık yarıçapı (metre)
         public float Hucre = CellSize;          // süs parçasının kenarı (m): parça tek çizim, görünmeyeni çizilmez, uzağı sadeleşir
+        public int PeriHalkasi;                 // geceleri ışıldayan mantar halkalarının sayısı (orman, bataklık)
         public float KucukOran = 1f;            // küçük süslerin görünme mesafesi çarpanı (sık ormanda uzaktaki eğrelti zaten görünmez)
         public float GroveShare = 0.6f;         // ağaçların ne kadarı korularda (gerisi dağınık)
         /// 20 × 20 m'lik karede en çok kart ağaç (0: sınır yok). Üst üste binen korularda üst üste onlarca saydam kart
@@ -124,7 +125,7 @@ public static class Nature
             TileA = 5f, TileB = 6f, BAmount = 0.50f, TintB = new Color(0.62f, 0.78f, 0.74f), Tint = new Color(0.56f, 0.60f, 0.52f), PathWidth = 5f,
             Palette = { ["Green"] = C("#2a5627"), ["DarkGreen"] = C("#1d4121") },
             DagSus = new Decor(1f, 10f, 17f, "Kart_Cam") { Dag = true, Ton = new Color(0.68f, 0.76f, 0.70f) }, DagAralik = 9f,
-            Count = 1700, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f, KartSinir = 6,
+            Count = 1700, Groves = 55, GroveRadius = 32f, GroveShare = 0.85f, KartSinir = 6, PeriHalkasi = 130,
             Hucre = 64f, KucukOran = 0.6f,   // ormanda 80 m ötedeki eğrelti ağaçların arasında zaten seçilmiyor
             EdgeDecors = new[]
             {
@@ -161,10 +162,10 @@ public static class Nature
             Key = "bataklik", RefGround = C("#3a4a30"),
             TexA = "brown_mud_02.jpg", TexB = "mud_forest.jpg", TexPath = "forest_ground_04.jpg",
             TexRock = "mossy_rock.jpg", RockTint = new Color(0.62f, 0.64f, 0.56f), RockHeight = 18f,
-            TileA = 6f, TileB = 7f, BAmount = 0.30f, Water = 0.30f, Tint = new Color(0.66f, 0.70f, 0.62f), PathWidth = 4.5f,
+            TileA = 6f, TileB = 7f, BAmount = 0.30f, Water = 0.30f, SigSu = 0.16f, Tint = new Color(0.66f, 0.70f, 0.62f), PathWidth = 4.5f,
             Palette = { ["Green"] = C("#4a5628"), ["DarkGreen"] = C("#3a4423"), ["Wood"] = C("#4a3a2c") },
             DagSus = new Decor(1f, 8f, 14f, "Kart_Cam") { Dag = true, Ton = new Color(0.62f, 0.62f, 0.46f) }, DagAralik = 13f,
-            Count = 1900, Groves = 50, GroveRadius = 26f, GroveShare = 0.7f,
+            Count = 1900, Groves = 50, GroveRadius = 26f, GroveShare = 0.7f, PeriHalkasi = 70,
             Hucre = 64f, KucukOran = 0.6f,
             EdgeDecors = new[]
             {
@@ -342,6 +343,7 @@ public static class Nature
         m.SetShaderParameter("tint", new Vector3(th.Tint.R, th.Tint.G, th.Tint.B));
         if (th.Ortu is { } ortu) { m.SetShaderParameter("ortu_ton", ortu); m.SetShaderParameter("ortu_guc", th.OrtuGuc); }
         m.SetShaderParameter("water_amount", th.Water);
+        m.SetShaderParameter("su_sig", th.SigSu);
         if (th.WaterColor.HasValue)
         {
             var wc = th.WaterColor.Value;
@@ -444,7 +446,14 @@ public static class Nature
             if (old?.AlbedoTexture != null && name.StartsWith("Kit_"))
             {
                 // Meshy kit parçası (Doga/Bitki/Kit_*): gerçek 3B, ortak doku atlası; kart değil.
-                mesh.SurfaceSetMaterial(s, Ruzgarli(name, Stil.Cevir(KitMat(old.AlbedoTexture), Stil.Tur.Doga)));
+                var km = Ruzgarli(name, Stil.Cevir(KitMat(old.AlbedoTexture), Stil.Tur.Doga));
+                if (name.StartsWith("Kit_Mantar") && km is ShaderMaterial isikli)
+                {
+                    km = isikli = (ShaderMaterial)isikli.Duplicate();
+                    var ir = MantarIsigi(name).SrgbToLinear() * 2.6f;
+                    isikli.SetShaderParameter("gece_isik", new Vector3(ir.R, ir.G, ir.B));
+                }
+                mesh.SurfaceSetMaterial(s, km);
                 continue;
             }
             if (old?.AlbedoTexture != null)
@@ -624,6 +633,19 @@ public static class Nature
     public static float SuAlani(Vector2 p, float y) =>
         NoiseAt(p, 0.0035f, 0f) * 0.55f + NoiseAt(p, 0.013f, 0.31f) * 0.45f - Mathf.Clamp(y, -2.5f, 3f) * 0.12f;
 
+    /// Sığ su (zemin_ortak.gdshaderinc → su_sig): 0'ı geçtiği yer su. w: SuAlani.
+    static float SigSuAlani(Theme th, Vector2 p, float w) =>
+        w + (VNoise(p.X * 0.13f + 9f, p.Y * 0.13f + 9f) * 0.6f + VNoise(p.X * 0.41f + 4f, p.Y * 0.41f + 4f) * 0.4f - 0.5f) * 0.45f - (1f - th.Water - th.SigSu);
+
+    /// Bu nokta bataklık suyunun içinde mi (ayak sesi ve sudaki halkalar).
+    public static bool Suda(int mapId, float x, float z)
+    {
+        if (mapId != 3) return false;
+        var (th, p) = (ThemeFor(3, Colors.Black), new Vector2(x, z));
+        float w = SuAlani(p, WorldBuilder.GroundHeight(x, z));
+        return w > 1f - th.Water || SigSuAlani(th, p, w) > 0.01f;
+    }
+
     /// Çimen bu noktada ne kadar gür (0..1; Cimen.cs): yolda ve suda bitmez, ikinci dokunun (yaprak, çamur) lekelerinde
     /// seyrekleşir. zemin_ortak.gdshaderinc'teki yol, su ve leke hesabının C# eşi. y: zeminin yüksekliği.
     public static float CimenPayi(Theme th, Vector2 p, in PathInfo yol, float y)
@@ -643,6 +665,12 @@ public static class Nature
         {
             float w = SuAlani(p, y);
             k *= 1f - Mathf.SmoothStep(1f - th.Water - 0.05f, 1f - th.Water, w);
+            if (th.SigSu > 0f)
+            {
+                float s = SigSuAlani(th, p, w);   // içinde ot bitmez, kıyısında saz gibi uzar
+                k *= 1f - Mathf.SmoothStep(0f, 0.035f, s);
+                k *= 1f + 1.1f * Mathf.SmoothStep(-0.09f, -0.01f, s);
+            }
         }
         if (yol.Width > 0f)
         {
@@ -653,6 +681,9 @@ public static class Nature
         }
         return k;
     }
+
+    /// Mantarın gece ışığı: yer kızarınca lav gibi duruyordu, o yüzden soğuk renkler ve bir altın sarısı.
+    static Color MantarIsigi(string model) => model switch { "Kit_MantarMor" => new Color(0.60f, 0.45f, 1f), "Kit_MantarKirmizi" => new Color(0.25f, 0.92f, 0.85f), _ => new Color(0.95f, 0.80f, 0.40f) };
 
     /// Haritaya süsleri saçar. keepOut: bu noktaya true dönen yerlere hiçbir şey konmaz (yol, geçit, şehir).
     public static void Scatter(Node3D parent, Theme th, Rect2 area, float density, ulong seed, Color? rockColor,
@@ -834,6 +865,32 @@ public static class Nature
             rnd = anaRnd;
         }
 
+        // Peri halkaları: mantarlar halka olur, geceleri ışıldar. Ayrı tohum: öbür süslerin yeri kaymaz.
+        Decor mantar = null;
+        foreach (var d in th.Decors) if (d.Models.Length > 0 && d.Models[0].StartsWith("Kit_Mantar")) mantar = d;
+        if (mantar != null && th.PeriHalkasi > 0)
+        {
+            var anaRnd = rnd;
+            rnd = new RandomNumberGenerator { Seed = seed ^ 0x9E21A11UL };
+            for (int i = 0, got = 0; i < th.PeriHalkasi * 8 && got < th.PeriHalkasi; i++)
+            {
+                var o = new Vector2(area.Position.X + rnd.RandfRange(20, area.Size.X - 20), area.Position.Y + rnd.RandfRange(20, area.Size.Y - 20));
+                // Yarısı yolun yakınında: gece yürüyen görsün.
+                if (i % 2 == 0 && path is { Width: > 0f, Arazi: null } py) o.X = py.Center.X + (rnd.Randf() < 0.5f ? -1f : 1f) * rnd.RandfRange(9f, 26f);
+                if (keepOut(o, mantar) || terrain != null && (!terrain.WalkableLocal(o.X - terrain.OffX, o.Y) || terrain.NormalLocal(o.X - terrain.OffX, o.Y).Y < 0.93f)) continue;
+                float r = rnd.RandfRange(1.8f, 3.2f), bas = rnd.Randf() * Mathf.Tau;
+                int k = Mathf.RoundToInt(r * 3.6f);
+                for (int j = 0; j < k; j++)
+                {
+                    if (rnd.Randf() < 0.15f) continue;   // kusursuz çember olmasın
+                    float a = bas + Mathf.Tau * (j + rnd.RandfRange(-0.3f, 0.3f)) / k;
+                    Put(o + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (r + rnd.RandfRange(-0.25f, 0.25f)), mantar);
+                }
+                got++;
+            }
+            rnd = anaRnd;
+        }
+
         // Yol kenarı: boyalı yolun (kıvrımıyla birlikte) iki kenarına küçük taş ve çimen tutamları, 2-3'lü öbekler.
         int edgePlaced = 0;
         if (path.HasValue && th.EdgeDecors != null && th.EdgeDecors.Length > 0 && path.Value.Width > 0f)
@@ -899,6 +956,21 @@ public static class Nature
 
         int inst = 0;
         foreach (var kv in buckets) inst += kv.Value.Count;
+        // Mantar öbeklerinin gece yere vuran ışığı: 3 m'den yakın mantarlar tek ışık.
+        var isiltilar = new List<(Vector3 yer, Vector3 normal, Color renk, float boy)>();
+        foreach (var kv in buckets)
+        {
+            if (!kv.Key.Item1.StartsWith("Kit_Mantar")) continue;
+            var renk = MantarIsigi(kv.Key.Item1);
+            int ilk = isiltilar.Count;
+            foreach (var (t, _, _) in kv.Value)
+            {
+                bool yakin = false;
+                for (int i = ilk; i < isiltilar.Count && !yakin; i++) yakin = isiltilar[i].yer.DistanceSquaredTo(t.Origin) < 9f;
+                if (!yakin) isiltilar.Add((t.Origin + Vector3.Up * 0.16f, terrain?.NormalLocal(t.Origin.X - terrain.OffX, t.Origin.Z) ?? Vector3.Up, renk, 7f));
+            }
+        }
+        YapayIsik.Isiltilar(parent, "MantarIsigi", isiltilar);
         GD.Print($"[Doğa] {parent.Name} ({th.Key}): {placed} yerleşim, {edgePlaced} yol kenarı, {inst} nesne, {buckets.Count} çizim grubu" + (fazla > 0 ? $", {fazla} ağaç sık koruda atlandı" : ""));
         foreach (var kv in buckets)
         {

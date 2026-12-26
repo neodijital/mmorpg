@@ -3,6 +3,7 @@
 //   vuruş anı kare kare tek görüntüde yan yana durur. Animasyon ya da efekt değişince önce/sonra bakmak için.
 //   --sinif=savasci,cevik,okcu,buyucu,saglikci   --skill=kod1,kod2 ("vurus": normal saldırı, "olum", "darbe")
 //   --elf   --kamera=arka|yan|yakin   --anlar=0.1,0.2,...   --hedef=<canavar kodu,...> ("darbe" ile yaratık saldırıları)   --kos (koşarken kullanır)
+//   --kritik (vuruş kritik)   --oldur (vuruş hedefi öldürür)
 
 using System;
 using System.Collections.Generic;
@@ -57,6 +58,7 @@ public partial class DevAutomation
         uint tick = 1;
         uint kimlik = 1000;
 
+        bool kritik = Array.IndexOf(OS.GetCmdlineUserArgs(), "--kritik") >= 0, oldur = Array.IndexOf(OS.GetCmdlineUserArgs(), "--oldur") >= 0;
         foreach (var sinif in siniflar.Split(','))
         {
             var cls = sinif switch { "savasci" => CharacterClass.ClassWarrior, "buyucu" => CharacterClass.ClassMage, "saglikci" => CharacterClass.ClassPriest, _ => CharacterClass.ClassRogue };
@@ -140,10 +142,12 @@ public partial class DevAutomation
                             u.Arrows.Add(new ArrowShot { CasterId = ben, SkillId = sid, From = V(ox, oz), To = V(ox + Mathf.Cos(aci) * 21, oz + Mathf.Sin(aci) * 21), TargetId = i == n / 2 ? o : 0 });
                         }
                     if (atla != 0f) u.Moves.Add(new EntityMove { EntityId = ben, Position = V(ox + atla, oz), Yaw = kod == "arkadan_vurus" ? 270 : 90 });
-                    if (sk == null || sk.Kind == "hasar") u.Combat.Add(new CombatEvent { AttackerId = ben, TargetId = o, SkillId = sid, Amount = 420, Kind = CombatKind.Hit });
+                    if (sk == null || sk.Kind == "hasar") u.Combat.Add(new CombatEvent { AttackerId = ben, TargetId = o, SkillId = sid, Amount = 420, Kind = kritik ? CombatKind.Crit : CombatKind.Hit });
                     else if (sk.Kind is "iyilestirme" or "diriltme") u.Combat.Add(new CombatEvent { AttackerId = ben, TargetId = hedefVar ? o : ben, SkillId = sid, Amount = 420, Kind = CombatKind.Heal });
                 }
+                if (oldur && u.Combat.Count > 0) u.Hps.Add(new EntityHp { EntityId = o, Hp = 0, MaxHp = 1000, Dead = true });
                 Engine.TimeScale = 1;
+                WorldView.DevBen = ben;   // vuruş senin: vurulanın parlaması ve kritik ışığı görünsün
                 dunya.DevGuncelle(u);
                 double bas = saat;
                 double vurus = kisi.View.VurusAni(sid);

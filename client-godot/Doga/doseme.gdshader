@@ -43,6 +43,9 @@ void fragment() {
 	}
 	SPECULAR = 0.08;   // alçak güneşe karşı meydan bembeyaz yanıyordu
 	float birikinti = islat(ALBEDO, ROUGHNESS, SPECULAR, g1 * 0.65 + g2 * 0.35 + 0.06, 1.0);
-	birikinti = max(birikinti, 0.8 * kar_yer(ALBEDO, ROUGHNESS, SPECULAR, g1 * 0.45 + g2 * 0.55, 0.5, 1.0));
+	if (stil_kar > 0.0) {   // kar deseni çevredeki kaldırımla (Kale/meshy_detay.gdshader) aynı: döşemenin kenarı belli olmasın
+		float desen = vnoise(wpos.xz * 0.23) * 0.55 + vnoise(wpos.xz * 1.3) * 0.45;
+		birikinti = max(birikinti, 0.8 * kar_yer(ALBEDO, ROUGHNESS, SPECULAR, desen, 0.55, 1.0));
+	}
 	NORMAL_MAP_DEPTH *= 1.0 - birikinti * 0.92;
 }
