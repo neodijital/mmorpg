@@ -33,6 +33,7 @@ def _ikili(a, b): return {'attack': a, 'attack2': b}      # iki ayrı vuruş: Mo
 
 
 HEPSI = {'tas_dev': {**DEV, 'attack2': 'yarma'}, 'gulyabani': {**{k: v for k, v in DEV.items() if k != 'run'}, 'attack2': 'savurma'},
+         'lav_golemi': {**DEV, 'attack2': 'yarma'},
          'haydut': _ikili('kesik', 'savurma'), 'haydut_reisi': _ikili('guclu_darbe', 'yarma'), 'ustabasi': _ikili('yarma', 'guclu_darbe'),
          'goblin': {**_ikili('savurma', 'kesik'), 'attack_yay': 'yay_atis', 'attack_asa': 'tek_el'}, 'kertenkele': _ikili('attack', 'savurma'),
          'tepegoz': _ikili('guclu_darbe', 'yarma'), 'kor_sovalyesi': _ikili('guclu_darbe', 'kesik'), 'mezar_krali': _ikili('guclu_darbe', 'yarma'), 'ork_savascisi': _ikili('guclu_darbe', 'kesik'),
@@ -43,7 +44,7 @@ HEPSI = {'tas_dev': {**DEV, 'attack2': 'yarma'}, 'gulyabani': {**{k: v for k, v 
 # Tripo'nun 5-7 saniyelik hazır vuruşları oyunda 1,3 sn'ye sıkıştırılıyordu (kopuk, titrek görünüyordu): artık atılır.
 ESKI_VURUS = ('slash', 'cast_a_spell', 'box_01', 'fall')
 YARATIK = {
-    'agir': ['ogre', 'bataklik_trolu', 'tas_golem', 'tepegoz', 'lav_titani', 'jungle_fat_warrior', 'agac_ruhu', 'kara_cam_muhafiz', 'curuk_zombi', 'iblis', 'tas_dev', 'gulyabani', 'ustabasi'],
+    'agir': ['ogre', 'bataklik_trolu', 'tas_golem', 'tepegoz', 'lav_titani', 'jungle_fat_warrior', 'agac_ruhu', 'kara_cam_muhafiz', 'curuk_zombi', 'iblis', 'tas_dev', 'gulyabani', 'ustabasi', 'lav_golemi'],
     'geri': ['cadi', 'ork_buyucusu', 'ork_okcusu', 'ork_savascisi', 'kanatli_iblis', 'ates_elementali', 'kor_sovalyesi', 'mezar_krali',
              'haydut', 'haydut_reisi', 'goblin', 'kertenkele'],
 }

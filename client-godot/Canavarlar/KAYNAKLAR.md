@@ -89,7 +89,7 @@ Hepsi iskeletsiz; hareket `MonsterView` kodundan ("iki"). Komutlar:
 
 | Dosya | Kaynak | Üçgen | Kullanan canavarlar |
 |---|---|---|---|
-| `tas_golem.glb` | Tripo3D "rock golem" (Yavuz'un Tripo hesabı) | 50 bin → 8 bin, 2,0 m | Kömür Golemi (koyu), Lav Golemi, Lav Devi (turuncu), Volkan Devi (kızıl-kahve) |
+| `tas_golem.glb` | Tripo3D "rock golem" (Yavuz'un Tripo hesabı) | 50 bin → 8 bin, 2,0 m | Kömür Golemi (koyu), Lav Devi (turuncu), Volkan Devi (kızıl-kahve) |
 | `ogre.glb` | Tripo3D "ogre" | 50 bin → 8 bin, 2,0 m | Kül Devi (külrengi) |
 | `kobra.glb` | Tripo3D "cobra snake" (iskeletli geldi, iskelet atıldı) | 10 bin → 6 bin, başı kalkık 0,9 m | Su Yılanı (camgöbeği ton) |
 
@@ -126,6 +126,7 @@ hazır klipler: idle, walk, run, slash/box_01/cast_a_spell, hit_to_body_01; "fal
 | `tepegoz.glb` | HD v3.5, iskeletli ve animasyonlu | Kiklop (boss) |
 | `demir_tulpar.glb` | HD v3.5 | Demir Aygır (boss) |
 | `sahmeran.glb` | HD v3.5 | Yılan Kraliçesi (boss) |
+| `lav_golemi.glb` | HD v3.1, iskeletli; klipleri Mixamo (`olum_aktar.py`), darbe klibi Tripo, kaya dokusu koyulaştırıldı | Lav Golemi |
 | `lav_titani.glb` | HD v3.5, iskeletli ve animasyonlu | Lav Titanı (boss) |
 | `kul_ejderi.glb` | HD v3.5 | Kül Ejderi (boss) |
 
@@ -148,7 +149,7 @@ elementalinde cast_a_spell), hit_to_body_01. Ölüm yine kodla devrilir. `tools/
 | Dosya | Kullanan canavarlar |
 |---|---|
 | `bataklik_trolu.glb` | Bataklık Trolü, Trol Şefi, Çamur Trolü, Jungle Trol (yere inen zırhlı kolun eli ve parmakları ön kola katıldı: `L_Forearm=L_Hand,L_Pinky*,...`, kol dirsekten düz bükülür) |
-| `tas_golem.glb` | Kömür Golemi, Lav Golemi, Lav Devi, Volkan Devi |
+| `tas_golem.glb` | Kömür Golemi, Lav Devi, Volkan Devi |
 | `ork_savascisi.glb` | Ork Savaşçısı, Ork Savaş Beyi, Kabile Savaşçısı, Kabile Şefi |
 | `goblin_cekicli.glb` | Orman Goblini |
 | `ates_elementali.glb` | Ateş Elementali, Alev Cini, Ruh Yakan, Kor Lordu, Kor Bekçisi |
