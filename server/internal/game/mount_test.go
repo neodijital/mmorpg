@@ -89,7 +89,7 @@ func TestMountLearnRideAndDismount(t *testing.T) {
 	}
 }
 
-// Kutulardan her bineğin 7, 15 ve 30 günlüğü çıkar; canavardan düşmez, tüccarda satılmaz (Yavuz, 26.12.2026).
+// Kutulardan at ve kartalın 7, 15 ve 30 günlüğü çıkar, ejderha çıkmaz (yalnız mağazada); canavardan düşmez, tüccarda satılmaz (Yavuz, 26.12.2026).
 func TestTimedMountsFromBoxes(t *testing.T) {
 	w := testWorld()
 	days := map[string]map[int]bool{}
@@ -108,7 +108,13 @@ func TestTimedMountsFromBoxes(t *testing.T) {
 			}
 		}
 	}
+	if len(days["ejderha"]) > 0 {
+		t.Error("ejderha yalnız mağazada satılır, kutudan çıkmamalı")
+	}
 	for _, m := range w.data.Binek.Order {
+		if m.Kod == "ejderha" {
+			continue
+		}
 		if d := days[m.Kod]; !d[7] || !d[15] || !d[30] {
 			t.Errorf("%s: kutulardan 7, 15 ve 30 günlüğü çıkmalı: %v", m.Kod, d)
 		}
