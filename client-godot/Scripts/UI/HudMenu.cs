@@ -15,7 +15,6 @@ public partial class HudMenu : Control
 
     CharacterCard _card;
     MenuTile _wheel, _quests, _friends, _mail, _messages, _settingsTile;
-    IconButton _close;
 
     public override void _Ready()
     {
@@ -66,14 +65,12 @@ public partial class HudMenu : Control
 
         var head = new HBoxContainer();
         rv.AddChild(head);
-        var title = UiKit.Baslik(UiKit.Label(head, "MENÜ", UiTheme.FontLarge, HudArt.Gold));
+        var title = UiKit.Baslik(UiKit.Label(head, "Menü", UiTheme.FontLarge, HudArt.Gold));
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.VerticalAlignment = VerticalAlignment.Center;
         title.AddThemeConstantOverride("outline_size", 6);
         title.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
-        _close = new IconButton("kapat", "", 86);
-        _close.Pressed += Close;
-        head.AddChild(_close);
+        head.AddChild(new KapatDugmesi(Close));
 
         var sep = new ColorRect { Color = new Color(HudArt.Gold, 0.3f), CustomMinimumSize = new Vector2(0, 2), MouseFilter = MouseFilterEnum.Ignore };
         rv.AddChild(sep);

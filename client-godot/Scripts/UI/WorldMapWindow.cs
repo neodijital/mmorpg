@@ -71,9 +71,7 @@ public partial class WorldMapWindow : Control
         head.AddChild(hv);
         _title = UiKit.Baslik(UiKit.Label(hv, "", UiTheme.FontLarge, HudArt.Gold));
         _sub = UiKit.Label(hv, "", UiTheme.FontSmall - 4, UiTheme.TextDim);
-        var close = new IconButton("kapat", "", 86);
-        close.Pressed += Close;
-        head.AddChild(close);
+        head.AddChild(new KapatDugmesi(Close));
 
         _tabs = new VBoxContainer();
         _tabs.AddThemeConstantOverride("separation", 6);
