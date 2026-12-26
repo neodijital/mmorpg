@@ -77,33 +77,38 @@ type kuleHaftasi struct {
 
 // kuleRun: bir oyuncunun çıkışı.
 type kuleRun struct {
-	ev      *eventRun
-	p       *Player
-	inst    int32
-	level   int32
-	phase   int
-	until   time.Time // evrenin sonu
-	floor   int       // sürmekte olan (ya da az önce biten) kat
-	cleared int
-	mobs    []*Monster
-	boss    *Monster
-	boons   map[string]int
-	sira    []string // lütufların alınış sırası
-	guc     lutufGuc
-	options []string
-	hak     int // kalan yenileme
-	lanet   *gamedata.KuleLanet
-	yagmur  time.Time
-	basla   time.Time     // sürmekte olan katın başı
-	sure    time.Duration // dövüşülen toplam süre (bitmiş katlar)
-	kills   int
-	xp      int64
-	gold    float64
-	rekor   int // çıkıştan önceki
-	items   []gamedata.ItemCount
-	son     time.Time // son güncelleme
-	bildir  time.Time // son TowerState
-	closed  bool
+	ev         *eventRun
+	p          *Player
+	inst       int32
+	level      int32
+	phase      int
+	until      time.Time // evrenin sonu
+	floor      int       // sürmekte olan (ya da az önce biten) kat
+	cleared    int
+	mobs       []*Monster
+	boss       *Monster
+	boons      map[string]int
+	sira       []string // lütufların alınış sırası
+	guc        lutufGuc
+	options    []string
+	hak        int // kalan yenileme
+	lanet      *gamedata.KuleLanet
+	yagmur     time.Time
+	basla      time.Time     // sürmekte olan katın başı
+	sure       time.Duration // dövüşülen toplam süre (bitmiş katlar)
+	kills      int
+	xp         int64
+	gold       float64
+	rekor      int // çıkıştan önceki
+	items      []gamedata.ItemCount
+	son        time.Time // son güncelleme
+	bildir     time.Time // son TowerState
+	closed     bool
+	neden      string        // çıkışın neden bittiği
+	kopuk      time.Duration // bağlantı yokken ve dönünce yüklenirken beklenen toplam süre
+	kopmaEnCok time.Duration // kopma_sn
+	gun        string        // çıkışın başladığı oyun günü: gece yarısını geçse de o günün sandıkları sayılır
+	gunKat     int           // o günün en yüksek katı
 }
 
 func (w *World) kuleOf(p *Player) *kuleRun {
@@ -170,9 +175,9 @@ func (w *World) handleTowerEnter(p *Player) {
 }
 
 func (w *World) kuleBaslat(p *Player, inst int32, now time.Time) *kuleRun {
-	c := w.data.Kule
-	return &kuleRun{p: p, inst: inst, level: p.Level, boons: map[string]int{}, hak: c.Yenileme, lanet: w.kuleLaneti(now),
-		rekor: w.kuleProgress(p, now).EnIyi, son: now, until: now.Add(time.Duration(c.HazirlikSn) * time.Second)}
+	c, pr := w.data.Kule, w.kuleProgress(p, now)
+	return &kuleRun{gun: pr.Gun, gunKat: pr.GunKat, kopmaEnCok: time.Duration(c.KopmaSn) * time.Second, p: p, inst: inst, level: p.Level, boons: map[string]int{}, hak: c.Yenileme, lanet: w.kuleLaneti(now),
+		rekor: pr.EnIyi, son: now, until: now.Add(time.Duration(c.HazirlikSn) * time.Second)}
 }
 
 // kuleYeniden: sonuç ekranındaki "Yeniden çık". Oyuncu kulenin tepesinde kalır, harita yeniden yüklenmez.
@@ -252,9 +257,10 @@ func (w *World) updateKuleler(now time.Time) {
 	w.kuleler = kept
 }
 
-// kuleDurdu: oyuncunun bağlantısı koptu ya da haritası daha yükleniyor; kule bekler.
+// durdu: oyuncunun bağlantısı koptu ya da haritası daha yükleniyor; kule bekler. Bir çıkışta toplam kopma_sn kadar beklenir,
+// yoksa bağlantıyı kesip bekleme sürelerini doldurmak bir oyun yolu olurdu.
 func (k *kuleRun) durdu(now time.Time) bool {
-	return k.p.conn == nil && !k.p.linkdeadAt.IsZero() || k.p.loading(now)
+	return k.kopuk < k.kopmaEnCok && (k.p.conn == nil && !k.p.linkdeadAt.IsZero() || k.p.loading(now))
 }
 
 func (w *World) updateKule(k *kuleRun, now time.Time) {
@@ -274,6 +280,9 @@ func (w *World) updateKule(k *kuleRun, now time.Time) {
 		return
 	}
 	if k.durdu(now) && k.phase != kuleBitti {
+		if k.phase != kuleHazirlik { // kulenin ilk yüklenmesi sayılmaz
+			k.kopuk += gecen
+		}
 		k.until = k.until.Add(gecen)
 		k.basla = k.basla.Add(gecen)
 		k.yagmur = k.yagmur.Add(gecen)
@@ -335,15 +344,19 @@ func (w *World) kuleKat(k *kuleRun, now time.Time) {
 	k.yagmur = now.Add(sn(k.lanet.Ara))
 	k.guc.gunes = now.Add(2 * time.Second)
 	k.mobs, k.boss = nil, nil
+	pay := 1.0
+	if k.floor <= k.gunKat {
+		pay = c.TekrarPay
+	}
 	k.ev.monsters = nil // önceki katın cesetleri kendiliğinden silinir
 	if bekci {
-		k.boss = w.kuleDogur(k, kusak.Bekli, true, 0, c.BekciXP, c.BekciGold, now)
+		k.boss = w.kuleDogur(k, kusak.Bekli, true, 0, c.BekciXP*pay, c.BekciGold*pay, now)
 		k.mobs = append(k.mobs, k.boss)
 	} else {
 		n := min(c.Adet.Taban+(k.floor-1)/c.Adet.KatBasina, c.Adet.EnCok)
 		for i := range n {
 			def := kusak.Mobs[(i+k.floor)%len(kusak.Mobs)]
-			k.mobs = append(k.mobs, w.kuleDogur(k, def, false, float64(i)/float64(n), c.KatXP/float64(n), c.KatGold/float64(n), now))
+			k.mobs = append(k.mobs, w.kuleDogur(k, def, false, float64(i)/float64(n), c.KatXP*pay/float64(n), c.KatGold*pay/float64(n), now))
 		}
 	}
 	if d := k.guc.d(gamedata.LutufKalkan); d > 0 {
@@ -374,7 +387,7 @@ func (w *World) kuleDogur(k *kuleRun, def *gamedata.Monster, bekci bool, aci, xp
 	L := float64(k.level)
 	can, atk := c.Pay(k.level)
 	can *= math.Pow(1+c.CanArtis, float64(k.floor-1))
-	atk *= math.Pow(1+c.SaldiriArtis, float64(k.floor-1))
+	atk *= math.Pow(1+c.SaldiriArtis, float64(k.floor-1)) * c.SinifSaldiri[w.data.Classes[p.Class].Kod]
 	if k.lanet.Tur == gamedata.LanetZirh {
 		can *= 1 + k.lanet.Deger
 	}
@@ -426,7 +439,7 @@ func (w *World) kuleTemizlendi(k *kuleRun, now time.Time) {
 	yeni := k.cleared > pr.EnIyi
 	var items []gamedata.ItemCount
 	for _, o := range c.Gunluk {
-		if o.Kat == k.cleared && o.Kat > pr.GunKat {
+		if o.Kat == k.cleared && o.Kat > k.gunKat {
 			items = append(items, o.Items...)
 			w.sendNews(p, fmt.Sprintf("Bugünün %d. kat sandığı senin.", o.Kat))
 		}
@@ -446,7 +459,10 @@ func (w *World) kuleTemizlendi(k *kuleRun, now time.Time) {
 			}
 		}
 	}
-	pr.EnIyi, pr.GunKat = max(pr.EnIyi, k.cleared), max(pr.GunKat, k.cleared)
+	pr.EnIyi, k.gunKat = max(pr.EnIyi, k.cleared), max(k.gunKat, k.cleared)
+	if pr.Gun == k.gun { // gece yarısını geçen çıkış yeni günün hakkını harcamaz
+		pr.GunKat = max(pr.GunKat, k.cleared)
+	}
 	p.basarimEn(gamedata.OlcuKule, int64(k.cleared))
 	w.hedefSay(p, gamedata.HedefKule, 1)
 	if sec := int(k.sure.Seconds()); k.cleared > pr.HaftaKat || k.cleared == pr.HaftaKat && sec < pr.HaftaSn {
@@ -491,6 +507,7 @@ func (w *World) kuleBitir(k *kuleRun, neden string, now time.Time) {
 		return
 	}
 	p := k.p
+	k.neden = neden
 	k.phase, k.until = kuleBitti, now.Add(kuleSonSn*time.Second)
 	k.options = nil
 	for _, m := range k.mobs {

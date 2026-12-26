@@ -24,6 +24,28 @@ import (
 //
 // KULE_SIM_TEKRAR (varsayılan 4), KULE_SIM_SEVIYE (varsayılan 10,20,30,45,60), KULE_SIM_ARTI (varsayılan 3).
 
+// KULE_SIM_SECIM: iyi (kuleIyiSira) | +kod (o lütuf çıkınca hep alınır) | -kod (hiç alınmaz). KULE_SIM_DUR=5: o kat
+// temizlenince çıkar (kısa turlarla kazanç toplayan oyuncu). =kod: o lütfun hepsi baştan verilir.
+func kuleSec(k *kuleRun, politika string, rng *rand.Rand) string {
+	l := k.options
+	if kod := strings.TrimLeft(politika, "+-"); kod != politika && kod != "" {
+		if politika[0] == '+' && slices.Contains(l, kod) {
+			return kod
+		}
+		if politika[0] == '-' && len(l) > 1 {
+			l = slices.DeleteFunc(slices.Clone(l), func(o string) bool { return o == kod })
+		}
+	}
+	if politika == "iyi" {
+		for _, kod := range kuleIyiSira {
+			if slices.Contains(l, kod) {
+				return kod
+			}
+		}
+	}
+	return l[rng.IntN(len(l))]
+}
+
 // KULE_SIM_SECIM=iyi: rastgele yerine bu sırayla seçer (lütufları bilen oyuncu).
 var kuleIyiSira = []string{"son_nefes", "zincir", "gunes", "cam", "patlama", "ozsu", "keskin", "isik", "kabuk", "diken", "govde", "kritik", "dans", "carklar", "pinar"}
 
@@ -34,9 +56,10 @@ type kuleSonuc struct {
 	xp   int64
 	gold float64
 	son  string
+	why  string
 }
 
-func kuleKos(t *testing.T, lvl int32, plus int, b botBuild, tohum uint64) (r kuleSonuc) {
+func kuleKos(t *testing.T, lvl int32, plus int, b botBuild, tohum uint64, politika string) (r kuleSonuc) {
 	synctest.Test(t, func(t *testing.T) {
 		w := testWorld()
 		w.rng = rand.New(rand.NewPCG(tohum, 11))
@@ -61,6 +84,11 @@ func kuleKos(t *testing.T, lvl int32, plus int, b botBuild, tohum uint64) (r kul
 			return
 		}
 		p.loadingUntil = time.Time{}
+		if kod, ok := strings.CutPrefix(politika, "="); ok {
+			for range w.data.Kule.LutufByKod[kod].EnCok {
+				w.lutufAl(k, kod)
+			}
+		}
 		basla := time.Now()
 		for k.phase != kuleBitti {
 			time.Sleep(hireSimTick)
@@ -68,15 +96,11 @@ func kuleKos(t *testing.T, lvl int32, plus int, b botBuild, tohum uint64) (r kul
 			switch k.phase {
 			case kuleSecim: // iki saniyede seçer
 				if k.until.Sub(now) < time.Duration(w.data.Kule.SecimSn-2)*time.Second {
-					sec := k.options[w.rng.IntN(len(k.options))]
-					if os.Getenv("KULE_SIM_SECIM") == "iyi" {
-						for _, kod := range kuleIyiSira {
-							if slices.Contains(k.options, kod) {
-								sec = kod
-								break
-							}
-						}
+					if n, _ := strconv.Atoi(os.Getenv("KULE_SIM_DUR")); n > 0 && k.cleared >= n {
+						w.handleTowerLeave(p)
+						break
 					}
+					sec := kuleSec(k, politika, w.rng)
 					w.handleTowerChoose(p, &pb.TowerChooseRequest{Id: sec})
 				}
 			case kuleDovus:
@@ -84,7 +108,7 @@ func kuleKos(t *testing.T, lvl int32, plus int, b botBuild, tohum uint64) (r kul
 			}
 			w.doTick()
 		}
-		r = kuleSonuc{kat: k.cleared, sure: k.sure.Seconds(), hep: time.Since(basla).Seconds(), xp: k.xp, gold: k.gold}
+		r = kuleSonuc{kat: k.cleared, sure: k.sure.Seconds(), hep: time.Since(basla).Seconds(), xp: k.xp, gold: k.gold, why: k.neden}
 		if k.floor%gamedata.KuleKusakKat == 0 {
 			r.son = "bekçi"
 		}
@@ -162,7 +186,7 @@ func TestKuleSim(t *testing.T) {
 					defer wg.Done()
 					sem <- struct{}{}
 					defer func() { <-sem }()
-					r := kuleKos(t, lvl, plus, hireKindOf(tur).build, uint64(i+1))
+					r := kuleKos(t, lvl, plus, hireKindOf(tur).build, uint64(i+1), os.Getenv("KULE_SIM_SECIM"))
 					mu.Lock()
 					out[anahtar{lvl, tur}] = append(out[anahtar{lvl, tur}], r)
 					mu.Unlock()
@@ -185,10 +209,64 @@ func TestKuleSim(t *testing.T) {
 				xp += float64(r.xp)
 				gold += r.gold
 			}
+			if os.Getenv("KULE_SIM_NEDEN") != "" {
+				say := map[string]int{}
+				for _, r := range out[anahtar{lvl, tur}] {
+					say[r.why]++
+				}
+				fmt.Fprintf(&sb, " %v", say)
+			}
 			n := float64(len(out[anahtar{lvl, tur}]))
 			fmt.Fprintf(&sb, " | ort %.1f kat, %.1f dk, saatte seviyenin %%%.0f'i, %.0f yaratık Gold'u", kat/n, hep/n/60,
 				100*xp/hep*3600/float64(veri.XPNeeded(min(lvl, 59))), gold/hep*3600/gamedata.CanavarGold(lvl))
 		}
 		t.Log(sb.String())
+	}
+}
+
+// TestKuleLutufSim: bir lütfun hepsi baştan alınmış olsa ortalama kaç kat fazla çıkılır (öbür seçimler rastgele). Son
+// sütun: alış başına.
+//
+//	KULE_SIM=1 KULE_SIM_TEKRAR=12 go test -run TestKuleLutufSim -v ./internal/game
+func TestKuleLutufSim(t *testing.T) {
+	if os.Getenv("KULE_SIM") == "" {
+		t.Skip("KULE_SIM=1 ile çalışır (uzun)")
+	}
+	rep := 12
+	if n, err := strconv.Atoi(os.Getenv("KULE_SIM_TEKRAR")); err == nil {
+		rep = n
+	}
+	turler := []string{"savasci", "okcu", "buyucu", "saglikci"}
+	sem := make(chan struct{}, 4)
+	kos := func(politika string) (top [4]float64) {
+		var wg sync.WaitGroup
+		var mu sync.Mutex
+		for ti, tur := range turler {
+			for _, lvl := range []int32{25, 50} {
+				for i := range rep {
+					wg.Go(func() {
+						sem <- struct{}{}
+						defer func() { <-sem }()
+						r := kuleKos(t, lvl, 5, hireKindOf(tur).build, uint64(i+1), politika)
+						mu.Lock()
+						top[ti] += float64(r.kat) / float64(2*rep)
+						mu.Unlock()
+					})
+				}
+			}
+		}
+		wg.Wait()
+		return
+	}
+	bos := kos("")
+	t.Logf("lütufsuz başlangıç: %.1f", bos)
+	for _, l := range loadTestData().Kule.Lutuflar {
+		v := kos("=" + l.Kod)
+		sb, fark := "", 0.0
+		for ti, tur := range turler {
+			sb += fmt.Sprintf("  %s %+.1f", tur, v[ti]-bos[ti])
+			fark += (v[ti] - bos[ti]) / 4
+		}
+		t.Logf("%-10s %-8s x%d ort %+.1f kat |%s | alış başına %+.2f", l.Kod, l.Nadirlik, l.EnCok, fark, sb, fark/float64(l.EnCok))
 	}
 }
