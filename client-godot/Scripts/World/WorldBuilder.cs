@@ -43,6 +43,7 @@ public partial class WorldBuilder : Node3D
     public override void _Ready()
     {
         BuildEnvironment();
+        Nature.NoiseHazirla();
         var client = NetworkManager.Instance?.Client;
         if (client != null) client.OnGameData += YeniVeri;
 
