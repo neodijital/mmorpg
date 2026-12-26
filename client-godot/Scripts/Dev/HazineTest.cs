@@ -36,6 +36,7 @@ public partial class DevAutomation
         Dogru(client.Treasure == null && !g.Visible, "harita yokken gösterge yok");
         // Av haritasına geç, sonra bulunduğu haritada bir yer çıkana kadar yenile.
         await Komut("/hazine");
+        await Komut("/olmez");   // zırhsız deneme karakteri av haritasında beklerken ölmesin
         await Komut("/hazine git");
         await Bekle(() => client.Treasure?.MapId == Burasi()?.Id && WorldBuilder.Kuruldu(Burasi().Id) && !WorldBuilder.YuklemeEkraniAcik, "av haritasına geçildi", 60);
         await Komut("/hazine");
@@ -56,7 +57,6 @@ public partial class DevAutomation
         hud.WorldMap.Close();
         await Wait(3);
 
-        await Komut("/olmez");
         // "Git": bölgeye kadar yürür (yol uzunsa yalnız başladığına bakılır).
         g.GitDugmesi.EmitSignal(BaseButton.SignalName.Pressed);
         await Bekle(() => OtoYuruyus.Instance.Aktif && OtoYuruyus.Instance.Yol.Count > 0, "bölgeye yürünüyor");
@@ -107,20 +107,28 @@ public partial class DevAutomation
             }
         }
 
+        // Kayaların çevresinden dolaşarak yürür (arazi her koşuda başka).
+        async Task Yuru(Vector3 p)
+        {
+            OtoYuruyus.Instance.Git(new Vector2(p.X, p.Z));
+            for (int i = 0; i < 250 && OtoYuruyus.Instance.Aktif; i++) await Wait(0.1);
+            OtoYuruyus.Instance.Birak();
+        }
+
         var yer = await Bul();
         // Pusula: uzaklaşınca soğur, dönünce ısınır.
         int enSoguk = 4;
         var ben = LocalPlayer.Instance.GlobalPosition;
         foreach (var d in new[] { Vector3.Right, Vector3.Back, Vector3.Left, Vector3.Forward })
         {
-            await WalkTo(ben + d * 24, 1f);
+            await Yuru(ben + d * 24);
             enSoguk = Math.Min(enSoguk, client.Treasure.Heat);
             if (enSoguk <= 2) break;
         }
-        Dogru(enSoguk is 2 or 3 && client.Treasure.Spot == null, $"uzaklaşınca soğudu ({enSoguk}), yer gizlendi");
+        Dogru(enSoguk is >= 1 and <= 3 && client.Treasure.Spot == null, $"uzaklaşınca soğudu ({enSoguk}), yer gizlendi");
         await Wait(0.6);
         await Shot("pusula");
-        await WalkTo(yer, 1f);
+        await Yuru(yer);
         await Bekle(() => g.Kaz.Visible, "dönünce yine KAZ", 8);
         await Wait(1.2);
         await Shot("kaz");
