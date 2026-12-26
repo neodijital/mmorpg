@@ -390,8 +390,6 @@ func (f foe) fx() *effects {
 	return &f.p.fx
 }
 
-func (f foe) dead() bool { return f.ent().Dead }
-
 // foeByID, p'nin saldırabileceği hedef (yoksa boş foe).
 func (w *World) foeByID(p *Player, id uint32, now time.Time) foe {
 	if m := w.monsters[id]; m != nil && !m.Dead && m.inst == p.inst {

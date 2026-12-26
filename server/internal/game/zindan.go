@@ -408,9 +408,7 @@ func (w *World) zindanKazan(z *zindanRun, now time.Time) {
 	}
 	sure := fmt.Sprintf("%d:%02d", sec/60, sec%60)
 	w.log.Info("zindan bitti", "sure", sure, "kisi", len(ev.joined), "seviye", z.level, "tek", z.solo)
-	var names []string
 	for _, e := range ev.joined {
-		names = append(names, e.p.Name)
 		pr := w.zindanProgress(e.p, now)
 		if pr.EnIyi == 0 || sec < pr.EnIyi {
 			pr.EnIyi = sec

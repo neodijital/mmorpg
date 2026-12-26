@@ -9703,7 +9703,7 @@ namespace Mmo.Net.Proto {
     private string pose_ = "";
     /// <summary>
     /// Oyuncuda: süren hareketi (oturma, dans; EmoteDef.loop). Yürüyünce, vurunca ya da hasar alınca biter; istemci bunu
-    /// kendisi de keser, yalnız sonradan görenler için gelir. 0.273.0+
+    /// kendisi de keser, yalnız sonradan görenler için gelir. 0.274.0+
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -11593,7 +11593,7 @@ namespace Mmo.Net.Proto {
         = pb::FieldCodec.ForMessage(90, global::Mmo.Net.Proto.EmoteEvent.Parser);
     private readonly pbc::RepeatedField<global::Mmo.Net.Proto.EmoteEvent> emotes_ = new pbc::RepeatedField<global::Mmo.Net.Proto.EmoteEvent>();
     /// <summary>
-    /// bu tick'te başlayan hareketler (selam, dans...); istemci 0.273.0+
+    /// bu tick'te başlayan hareketler (selam, dans...); istemci 0.274.0+
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -18555,7 +18555,7 @@ namespace Mmo.Net.Proto {
     public const int TitleFieldNumber = 29;
     private string title_ = "";
     /// <summary>
-    /// kendi adımın altında görünen unvan (EntityInfo.title gibi); boş: yok. 0.273.0+
+    /// kendi adımın altında görünen unvan (EntityInfo.title gibi); boş: yok. 0.274.0+
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

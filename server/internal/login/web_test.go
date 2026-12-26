@@ -406,6 +406,18 @@ func TestWebAkis(t *testing.T) {
 	if ceza(g, hedef, "ban", "7g"); isler() != 3 {
 		t.Error("yönetici hesap kapatabilmeli")
 	}
+	// Hesabı kapatılan destek üyesinin panel yetkisi durur, ceza bitince döner.
+	for _, c := range []struct {
+		bitis string
+		kod   int
+	}{{"now() + interval '1 day'", 404}, {"now() - interval '1 day'", 200}} {
+		if _, err := pool.Exec(ctx, `UPDATE accounts SET banned_until = `+c.bitis+` WHERE id = $1`, bID); err != nil {
+			t.Fatal(err)
+		}
+		if k, _ := b.git("/ekip"); k != c.kod {
+			t.Errorf("kapalı destek hesabı (bitiş %s): panel %d, %d olmalı", c.bitis, k, c.kod)
+		}
+	}
 	if g.yolla("/ekip/talep/"+no, "yazi", "sonuçlandı", "is", "kapat"); true {
 		if _, x := a.yolla("/talep/"+no, "yazi", "hâlâ sürüyor"); !strings.Contains(x, "kapan") || strings.Contains(x, `satirli">hâlâ`) {
 			t.Error("kapanan talebe yazıldı")

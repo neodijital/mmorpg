@@ -2467,7 +2467,7 @@ type EntityInfo struct {
 	// yeniden gelir. İstemci 9+
 	Clan string `protobuf:"bytes,33,opt,name=clan,proto3" json:"clan,omitempty"`
 	// Oyuncuda: süren hareketi (oturma, dans; EmoteDef.loop). Yürüyünce, vurunca ya da hasar alınca biter; istemci bunu
-	// kendisi de keser, yalnız sonradan görenler için gelir. 0.273.0+
+	// kendisi de keser, yalnız sonradan görenler için gelir. 0.274.0+
 	Pose          string `protobuf:"bytes,35,opt,name=pose,proto3" json:"pose,omitempty"`
 	Team          int32  `protobuf:"varint,34,opt,name=team,proto3" json:"team,omitempty"` // Kale Savaşı'nda oyuncunun klanı (CastleTeam.id, 1..4; savaş dışında 0): aynı sayı dost, farklı sayı düşman
 	unknownFields protoimpl.UnknownFields
@@ -2920,7 +2920,7 @@ type WorldUpdate struct {
 	Areas         []*AreaCast            `protobuf:"bytes,7,rep,name=areas,proto3" json:"areas,omitempty"`                                 // bu tick'te yere atılan alan skill'leri (efekt için); istemci 0.51.0+
 	Arrows        []*ArrowShot           `protobuf:"bytes,8,rep,name=arrows,proto3" json:"arrows,omitempty"`                               // bu tick'te yaydan çıkan oklar (efekt için); istemci 0.75.0+
 	PackedMoves   *PackedMoves           `protobuf:"bytes,10,opt,name=packed_moves,json=packedMoves,proto3" json:"packed_moves,omitempty"` // moves'un sık gelen kısmı, sıkışık biçimde; istemci sürümü 14+
-	Emotes        []*EmoteEvent          `protobuf:"bytes,11,rep,name=emotes,proto3" json:"emotes,omitempty"`                              // bu tick'te başlayan hareketler (selam, dans...); istemci 0.273.0+
+	Emotes        []*EmoteEvent          `protobuf:"bytes,11,rep,name=emotes,proto3" json:"emotes,omitempty"`                              // bu tick'te başlayan hareketler (selam, dans...); istemci 0.274.0+
 	Casts         []*SkillCast           `protobuf:"bytes,9,rep,name=casts,proto3" json:"casts,omitempty"`                                 // bu tick'te başlayan skill'ler ve içilen iksirler (animasyon/efekt için); istemci 0.115.0+
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4423,7 +4423,7 @@ type PlayerState struct {
 	// Üstümdeki yavaşlatmaların toplamı (yüzde): 0 = yok, 40 = %40 yavaş, 100 = yürüyemez. İstemci yürüyüş hızını
 	// bu kadar düşürür. 0.173.0+
 	SlowPct       int32  `protobuf:"varint,28,opt,name=slow_pct,json=slowPct,proto3" json:"slow_pct,omitempty"`
-	Title         string `protobuf:"bytes,29,opt,name=title,proto3" json:"title,omitempty"` // kendi adımın altında görünen unvan (EntityInfo.title gibi); boş: yok. 0.273.0+
+	Title         string `protobuf:"bytes,29,opt,name=title,proto3" json:"title,omitempty"` // kendi adımın altında görünen unvan (EntityInfo.title gibi); boş: yok. 0.274.0+
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }

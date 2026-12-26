@@ -139,7 +139,7 @@ func TestOpenBox(t *testing.T) {
 	if p.gold < gold+pay(0)-50 || p.gold > gold+pay(1) {
 		t.Fatalf("Gold aralık dışında: %d", p.gold-gold)
 	}
-	// Çanta doluyken (kutunun açtığı tek yer iki eşyaya yetmez) kutu kaybolmamalı.
+	// Son kutunun boşalttığı tek yer iki eşyaya yetmez: biri çantaya girer, öteki teslimata yazılır, hiçbiri kaybolmaz.
 	w2 := testWorld()
 	q, _ := join(t, w2, 2, "Veli", h.X, h.Z+2)
 	q.inv.Add(w2.data, "bronz_kutu", 1)
@@ -148,8 +148,16 @@ func TestOpenBox(t *testing.T) {
 	}
 	w2.data.Boxes["bronz_kutu"].Icerik = []gamedata.BoxRoll{{Sans: 100, Items: []gamedata.ItemCount{{Item: "gumus_plaka_eldiven", Count: 1}}}, {Sans: 100, Items: []gamedata.ItemCount{{Item: "gumus_plaka_zirh", Count: 1}}}}
 	w2.handleUseItem(q, &pb.UseItemRequest{Slot: slotOf(q, "bronz_kutu")})
-	if q.inv.Count("bronz_kutu") != 1 {
-		t.Fatal("çanta doluyken kutu geri verilmeli")
+	teslim := map[string]int{}
+	for _, e := range w2.saver.order {
+		if e.op != nil {
+			for _, d := range e.op.Deliveries {
+				teslim[d.ItemID] += d.Count
+			}
+		}
+	}
+	if q.inv.Count("bronz_kutu") != 0 || teslim["gumus_plaka_zirh"] != 1 || len(teslim) != 1 {
+		t.Fatalf("kutu açılmalı, sığmayan zırh teslimata yazılmalı: %d kutu, teslimat %v", q.inv.Count("bronz_kutu"), teslim)
 	}
 }
 

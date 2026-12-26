@@ -1,0 +1,55 @@
+# Sunucu testleri: server/ değişen her PR'da kodu denetler ve bütün Go testlerini çalıştırır (~2-3 dk).
+# Bozuk sunucu kodu ya da hatalı veri dosyası (server/data) main'e birleşmeden görülsün diye.
+# PostgreSQL ve Redis de açılır; yoksa giriş, site ve kayıt testleri sessizce atlanır.
+name: Sunucu testleri
+
+on:
+  pull_request:
+    paths:
+      - "server/**"
+      - ".github/workflows/sunucu.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sunucu-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:   # yalnız bu denemenin geçici veritabanı
+          POSTGRES_USER: mmo
+          POSTGRES_PASSWORD: mmo
+          POSTGRES_DB: mmo_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U mmo -d mmo_test" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4   # testler istemcinin harita dosyalarını da okuyabilir: hepsi iner
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+
+      - name: Kod denetimi (go vet)
+        working-directory: server
+        run: go vet ./...
+
+      # -p 1: paketler aynı veritabanını kullanıyor, sırayla koşsunlar.
+      - name: Testler
+        working-directory: server
+        env:
+          MMO_TEST_DB: postgres://mmo:mmo@127.0.0.1:5432/mmo_test?sslmode=disable
+          MMO_TEST_REDIS: 127.0.0.1:6379
+        run: go test -p 1 ./...
