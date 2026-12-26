@@ -18,7 +18,7 @@ public partial class DevAutomation
         (Faction.First, CharacterClass.ClassWarrior, "guclenme", 0.71f, 0f, false, true),
         (Faction.First, CharacterClass.ClassRogue, "donus", 1.88f, 0f, false, true),
         (Faction.First, CharacterClass.ClassMage, "tek_el", 1.73f, 0f, false, true),
-        (Faction.First, CharacterClass.ClassPriest, "sifa", 1.70f, 0f, false, true),
+        (Faction.First, CharacterClass.ClassPriest, "", 0.5f, 0f, false, true),
         (Faction.Second, CharacterClass.ClassWarrior, "guclenme", 2.13f, 0f, false, false),
         (Faction.Second, CharacterClass.ClassRogue, "yay_dur", 0.42f, 0f, true, false),
         (Faction.Second, CharacterClass.ClassMage, "isinlanma", 1.73f, 0f, false, false),

@@ -25,6 +25,7 @@ SECENEK = dict((a[2:] + "=").split("=")[:2] for a in sys.argv[1:] if a.startswit
 KAYNAK, ASILLAR, CIKTI, *ADLAR = [a for a in sys.argv[1:] if not a.startswith("--")]
 BOY, ORNEK = int(SECENEK.get("boy", 1500)), int(SECENEK.get("ornek", 64))
 ASIL = {"kilic_dragonlord": "Blade", "yay_dragonlord": "Bow", "topuz_dragonlord": "Scepter", "asa_dragonlord": "Staff", "hancer_kor": "Fang"}
+YAKIN = {"mage": 0.014, "priest": 0.01}   # metre; Sağlıkçı'da daha uzağı asıl modelin yakasını da getirir
 # Karakterin kameraya dönüşü (derece) ve sınıfın arka ışığı.
 YON = {"insan_warrior": 14, "elf_warrior": 14, "insan_rogue": 0, "elf_rogue": 12, "insan_mage": 10, "elf_mage": 10, "insan_priest": 10, "elf_priest": 10}
 ARKA = {"warrior": (1.0, 0.30, 0.12), "rogue": (0.42, 0.85, 0.66), "mage": (0.30, 0.48, 1.0), "priest": (1.0, 0.72, 0.30)}
@@ -284,7 +285,7 @@ def asil_silah(ad, hedef):
 
 def asil_bas(sinif, konum, uv, ucgen):
     """Oyundaki başın yerine asıl modelin aynı yeri. Oyundaki örgü asıldan seyreltildiği için doku koordinatı aynıdır: köşeler
-    onunla eşlenir. Oyunda görünen yüzeye 1 cm'den yakın üçgenler kalır (kaskın içinde kalan saç oyunda başa çekilir, taşmaz)."""
+    onunla eşlenir. Oyunda görünen yüzeye YAKIN'dan yakın üçgenler kalır (kaskın içinde kalan saç oyunda başa çekilir, taşmaz)."""
     a = fbx_ac(sinif)
     if a is None:
         return None
@@ -329,7 +330,22 @@ def asil_bas(sinif, konum, uv, ucgen):
     yuzey = BVHTree.FromPolygons(konum.tolist(), ucgen.tolist())
     bm = bmesh.new()
     bm.from_mesh(o.data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if yuzey.find_nearest(v.co, 0.01)[0] is None], context="VERTS")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if yuzey.find_nearest(v.co, YAKIN[sinif])[0] is None], context="VERTS")
+    # Kesimden artan kopuk kırıntılar (kulak ve boyun çevresinde havada duran sivri parçalar) atılır.
+    kalan, kirinti = set(bm.verts), []
+    while kalan:
+        ada, sira = set(), [kalan.pop()]
+        while sira:
+            v = sira.pop()
+            ada.add(v)
+            for e in v.link_edges:
+                w = e.other_vert(v)
+                if w in kalan:
+                    kalan.discard(w)
+                    sira.append(w)
+        if len(ada) < 0.01 * len(bm.verts):
+            kirinti += ada
+    bmesh.ops.delete(bm, geom=kirinti, context="VERTS")
     bm.to_mesh(o.data)
     o.data.materials.clear()
     o.data.materials.append(asil_malzeme("bas", kl, ten=True))
@@ -359,6 +375,12 @@ def ciz(klasor, ad):
             o = asil_bas(kimlik.split("_")[1], konum, uv, ucgen)
             if o and kimlik == "insan_mage":
                 bogaz(konum, o).matrix_world = don
+            if o:   # asıl başın açık kaldığı yerleri (alın, boyun) 4 mm içeriden oyundaki baş kapatır
+                ic, d = mesh_kur("ic_bas", konum, uv, ucgen), p["doku"]
+                ic.data.materials.append(malzeme("ic_bas", d["albedo_tex"], d.get("normal_tex"), None, None, orm=d["orm_tex"], ten=True))
+                sis = ic.modifiers.new("ice", "DISPLACE")
+                sis.strength, sis.mid_level = -0.004, 0
+                ic.matrix_world = don
         if o is None:
             o = mesh_kur(p["ad"], konum, uv, ucgen)
             d = p["doku"]
