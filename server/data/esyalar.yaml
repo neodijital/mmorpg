@@ -700,8 +700,16 @@ esyalar:
   # (30 günlük olanı mağazada satılır: magaza.yaml; Yavuz isteği 23.12.2026).
   - { kod: warie_kaski_7, ad: Warie Kaskı (7 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: cark, model: kask_warie, renk: "#b98cff", aciklama: "Gerçek kaskının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 7 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
   - { kod: warie_zirhi_7, ad: Warie Zırhı (7 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: cark, model: zirh_warie, renk: "#b98cff", aciklama: "Gövdeyi, kolları ve ayakları kaplar, gerçek zırhının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 7 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
-  - { kod: warie_kaski_30, ad: Warie Kaskı (30 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: magaza, model: kask_warie, renk: "#b98cff", aciklama: "Gerçek kaskının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 30 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
-  - { kod: warie_zirhi_30, ad: Warie Zırhı (30 gün), tur: kostum, seviye: 1, nadir: true, bagli: true, kaynak: magaza, model: zirh_warie, renk: "#b98cff", aciklama: "Gövdeyi, kolları ve ayakları kaplar, gerçek zırhının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 30 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
+  - { kod: warie_kaski_30, ad: Warie Kaskı (30 gün), tur: kostum, seviye: 1, nadir: true, kaynak: magaza, model: kask_warie, renk: "#b98cff", aciklama: "Gerçek kaskının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 30 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
+  - { kod: warie_zirhi_30, ad: Warie Zırhı (30 gün), tur: kostum, seviye: 1, nadir: true, kaynak: magaza, model: zirh_warie, renk: "#b98cff", aciklama: "Gövdeyi, kolları ve ayakları kaplar, gerçek zırhının üstüne giyilir. İlk takışta seçtiğin bonus değişmez; 30 gün sürer. İstediğin an çıkarıp çantana koyabilirsin." }
+
+  # ---------------- Süreli binek ve yardımcı (mağaza; Yavuz kararı 26.12.2026) ----------------
+  # tur: sureli → çantada durur, "Kullan" denince süresi başlar. Süresi işleyen aynı binek/yardımcı varsa üstüne eklenir.
+  # Bağlı değiller: kullanılana kadar pazarda, takasta, postada el değiştirir (Yavuz, 26.12.2026). 30 günlük kostüm de öyle;
+  # takılınca (süresi başlayınca) karaktere bağlanır.
+  - { kod: isik_perisi_30,   ad: Işık Perisi (30 gün),   tur: sureli, yardimci: peri 30, nadir: true, kaynak: magaza, renk: "#9fe8ff", aciklama: "Kullanınca 30 günlük süresi başlar. Çağrılıyken 14 m içindeki sandıklarını senin yerine toplar." }
+  - { kod: doru_at_30,       ad: Doru At (30 gün),       tur: sureli, binek: at 30,  nadir: true, kaynak: magaza, renk: "#b5651d", aciklama: "Kullanınca 30 günlük süresi başlar. Yürüme hızının 1,6 katı." }
+  - { kod: kosucu_kartal_30, ad: Koşucu Kartal (30 gün), tur: sureli, binek: ayi 30, nadir: true, kaynak: magaza, renk: "#8b5a2b", aciklama: "Kullanınca 30 günlük süresi başlar. Yürüme hızının 1,5 katı." }
 
   # ---------------- Unutulmuş Mahzen: yalnız zindan ödülünden çıkan silah ve takılar (Yavuz isteği 25.12.2026) ----------------
   # Yavuz: "sadece bu zindana özel 5 sınıfa ait silah ... en güçlü silah olmasın ... bonusları farklı". Sayılar Claude

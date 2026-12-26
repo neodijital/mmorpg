@@ -132,6 +132,27 @@ func (d *Data) loadMounts(bad func(string, ...any)) {
 		parse("binek", g.Binek)
 		parse("yardimci", g.Yardimci)
 	}
+	for _, it := range d.ItemOrder {
+		kind, v := "binek", it.Binek
+		if it.Yardimci != "" {
+			kind, v = "yardimci", it.Yardimci
+		}
+		if it.Tur != "sureli" {
+			if v != "" {
+				bad("esyalar.yaml: %s: binek ve yardimci yalnız tur: sureli eşyada yazılır", it.Kod)
+			}
+			continue
+		}
+		if it.Binek != "" && it.Yardimci != "" {
+			bad("esyalar.yaml: %s: binek ve yardimci birlikte yazılamaz", it.Kod)
+		}
+		tr, err := m.parseTimed(kind, v)
+		if err != nil {
+			bad("esyalar.yaml: %s: %v", it.Kod, err)
+			continue
+		}
+		it.Timed = &tr
+	}
 }
 
 // parseTimed, "at 7" yazısını okur. kind: "binek" ya da "yardimci".

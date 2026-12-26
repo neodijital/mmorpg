@@ -91,19 +91,34 @@ func TestStoreBuyItemsAndTimed(t *testing.T) {
 	if len(p.pendingNotes) != 0 {
 		t.Fatalf("not hemen yazılmalı: %v", p.pendingNotes)
 	}
+	use := func(id string) {
+		t.Helper()
+		for i := range p.inv.Slots {
+			if p.inv.Slots[i].ID == id {
+				w.handleUseItem(p, &pb.UseItemRequest{Slot: int32(i)})
+				return
+			}
+		}
+		t.Fatal(id + " çantada yok")
+	}
 	now := time.Now()
 	buy(t, w, p, c, "peri_30")
+	if p.inv.Count("isik_perisi_30") != 1 || w.ownsCompanion(p, "peri") {
+		t.Fatal("peri çantaya gelmeli, süresi kullanınca başlamalı")
+	}
+	use("isik_perisi_30")
 	if d := w.timedUntil(p, timedComp, "peri", now).Sub(now); d < 720*time.Hour-time.Minute || d > 720*time.Hour+time.Minute {
 		t.Fatalf("peri 30 gün olmalı: %v", d)
 	}
 	buy(t, w, p, c, "peri_30")
-	if d := w.timedUntil(p, timedComp, "peri", now).Sub(now); d < 1440*time.Hour-time.Minute || d > 1440*time.Hour+time.Minute {
-		t.Fatalf("ikinci alış üstüne eklenmeli: %v", d)
+	use("isik_perisi_30")
+	if d := w.timedUntil(p, timedComp, "peri", now).Sub(now); p.inv.Count("isik_perisi_30") != 0 || d < 1440*time.Hour-time.Minute || d > 1440*time.Hour+time.Minute {
+		t.Fatalf("ikincisi üstüne eklenmeli: %v", d)
 	}
 	// Aynı teslimat sonraki girişte yeniden okunsa da ikinci kez verilmez.
-	w.applyDeliveries(p, []store.Delivery{{ID: f.next, ItemID: "yardimci:peri", Count: 30}})
-	if d := w.timedUntil(p, timedComp, "peri", now).Sub(now); d > 1441*time.Hour {
-		t.Fatalf("aynı teslimat iki kez verildi: %v", d)
+	w.applyDeliveries(p, []store.Delivery{{ID: f.next, ItemID: "isik_perisi_30", Count: 1}})
+	if n := p.inv.Count("isik_perisi_30"); n != 0 {
+		t.Fatalf("aynı teslimat iki kez verildi: %d", n)
 	}
 	if r := buy(t, w, p, c, "peri_30"); r.Result == pb.ResultCode_OK || r.BalanceKnown || f.balance != 280 {
 		t.Fatalf("para yetmeyince alınmamalı: %+v, %d", r, f.balance)
@@ -125,9 +140,10 @@ func TestStoreRefusals(t *testing.T) {
 		t.Fatalf("eski fiyatla alınmamalı: %+v", r)
 	}
 	p.progress.Yardimcilar = []string{"peri"}
-	if r := buy(t, w, p, c, "peri_30"); r.Result == pb.ResultCode_OK {
-		t.Fatal("kalıcı olarak sahip olunan alınmamalı")
+	if r := buy(t, w, p, c, "peri_30"); r.Result != pb.ResultCode_OK || p.inv.Count("isik_perisi_30") != 1 {
+		t.Fatalf("kalıcısı olan da pazarda satmak için alabilmeli: %+v", r)
 	}
+	f.balance, f.spent = 5000, 0
 	w.storeBusy[p.char.AccountID] = true
 	if r := buy(t, w, p, c, "can_sc_10"); r.Result != pb.ResultCode_ERR_COOLDOWN {
 		t.Fatalf("aynı anda iki alışveriş olmamalı: %+v", r)
@@ -206,5 +222,39 @@ func TestStorePurchase(t *testing.T) {
 	}
 	if r := do(errors.New("zaman aşımı")); !r.Retry {
 		t.Fatalf("geçici hatada yeniden denenmeli: %+v", r)
+	}
+}
+
+// GM kalıcı bineğine rağmen süreliyi alıp süresini dener; süre dolunca girişte kalıcısı geri gelir. Oyuncuda kalıcısı
+// varsa süreli eşya harcanmaz.
+func TestTimedItemPermanentOwner(t *testing.T) {
+	w, p, c, _ := storeWorld(t, 1000)
+	p.progress.Mounts = []string{"at"}
+	p.inv.Slots[0] = Slot{ID: "doru_at_30", Count: 1}
+	w.handleUseItem(p, &pb.UseItemRequest{Slot: 0})
+	if p.inv.Count("doru_at_30") != 1 || len(p.progress.Sureli) != 0 {
+		t.Fatal("kalıcısı olan oyuncunun eşyası harcanmamalı")
+	}
+	p.inv.Slots[0] = Slot{}
+	p.gm = true
+	w.applyGM(p)
+	if r := buy(t, w, p, c, "at_30"); r.Result != pb.ResultCode_OK || p.inv.Count("doru_at_30") != 1 {
+		t.Fatalf("GM alabilmeli: %+v", r)
+	}
+	for i := range p.inv.Slots {
+		if p.inv.Slots[i].ID == "doru_at_30" {
+			w.handleUseItem(p, &pb.UseItemRequest{Slot: int32(i)})
+		}
+	}
+	timed := func() int { return len(w.mountStateMsg(p, time.Now()).GetMountState().Timed) }
+	w.applyGM(p)
+	if !w.ownsMount(p, "at") || timed() != 1 || p.inv.Count("doru_at_30") != 0 {
+		t.Fatal("at süreli olmalı")
+	}
+	p.progress.Sureli["binek:at"] = 1
+	w.expireTimed(p, time.Now())
+	w.applyGM(p)
+	if !w.ownsMount(p, "at") || timed() != 0 {
+		t.Fatal("süre dolunca kalıcısı geri gelmeli")
 	}
 }

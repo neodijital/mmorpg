@@ -277,7 +277,8 @@ func costumeDef(d *gamedata.Data, it *gamedata.Item) *pb.CostumeDef {
 // boundMsg: karaktere bağlı eşya takasa, pazara ya da postaya konunca.
 const boundMsg = "Bu eşya karakterine bağlı: takas edilemez, satılamaz, postalanamaz."
 
-func (w *World) bound(id string) bool {
-	it := w.data.Items[id]
-	return it != nil && it.Bagli
+// bound: eşya karakterden çıkamaz mı. Süresi başlamış kostüm, eşyası bağlı olmasa da bağlıdır (el değiştirirse süresi sıfırlanırdı).
+func (w *World) bound(s Slot) bool {
+	it := w.data.Items[s.ID]
+	return s.Until > 0 || it != nil && it.Bagli
 }

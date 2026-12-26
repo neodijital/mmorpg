@@ -732,6 +732,7 @@ message ItemDef {
   bool bound = 34;          // karaktere bağlı: takas, pazar, posta ve satış yok (0.183.0+)
   CostumeDef costume = 35;  // yalnız type "kostum"
   repeated string bonus_texts = 36; // özel bonus satırları (zindan silah ve takıları; 0.267.0+)
+  TimedReward timed = 38;   // yalnız type "sureli": kullanınca süresi başlayan binek/yardımcı (0.300.0+)
 }
 
 message SkillDef {
@@ -1828,7 +1829,7 @@ message WheelSpinResponse {
 // Cevabı StoreState (aynı seq).
 message StoreInfoRequest {}
 
-// Mağaza parasıyla alınan ürün. İçinde ya eşyalar ya da süreli bir binek/yardımcı vardır.
+// Mağaza parasıyla alınan ürün; eşyalar çantaya girer.
 message StoreProduct {
   string id = 1;
   string name = 2;
@@ -1836,7 +1837,7 @@ message StoreProduct {
   int64 price = 4;
   string description = 5;
   repeated ItemStack items = 6;
-  TimedReward timed = 7;
+  TimedReward timed = 7;        // eşya kullanınca başlayan binek/yardımcıysa hangisi (vitrinde göstermek için)
   bool owned = 8;               // karakterde kalıcı olarak var, alınamaz
 }
 

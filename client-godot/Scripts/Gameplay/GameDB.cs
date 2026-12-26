@@ -395,6 +395,7 @@ public static class GameDB
             case "binek": return "Binek Mührü";
             case "sc": return "Buff Scroll";
             case "kostum": return "Kostüm";
+            case "sureli": return "Binek ve Yardımcı";
             default: return "Eşya";
         }
     }
@@ -537,7 +538,8 @@ public static class GameDB
         var def = Item(itemId)?.Costume;
         var until = System.DateTimeOffset.FromUnixTimeMilliseconds(expiresMs).ToLocalTime();
         return $"[color=#7ee07e]Seçilen bonus: {(def == null ? "" : CostumeBonusText(def, bonus))}[/color]\n" +
-               $"[color=#ffd27a]Son aktif: {UntilText(until)}[/color]";
+               $"[color=#ffd27a]Son aktif: {UntilText(until)}[/color]" +
+               (Item(itemId)?.Bound == false ? $"\n[color={Dim}]Süresi başladı: artık satılamaz, takas edilemez.[/color]" : "");
     }
 
     /// Çantada ya da bankada duran çıkarılmış kostümün bilgi satırları; başka eşyada null (kart kendi alt satırını yazar).

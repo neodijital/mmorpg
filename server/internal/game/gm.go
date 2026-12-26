@@ -47,13 +47,14 @@ func (w *World) applyGM(p *Player) {
 		w.recalc(p)
 		p.HP, p.MP = p.MaxHP, p.dv.MaxMP
 	}
-	for _, m := range w.data.Binek.Order {
-		if !slices.Contains(p.progress.Mounts, m.Kod) {
+	now := time.Now()
+	for _, m := range w.data.Binek.Order { // kullandığı süreli eşya işlerken kalıcısı verilmez: süre denenebilsin
+		if !slices.Contains(p.progress.Mounts, m.Kod) && w.timedUntil(p, timedMount, m.Kod, now).IsZero() {
 			p.progress.Mounts = append(p.progress.Mounts, m.Kod)
 		}
 	}
 	for _, c := range w.data.Binek.CompOrder {
-		if !slices.Contains(p.progress.Yardimcilar, c.Kod) {
+		if !slices.Contains(p.progress.Yardimcilar, c.Kod) && w.timedUntil(p, timedComp, c.Kod, now).IsZero() {
 			p.progress.Yardimcilar = append(p.progress.Yardimcilar, c.Kod)
 		}
 	}

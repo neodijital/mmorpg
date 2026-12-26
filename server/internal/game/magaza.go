@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
-	"strings"
 	"time"
 
 	"mmo/internal/gamedata"
@@ -108,7 +107,7 @@ func (w *World) handleStoreInfo(p *Player, seq uint32) {
 	})
 }
 
-// storeOwned: ürünün bineği/yardımcısı karakterde kalıcı olarak var.
+// storeOwned: ürünün bineği/yardımcısı karakterde kalıcı olarak var. Yine de alabilir (pazarda satmak için); ekran uyarır.
 func (w *World) storeOwned(p *Player, u *gamedata.ShopProduct) bool {
 	if u.Timed == nil {
 		return false
@@ -141,9 +140,6 @@ func (w *World) handleStoreBuy(p *Player, seq uint32, req *pb.StoreBuyRequest) {
 	case p.duel != nil:
 		fail(pb.ResultCode_ERR_BAD_REQUEST, "Düello maçında alışveriş yapılmaz.")
 		return
-	case w.storeOwned(p, u):
-		fail(pb.ResultCode_ERR_BAD_REQUEST, u.Ad+" zaten kalıcı olarak sende.")
-		return
 	case !p.inv.Space(w.data, u.Items):
 		fail(pb.ResultCode_ERR_INVENTORY_FULL, "Çantanda yer yok. Yer açıp tekrar dene.")
 		return
@@ -153,10 +149,6 @@ func (w *World) handleStoreBuy(p *Player, seq uint32, req *pb.StoreBuyRequest) {
 	for _, ic := range u.Items {
 		ds = append(ds, store.Delivery{CharacterID: charID, ItemID: ic.Item, Count: ic.Count, Reason: reason})
 		reason = "" // çok eşyalı üründe tek satır yazılır
-	}
-	if u.Timed != nil {
-		ds = []store.Delivery{{CharacterID: charID, ItemID: timedKey(u.Timed.Kind, u.Timed.ID), Count: u.Timed.Days,
-			Reason: fmt.Sprintf("Mağaza: %s, %d gün. Menü → Binek'ten çağır", u.Ad, u.Timed.Days)}}
 	}
 	type result struct {
 		balance int64
@@ -254,24 +246,37 @@ func (w *World) timedInfo(p *Player, tr gamedata.TimedReward) (name string, perm
 	return "", false, false
 }
 
-// timedDelivery: süreli binek/yardımcı teslimatı mı (item_id "binek:at", count gün). Eşya kodlarında ":" olmaz.
-func timedDelivery(d store.Delivery) (gamedata.TimedReward, bool) {
-	kind, id, ok := strings.Cut(d.ItemID, ":")
-	return gamedata.TimedReward{Kind: kind, ID: id, Days: d.Count}, ok
-}
-
-// addTimed, satın alınan süreyi ekler: süre hâlâ işliyorsa üstüne biner.
-func (w *World) addTimed(p *Player, tr gamedata.TimedReward, now time.Time) {
-	if _, _, ok := w.timedInfo(p, tr); !ok {
-		w.log.Error("teslimattaki binek/yardımcı yok", "oyuncu", p.Name, "tur", tr.Kind, "kod", tr.ID)
+// useTimedItem: çantadaki süreli binek/yardımcı kullanıldı; süresi şimdi başlar, zaten işliyorsa üstüne eklenir.
+func (w *World) useTimedItem(p *Player, slot int, it *gamedata.Item) {
+	tr, now := *it.Timed, time.Now()
+	name, permanent, ok := w.timedInfo(p, tr)
+	if !ok {
 		return
 	}
+	if permanent {
+		if !p.gm {
+			w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, name+" zaten kalıcı olarak sende. Bunu pazarda satabilirsin.")
+			return
+		}
+		// GM'in girişte aldığı kalıcı binek/peri yerini süreliye bırakır ki süre denenebilsin; dolunca girişte geri gelir (applyGM).
+		other := func(id string) bool { return id == tr.ID }
+		if tr.Kind == timedMount {
+			p.progress.Mounts = slices.DeleteFunc(p.progress.Mounts, other)
+		} else {
+			p.progress.Yardimcilar = slices.DeleteFunc(p.progress.Yardimcilar, other)
+		}
+	}
+	p.inv.Take(slot, 1)
+	p.invDirty, p.mountDirty = true, true
 	if p.progress.Sureli == nil {
 		p.progress.Sureli = map[string]int64{}
 	}
 	key := timedKey(tr.Kind, tr.ID)
 	p.progress.Sureli[key] = max(p.progress.Sureli[key], now.UnixMilli()) + int64(tr.Days)*24*time.Hour.Milliseconds()
-	p.mountDirty = true
+	w.sendSystem(p, fmt.Sprintf("%s %s'e kadar senin. Menü → Binek'ten çağırabilirsin.", name,
+		time.UnixMilli(p.progress.Sureli[key]).In(istanbul).Format("02.01.2006 15:04")))
+	w.log.Info("süreli eşya kullanıldı", "oyuncu", p.Name, "esya", it.Kod)
+	w.saveAsync(p)
 }
 
 // gmStore: /elmas 1000.

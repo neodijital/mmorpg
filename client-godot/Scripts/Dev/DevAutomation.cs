@@ -196,6 +196,7 @@ public partial class DevAutomation : Node
             if (a == "--tripo-silahlar") { await TripoWeaponLineup(); return; }
             if (a == "--yaylar") { await BowLineup(); return; }
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
+            if (a == "--sureli-ikon") { await SureliIkon(); return; }   // MagazaTest.cs
             if (a == "--zirh-ikon") { await ArmorIcons(); return; }
             if (a == "--skill-animasyon") { await SkillAnimTest(); return; }
             if (a == "--kalabalik-efekt") { await KalabalikEfektTest(); return; }   // KalabalikEfektTest.cs

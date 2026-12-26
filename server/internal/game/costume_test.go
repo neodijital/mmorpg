@@ -188,3 +188,21 @@ func TestCostumeRemoveKeepsBonus(t *testing.T) {
 		t.Fatal("süresi dolan çıkarılmış kostüm çantadan ve bankadan silinmeli, takılmamış olan kalmalı")
 	}
 }
+
+// 30 günlük kostüm takılana kadar satılır; süresi başlayınca bağlanır (yoksa el değiştirince süresi sıfırlanırdı).
+func TestStartedCostumeBound(t *testing.T) {
+	w, p := costumePlayer(t, 60)
+	if w.bound(Slot{ID: "warie_zirhi_30", Count: 1}) || w.bound(Slot{ID: "doru_at_30", Count: 1}) {
+		t.Fatal("kullanılmamış mağaza eşyası bağlı olmamalı")
+	}
+	p.inv.Slots[0] = Slot{ID: "warie_zirhi_30", Count: 1}
+	offer := []tradeOffer{{slot: 0, id: "warie_zirhi_30", count: 1}}
+	if !offerValid(p.inv, offer) {
+		t.Fatal("kullanılmamış kostüm takas edilebilmeli")
+	}
+	w.useCostume(p, 0, w.data.Items["warie_zirhi_30"], "can")
+	w.handleCostumeRemove(p, &pb.CostumeRemoveRequest{Slot: pb.EquipSlot_EQUIP_COSTUME_ARMOR})
+	if p.inv.Slots[0].Until == 0 || !w.bound(p.inv.Slots[0]) || offerValid(p.inv, offer) {
+		t.Fatalf("süresi başlamış kostüm el değiştirmemeli: %+v", p.inv.Slots[0])
+	}
+}

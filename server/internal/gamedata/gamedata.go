@@ -1339,6 +1339,11 @@ type Item struct {
 	// Ozel: zindan eşyalarının kendine özgü bonusları, yüzde (ozel_bonus.go).
 	Ozel OzelBonus `yaml:"ozel"`
 
+	// Binek / Yardimci: tur "sureli" eşya kullanılınca süresi başlayan binek ya da yardımcı ("at 30": 30 gün). Timed'a çevrilir.
+	Binek    string       `yaml:"binek"`
+	Yardimci string       `yaml:"yardimci"`
+	Timed    *TimedReward `yaml:"-"`
+
 	Slot    pb.EquipSlot        `yaml:"-"`
 	Classes []pb.CharacterClass `yaml:"-"`
 }
@@ -1695,7 +1700,7 @@ func SlotsFor(s pb.EquipSlot) []pb.EquipSlot {
 }
 
 // ItemTypes, geçerli eşya türleri.
-var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "kutu", "binek", "sc", "diger", "kostum"}
+var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "kutu", "binek", "sc", "diger", "kostum", "sureli"}
 
 func readYAML(dir, name string, out any) error {
 	path := filepath.Join(dir, name)
