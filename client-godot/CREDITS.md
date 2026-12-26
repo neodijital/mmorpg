@@ -41,6 +41,16 @@ Kaynak: [game-icons.net](https://game-icons.net), `@iconify-json/game-icons` npm
 | Simgeler/arayuz/kilit.svg | [padlock](https://game-icons.net/1x1/lorc/padlock.html) | [Lorc](http://lorcblog.blogspot.com) | Kilitli yuva |
 | Simgeler/arayuz/yetenek.svg | [spell-book](https://game-icons.net/1x1/delapouite/spell-book.html) | [Delapouite](https://delapouite.com) | Yetenekler |
 | Simgeler/arayuz/kilic.svg | [broadsword](https://game-icons.net/1x1/lorc/broadsword.html) | [Lorc](http://lorcblog.blogspot.com) | Saldır düğmesi |
+| Simgeler/arayuz/st_saldiri.svg | [crossed-swords](https://game-icons.net/1x1/lorc/crossed-swords.html) | [Lorc](http://lorcblog.blogspot.com) | Saldırı değeri |
+| Simgeler/arayuz/st_defans.svg | [checked-shield](https://game-icons.net/1x1/lorc/checked-shield.html) | [Lorc](http://lorcblog.blogspot.com) | Defans değeri |
+| Simgeler/arayuz/st_can.svg | [hearts](https://game-icons.net/1x1/skoll/hearts.html) | Skoll (game-icons.net) | Can değeri |
+| Simgeler/arayuz/st_mana.svg | [water-drop](https://game-icons.net/1x1/sbed/water-drop.html) | [sbed](http://opengameart.org/content/95-game-icons) | Mana değeri |
+| Simgeler/arayuz/st_kritik.svg | [bullseye](https://game-icons.net/1x1/skoll/bullseye.html) | Skoll (game-icons.net) | Kritik değeri |
+| Simgeler/arayuz/st_sifa.svg | [healing](https://game-icons.net/1x1/delapouite/healing.html) | [Delapouite](https://delapouite.com) | Şifa gücü |
+| Simgeler/arayuz/st_guc.svg | [biceps](https://game-icons.net/1x1/delapouite/biceps.html) | [Delapouite](https://delapouite.com) | Güç |
+| Simgeler/arayuz/st_cev.svg | [sprint](https://game-icons.net/1x1/lorc/sprint.html) | [Lorc](http://lorcblog.blogspot.com) | Çeviklik |
+| Simgeler/arayuz/st_zeka.svg | [spell-book](https://game-icons.net/1x1/delapouite/spell-book.html) | [Delapouite](https://delapouite.com) | Zekâ |
+| Simgeler/arayuz/st_day.svg | [breastplate](https://game-icons.net/1x1/lorc/breastplate.html) | [Lorc](http://lorcblog.blogspot.com) | Dayanıklılık |
 
 ## Skill ve buff simgeleri
 
