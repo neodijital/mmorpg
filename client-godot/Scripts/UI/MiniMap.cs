@@ -596,6 +596,11 @@ public partial class MiniMap : Control
         _title.AddThemeConstantOverride("outline_size", 5);
         _title.AddThemeColorOverride("font_outline_color", Colors.Black);
         _title.AddThemeColorOverride("font_color", new Color(1f, 0.93f, 0.78f));
+        AddChild(new SaatRozeti { Name = "Saat", Position = new Vector2(7, 7) });
+        // Karda okunsun: yer adının arkası koyu.
+        var alt = new StyleBoxFlat { BgColor = new Color(0.02f, 0.025f, 0.04f, 0.6f) };
+        alt.SetCornerRadiusAll(10);
+        _title.AddThemeStyleboxOverride("normal", alt);
         AddChild(_title);
         _title.AnchorTop = 1; _title.AnchorBottom = 1; _title.AnchorRight = 1;
         _title.OffsetTop = -32;

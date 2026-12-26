@@ -103,6 +103,7 @@ public partial class DevAutomation
             }
             if (m == null) throw new Exception("yürüyünce canavar bulunamadı");
             OtoYuruyus.Instance.Birak();
+            GetViewport().Disable3D = Array.IndexOf(args, "--hizli") >= 0;
             PlayerCombat.Instance.Select(m);
             GetViewport().Disable3D = false;
             await Wait(1.0);
@@ -179,6 +180,7 @@ public partial class DevAutomation
         await Bak("menu", h.ToggleMenu, h, h.ToggleMenu);
         await Bak("harita", h.ToggleWorldMap, h, h.ToggleWorldMap);
         await Bak("harita_yerler", h.WorldMap.OpenYerler, h.WorldMap, h.ToggleWorldMap);
+        await Bak("harita_canavar", () => { h.WorldMap.OpenYerler(); h.WorldMap.ListeSec(true); }, h.WorldMap, h.ToggleWorldMap);
         await Bak("harita_yakin", () => { h.WorldMap.OpenYerler(); h.WorldMap.YakinDene(); }, h.WorldMap, h.ToggleWorldMap);
         for (int i = 0; i < h.Rehber.KonuSayisi; i++)
         {
@@ -200,6 +202,31 @@ public partial class DevAutomation
             GD.Print("[OTO-TEST] stat farkı: " + h.StatFark.Gorunen);
             await Wait(0.8);
             await Shot("stat_farki");
+        }
+        // Kırda dövüş anı ve ölüm ekranı (yavaştır: yalnız adı verilince).
+        if (bolum != null && Array.IndexOf(bolum, "savas") >= 0)
+        {
+            // Yol boyunca 3B çizilmez (bulutta kare bir saniye sürüyor), dövüşte açılır.
+            GetViewport().Disable3D = true;
+            OtoYuruyus.Instance.CanavaraGit("yaban_domuzu", 0, "deneme");
+            for (int i = 0; i < 700 && PlayerCombat.Instance?.EnYakinTur("yaban_domuzu", 10f) == null; i++) await Wait(0.1);
+            OtoYuruyus.Instance.Birak();
+            GetViewport().Disable3D = Array.IndexOf(args, "--hizli") >= 0;
+            PlayerCombat.Instance.SelectNearestEnemy();
+            await Wait(0.3);
+            await Shot("savas_hedef");
+            PlayerCombat.Instance.AttackButton();
+            for (int i = 0; i < 4; i++) { await Wait(0.9); await Shot("savas_" + i); }
+        }
+        if (bolum != null && Array.IndexOf(bolum, "olum") >= 0)
+        {
+            h.DevOlum(new DeathRecap { Killer = "Gri Kurt", KillerLevel = 4, Seconds = 10, Total = 184, Damage =
+            {
+                new DeathDamage { Source = "Gri Kurt", Amount = 132, Hits = 6 }, new DeathDamage { Source = "Yaban Domuzu", Amount = 52, Hits = 3 },
+            } });
+            await Wait(0.4);
+            await Shot("olum");
+            h.DevOlum(null);
         }
         await Bak("canta", h.Inventory.Open, h.Inventory);
         if (Array.IndexOf(args, "--dolu") >= 0)
