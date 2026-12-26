@@ -1,0 +1,117 @@
+# Önceden görünen büyük saldırılar (26.12.2026, Claude önerisi): boss ve bekçi vurmadan önce yerde kırmızı alan belirir;
+# alan dolunca içinde kalan vurulur, kaçan vurulmaz. Kod: server/internal/game/uyari.go, çizim: istemci YerUyari.cs.
+#
+# Denge: boss hazırlanırken normal vuruş yapmaz. "hasar" o sırada kaçan normal vuruşların toplamına yakındır: hiç kaçmayan
+# oyuncu eskisi kadar hasar yer, kaçan daha az. Mevcut boss zorluğu artmasın diye böyle (ölçüm: BOSS_SIM, ZINDAN_SIM).
+# Sersemletme ve dondurma hazırlığı keser. Harita bosslarında alan bütün grubu birden vurduğu için pay daha düşüktür.
+#
+# canavar: canavarlar.yaml kodu.
+#   ara: iki büyük saldırı arasında en az bu kadar saniye.  ilk: dövüş başladıktan sonra ilki.
+#   saldirilar: sırayla döner.
+#     sekil: daire (yaricap) | koni (yaricap, aci) | cizgi (yaricap: boy, en) | halka (yaricap, ic: ortadaki güvenli daire)
+#     yer: hedef (hedefin durduğu yer) | kendi (boss'un çevresi / önü)
+#     hazirlik: dolma süresi (sn).  hasar: normal vuruşun kaç katı.
+#     adet, arayla: art arda gelen alan sayısı ve aralarındaki süre (yer: hedef ise her biri hedefin o anki yerine).
+#     etki: vurulana (yavas, kok; effects.go'daki adlar), etki_sn, etki_oran.
+#     renk: kor | buz | zehir | golge | gunes (istemcideki renk)
+
+saldirilar:
+  # ---- Bölge bekçileri ----
+  haydut_reisi:
+    ara: 9
+    ilk: 4
+    liste:
+      - { ad: "Balta Savurması", sekil: koni, yer: kendi, yaricap: 7, aci: 110, hazirlik: 1.5, hasar: 1.4, renk: kor }
+      - { ad: "Taş Yağmuru", sekil: daire, yer: hedef, yaricap: 3.2, hazirlik: 1.4, hasar: 0.7, adet: 3, arayla: 0.7, renk: kor }
+  goblin_krali:
+    ara: 9
+    ilk: 4
+    liste:
+      - { ad: "Topuz Darbesi", sekil: daire, yer: hedef, yaricap: 4, hazirlik: 1.5, hasar: 1.4, renk: zehir }
+      - { ad: "Kral Turu", sekil: daire, yer: kendi, yaricap: 6.5, hazirlik: 1.8, hasar: 1.5, renk: zehir }
+  sis_cadisi:
+    ara: 9
+    ilk: 4
+    liste:
+      - { ad: "Sis Kazanı", sekil: daire, yer: hedef, yaricap: 3.4, hazirlik: 1.4, hasar: 0.7, adet: 3, arayla: 0.8, renk: buz, etki: yavas, etki_sn: 2, etki_oran: -0.3 }
+      - { ad: "Sis Halkası", sekil: halka, yer: kendi, yaricap: 13, ic: 4.5, hazirlik: 2.0, hasar: 1.5, renk: buz }
+  ork_savas_beyi:
+    ara: 9
+    ilk: 4
+    liste:
+      - { ad: "Yer Yaran", sekil: cizgi, yer: kendi, yaricap: 14, en: 4, hazirlik: 1.4, hasar: 1.4, renk: kor }
+      - { ad: "Savaş Çemberi", sekil: daire, yer: kendi, yaricap: 7, hazirlik: 1.8, hasar: 1.5, renk: kor }
+  lanetli_ustabasi:
+    ara: 9
+    ilk: 4
+    liste:
+      - { ad: "Örs Vuruşu", sekil: daire, yer: hedef, yaricap: 4, hazirlik: 1.4, hasar: 1.4, renk: kor }
+      - { ad: "Kızgın Kalıp", sekil: halka, yer: kendi, yaricap: 12, ic: 4.5, hazirlik: 2.0, hasar: 1.5, renk: kor }
+  kor_lordu:
+    ara: 9
+    ilk: 4
+    liste:
+      - { ad: "Kor Yağmuru", sekil: daire, yer: hedef, yaricap: 3.4, hazirlik: 1.3, hasar: 0.6, adet: 4, arayla: 0.6, renk: kor }
+      - { ad: "Alev Nefesi", sekil: koni, yer: kendi, yaricap: 13, aci: 70, hazirlik: 1.6, hasar: 1.5, renk: kor }
+  lav_devi:
+    ara: 9
+    ilk: 4
+    liste:
+      - { ad: "Lav Çatlağı", sekil: cizgi, yer: kendi, yaricap: 16, en: 4.5, hazirlik: 1.5, hasar: 1.5, renk: kor }
+      - { ad: "Dev Adımı", sekil: daire, yer: kendi, yaricap: 7.5, hazirlik: 1.8, hasar: 1.6, renk: kor }
+  kor_bekcisi:
+    ara: 8.5
+    ilk: 4
+    liste:
+      - { ad: "Mühür Işını", sekil: cizgi, yer: kendi, yaricap: 18, en: 4, hazirlik: 1.4, hasar: 1.4, renk: gunes }
+      - { ad: "Kor Yağmuru", sekil: daire, yer: hedef, yaricap: 3.4, hazirlik: 1.3, hasar: 0.6, adet: 4, arayla: 0.6, renk: kor }
+      - { ad: "Kırık Güneş", sekil: halka, yer: kendi, yaricap: 14, ic: 4.5, hazirlik: 2.0, hasar: 1.6, renk: gunes }
+
+  # ---- Zindan ----
+  mezar_krali:
+    ara: 9
+    ilk: 5
+    liste:
+      - { ad: "Kralın Hükmü", sekil: koni, yer: kendi, yaricap: 9, aci: 100, hazirlik: 1.7, hasar: 1.3, renk: buz }
+      - { ad: "Mezar Elleri", sekil: daire, yer: hedef, yaricap: 3.2, hazirlik: 1.4, hasar: 0.6, adet: 3, arayla: 0.8, renk: golge }
+      - { ad: "Ölüm Halkası", sekil: halka, yer: kendi, yaricap: 14, ic: 5, hazirlik: 2.1, hasar: 1.4, renk: buz }
+
+  # ---- Harita bossları ----
+  demir_tulpar:
+    ara: 10
+    ilk: 5
+    liste:
+      - { ad: "Nal Fırtınası", sekil: cizgi, yer: kendi, yaricap: 14, en: 5, hazirlik: 1.6, hasar: 0.7, renk: kor }
+      - { ad: "Şaha Kalkış", sekil: daire, yer: kendi, yaricap: 7, hazirlik: 1.8, hasar: 0.7, renk: kor }
+  sahmeran:
+    ara: 10
+    ilk: 5
+    liste:
+      - { ad: "Zehir Tükürüğü", sekil: daire, yer: hedef, yaricap: 3.5, hazirlik: 1.5, hasar: 0.35, adet: 3, arayla: 0.8, renk: zehir }
+      - { ad: "Kuyruk Halkası", sekil: halka, yer: kendi, yaricap: 13, ic: 5, hazirlik: 2.1, hasar: 0.7, renk: zehir }
+  tepegoz:
+    ara: 10
+    ilk: 5
+    liste:
+      - { ad: "Kaya Fırlatma", sekil: daire, yer: hedef, yaricap: 4.5, hazirlik: 1.7, hasar: 0.45, renk: kor }
+      - { ad: "Yer Sarsıntısı", sekil: daire, yer: kendi, yaricap: 8.5, hazirlik: 2.0, hasar: 0.45, renk: kor }
+      - { ad: "Kör Öfke", sekil: koni, yer: kendi, yaricap: 12, aci: 90, hazirlik: 1.8, hasar: 0.45, renk: kor }
+  kara_cam_kolosu:
+    ara: 10
+    ilk: 5
+    liste:
+      - { ad: "Cam Kıymıkları", sekil: daire, yer: hedef, yaricap: 3.5, hazirlik: 1.5, hasar: 0.3, adet: 3, arayla: 0.7, renk: golge }
+      - { ad: "Kırılan Duvar", sekil: cizgi, yer: kendi, yaricap: 16, en: 6, hazirlik: 1.8, hasar: 0.7, renk: golge }
+  lav_titani:
+    ara: 10
+    ilk: 5
+    liste:
+      - { ad: "Lav Çatlağı", sekil: cizgi, yer: kendi, yaricap: 18, en: 6, hazirlik: 1.8, hasar: 0.7, renk: kor }
+      - { ad: "Magma Halkası", sekil: halka, yer: kendi, yaricap: 15, ic: 6, hazirlik: 2.2, hasar: 0.7, renk: kor }
+  kul_ejderi:
+    ara: 9
+    ilk: 5
+    liste:
+      - { ad: "Ejder Nefesi", sekil: koni, yer: kendi, yaricap: 17, aci: 80, hazirlik: 1.9, hasar: 0.7, renk: kor }
+      - { ad: "Kül Yağmuru", sekil: daire, yer: hedef, yaricap: 4, hazirlik: 1.5, hasar: 0.3, adet: 4, arayla: 0.7, renk: kor }
+      - { ad: "Kanat Halkası", sekil: halka, yer: kendi, yaricap: 16, ic: 6.5, hazirlik: 2.2, hasar: 0.7, renk: kor }

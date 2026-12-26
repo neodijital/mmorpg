@@ -910,6 +910,10 @@ func (w *World) botIdleGoal(p *Player, h *gamedata.Harita) {
 // botMove: goal'e doğru bir tick'lik adım atar (gerekirse araziyi dolaşan yol hesaplar).
 func (w *World) botMove(p *Player, now time.Time, dt float32) {
 	b := p.bot
+	if x, z, ok := w.kacis(p, now); ok { // boss'un kırmızı alanından çık
+		b.goal = &[2]float32{x, z}
+		b.path, b.pathGoal, b.pathAt = [][2]float32{{x, z}}, *b.goal, now
+	}
 	if b.goal == nil || p.fx.rooted(now) {
 		if p.Moving {
 			w.handleMove(p, &pb.MoveRequest{Position: &pb.Vec2{X: p.X, Z: p.Z}, Yaw: p.Yaw})

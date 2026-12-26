@@ -176,6 +176,7 @@ public partial class WorldBuilder
         if (m.Model != null) Ekle("res://Harita/" + m.Model.Name + ".glb");
         if (m.Id == KaleSahnesi.MapId) Ekle("res://Harita/savas_kapisi.glb");
         if (ZindanSahnesi.Mi(m.Id)) foreach (var yol in ZindanSahnesi.Dosyalar()) Ekle(yol);
+        else if (KuleSahnesi.Mi(m.Id)) foreach (var yol in KuleSahnesi.Dosyalar()) Ekle(yol);
         else foreach (var yol in Nature.Dosyalar(Nature.ThemeFor(m.Id, GameDB.ParseColor(m.GroundColor, new Color(0.27f, 0.42f, 0.21f))))) Ekle(yol);
         foreach (var sp in m.Spawns) Ekle(MonsterView.Dosya(sp.MonsterId));
 

@@ -335,6 +335,9 @@ func (w *World) hitAt(p *Player, sk *gamedata.Skill, cx, cz float32, now time.Ti
 		}
 	})
 	for _, f := range hits {
+		if f.ent().Dead {
+			continue // kulede önceki vuruşun patlaması öldürdü
+		}
 		w.skillHit(p, sk, f, now)
 	}
 }

@@ -16,8 +16,9 @@ type ZindanPay struct {
 }
 
 // Pay: bu seviyede yaratık canı ve saldırısı kaçla çarpılır (tablo boşsa 1).
-func (z *Zindan) Pay(level int32) (hp, atk float64) {
-	t := z.SeviyePay
+func (z *Zindan) Pay(level int32) (hp, atk float64) { return seviyePayi(z.SeviyePay, level) }
+
+func seviyePayi(t []ZindanPay, level int32) (hp, atk float64) {
 	if len(t) == 0 {
 		return 1, 1
 	}
@@ -153,7 +154,7 @@ func (d *Data) loadZindan(bad func(string, ...any)) {
 			bad(f + "seviye_pay: seviyeler artan, can ve saldiri 0'dan büyük olmalı")
 		}
 	}
-	c.Items, c.FastItems = d.zindanOdul(c.Odul, bad), d.zindanOdul(c.HizliOdul, bad)
+	c.Items, c.FastItems = d.odulListesi("zindan.yaml", c.Odul, bad), d.odulListesi("zindan.yaml", c.HizliOdul, bad)
 	d.zindanGanimet(&c.Ganimet, bad)
 	n := len(c.Odalar)
 	if n < 3 || len(c.Kapilar) != n-1 {
@@ -212,7 +213,7 @@ func (d *Data) loadZindan(bad func(string, ...any)) {
 			h.Engeller = append(h.Engeller, [4]float32{k.X, k.Z, k.Engel, k.Engel})
 		}
 	}
-	h.Engeller = append(h.Engeller, c.duvarKutulari(h.Size)...)
+	h.Engeller = append(h.Engeller, duvarKutulari(h.Size, c.acikAlan)...)
 	c.Event = &Event{Kod: "zindan", Ad: c.Ad, Aciklama: c.Aciklama, Harita: c.Harita, Tur: "zindan", SureDk: c.SureDk,
 		MinSeviye: c.MinSeviye, Map: h}
 }
@@ -236,9 +237,9 @@ func (c *Zindan) acikAlan(x, z float32) bool {
 	return false
 }
 
-// duvarKutulari: oda ve koridorların dışında kalan her yer, 2 m'lik karelerin satırlarından birleştirilmiş kutular
+// duvarKutulari: açık alanın (oda ve koridorların) dışında kalan her yer, 2 m'lik karelerin satırlarından birleştirilmiş kutular
 // ([x, z, yarı en, yarı boy]; kenarları kareye biraz içeriden oturur ki komşu açık kareyi kapatmasın).
-func (c *Zindan) duvarKutulari(size float32) [][4]float32 {
+func duvarKutulari(size float32, acikAlan func(x, z float32) bool) [][4]float32 {
 	type serit struct{ x0, x1, z0, z1 int }
 	n := int(size) / zindanKare
 	acik := map[[2]int]*serit{} // önceki satırda biten kutular: aynı x aralığı sürüyorsa uzar
@@ -246,12 +247,12 @@ func (c *Zindan) duvarKutulari(size float32) [][4]float32 {
 	for j := range n {
 		yeni := map[[2]int]*serit{}
 		for i := 0; i < n; {
-			if c.acikAlan(float32(i*zindanKare+1), float32(j*zindanKare+1)) {
+			if acikAlan(float32(i*zindanKare+1), float32(j*zindanKare+1)) {
 				i++
 				continue
 			}
 			i0 := i
-			for i < n && !c.acikAlan(float32(i*zindanKare+1), float32(j*zindanKare+1)) {
+			for i < n && !acikAlan(float32(i*zindanKare+1), float32(j*zindanKare+1)) {
 				i++
 			}
 			k := [2]int{i0, i}
@@ -274,19 +275,20 @@ func (c *Zindan) duvarKutulari(size float32) [][4]float32 {
 	return out
 }
 
-func (d *Data) zindanOdul(list []string, bad func(string, ...any)) []ItemCount {
+// odulListesi: "gumus_kutu x2" biçimindeki ödül satırlarını okur.
+func (d *Data) odulListesi(dosya string, list []string, bad func(string, ...any)) []ItemCount {
 	var out []ItemCount
 	for _, s := range list {
 		ic := ItemCount{Item: strings.TrimSpace(s), Count: 1}
 		if a, b, ok := strings.Cut(ic.Item, " x"); ok {
 			ic.Item = a
 			if n, err := fmt.Sscanf(b, "%d", &ic.Count); err != nil || n != 1 || ic.Count < 1 {
-				bad("zindan.yaml: ödül %q anlaşılmadı (örnek: gumus_kutu x2)", s)
+				bad("%s: ödül %q anlaşılmadı (örnek: gumus_kutu x2)", dosya, s)
 				continue
 			}
 		}
 		if d.Items[ic.Item] == nil {
-			bad("zindan.yaml: ödül %q esyalar.yaml'da yok", ic.Item)
+			bad("%s: ödül %q esyalar.yaml'da yok", dosya, ic.Item)
 			continue
 		}
 		out = append(out, ic)

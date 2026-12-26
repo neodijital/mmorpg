@@ -31,7 +31,7 @@
 <main id="icerik">{{template "govde" .}}</main>
 <footer class="alt">
   <div class="kap">
-    <div><h2>Oyun</h2><a href="/indir">Oyunu indir</a><a href="/siniflar">Sınıflar</a><a href="/dunya">Dünya ve yaratıklar</a><a href="/esyalar">Eşyalar</a>{{if .Zindan}}<a href="/zindan">Zindan ve ödülleri</a>{{end}}<a href="/hikaye">Hikâye</a></div>
+    <div><h2>Oyun</h2><a href="/indir">Oyunu indir</a><a href="/siniflar">Sınıflar</a><a href="/dunya">Dünya ve yaratıklar</a><a href="/esyalar">Eşyalar</a>{{if .Zindan}}<a href="/zindan">Zindan ve ödülleri</a>{{end}}{{if .Kule}}<a href="/kule">Nöbet Kulesi</a>{{end}}<a href="/hikaye">Hikâye</a></div>
     <div><h2>Topluluk</h2><a href="/haberler">Haberler</a><a href="/etkinlikler">Etkinlikler</a><a href="/siralama">Sıralama</a>{{range .Bilgi.Topluluk}}<a href="{{.Adres}}" rel="noopener">{{.Ad}}</a>{{end}}</div>
     <div><h2>Hesap</h2><a href="/kayit">Hesap aç</a><a href="/giris">Giriş yap</a><a href="/sifre">Şifremi unuttum</a><a href="/hesap-silme">Hesabını silme</a></div>
     <div><h2>Destek</h2><a href="/destek">Sık sorulanlar</a><a href="/talepler">Destek taleplerim</a><a href="/kurallar">Oyun kuralları</a><a href="/gizlilik">Gizlilik ve kişisel veriler</a></div>
@@ -41,7 +41,7 @@
 </body>
 </html>{{end}}
 
-{{define "menu"}}{{$y := .Yol}}{{$z := .Zindan}}{{range liste (liste "/haberler" "Haberler") (liste "/siniflar" "Sınıflar") (liste "/dunya" "Dünya") (liste "/esyalar" "Eşyalar") (liste "/zindan" "Zindan") (liste "/hikaye" "Hikâye") (liste "/etkinlikler" "Etkinlikler") (liste "/siralama" "Sıralama") (liste "/destek" "Destek")}}{{if or $z (ne (index . 0) "/zindan")}}<a href="{{index . 0}}"{{if eq $y (index . 0)}} aria-current="page"{{end}}>{{index . 1}}</a>{{end}}{{end}}{{end}}
+{{define "menu"}}{{$y := .Yol}}{{$z := .Zindan}}{{$k := .Kule}}{{range liste (liste "/haberler" "Haberler") (liste "/siniflar" "Sınıflar") (liste "/dunya" "Dünya") (liste "/esyalar" "Eşyalar") (liste "/zindan" "Zindan") (liste "/kule" "Kule") (liste "/hikaye" "Hikâye") (liste "/etkinlikler" "Etkinlikler") (liste "/siralama" "Sıralama") (liste "/destek" "Destek")}}{{if and (or $z (ne (index . 0) "/zindan")) (or $k (ne (index . 0) "/kule"))}}<a href="{{index . 0}}"{{if eq $y (index . 0)}} aria-current="page"{{end}}>{{index . 1}}</a>{{end}}{{end}}{{end}}
 
 {{define "bildirim"}}{{with .Hata}}<p class="bildirim hata" role="alert">{{.}}</p>{{end}}{{with .Tamam}}<p class="bildirim" role="status">{{.}}</p>{{end}}{{end}}
 

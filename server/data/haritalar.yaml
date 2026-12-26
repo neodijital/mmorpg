@@ -442,3 +442,28 @@ haritalar:
       cukur: 0
       tohum: 125
       yolsuz: true
+
+  # Nöbet Kulesi (kule.yaml): tek kişilik, her katta güçlenen dövüş. Geçidi yok: Etkinlikler → Nöbet Kulesi'nden girilir, her
+  # oyuncu ayrı bir örnekte oynar. Yürünen yer haritanın ortasındaki taş dairedir (kule.yaml → yaricap); dışı bulut denizidir,
+  # istemcide KuleSahnesi.cs çizer.
+  - kod: kule
+    id: 13
+    ad: Nöbet Kulesi
+    seviye: "10-60"
+    giris: [128, 128]
+    boyut: 256
+    zemin: "#c9bfae"
+    agac: ""
+    kaya: "#4a4a50"
+    sis: "#8fa2c4"
+    sik: 0
+    arazi:
+      engebe: 0
+      dag: 0
+      dag_kalinlik: 0
+      tepe: 0
+      ic_dag: 0
+      yayla: 0
+      cukur: 0
+      tohum: 131
+      yolsuz: true

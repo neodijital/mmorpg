@@ -142,6 +142,8 @@ form .dugme{margin-top:20px}form .dugmeler{margin:0}form .not{margin:16px 0 0}
 .mahzen{--mahzen:#6fe3bf;background:linear-gradient(180deg,#0f1322,#10302f)}.mahzen b{color:var(--mahzen)}
 .ganimet{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:34px 40px;margin-top:34px}.ganimet article{display:grid;grid-template-columns:96px 1fr;gap:20px;align-items:start}.ganimet h3{font-size:24px;margin-bottom:.15em}.ganimet p{margin-bottom:.6em}.ganimet p b{display:block}
 .ganimet ul{list-style:none;margin:0;padding:0}.ganimet li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid #2b5350}.ganimet li span{white-space:nowrap;color:var(--soluk)}
+.defter.besli{grid-template-columns:repeat(5,1fr);gap:26px 18px}.genis-resim{width:100%;height:auto;aspect-ratio:20/9;object-fit:cover;border-radius:8px}
+.mahzen.gunes{--mahzen:#ffcf7a;background:linear-gradient(180deg,#0f1322,#4a2a14)}.lutuf{list-style:none;margin:0;padding:0!important}.lutuf li{padding:10px 0;border-top:1px solid #6b4a2c}.lutuf i{font-style:normal;font-size:15px;color:#ff9d6b}dl.dar{margin:0}dl.dar div{grid-template-columns:4.2em 1fr}
 .kutular{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}.kutular .kutu{margin:0}.kutular img{margin-bottom:12px}.kutular ul{margin:0;padding-left:1.1em}.kutular li{margin-bottom:.3em}
 
 .suz{display:grid;grid-template-columns:minmax(0,320px) minmax(0,220px) minmax(0,200px) auto;justify-content:start;align-items:end;gap:14px;margin:26px 0 18px}.suz label{margin-top:0}.suz .dugme{margin:0}
@@ -153,7 +155,7 @@ form .dugme{margin-top:20px}form .dugmeler{margin:0}form .not{margin:16px 0 0}
 .arti th,.arti td{padding:4px 12px;text-align:center;border:0;color:var(--yazi);font-weight:500}.arti thead th{color:var(--altin);font-weight:700;border-bottom:1px solid var(--cizgi)}.arti tr>:first-child{text-align:left;padding-left:0;color:var(--soluk);white-space:nowrap}
 @media(max-width:1180px){.menu{gap:14px;font-size:16px}}
 @media(max-width:1020px){
-.defter.alti{grid-template-columns:repeat(3,1fr)}.menu{display:none}.mobil{display:block}.mobil summary{list-style:none;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}.mobil summary::-webkit-details-marker{display:none}
+.defter.alti,.defter.besli{grid-template-columns:repeat(3,1fr)}.menu{display:none}.mobil{display:block}.mobil summary{list-style:none;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}.mobil summary::-webkit-details-marker{display:none}
 .mobil i,.mobil i::before,.mobil i::after{content:"";display:block;width:24px;height:3px;border-radius:2px;background:#fff}.mobil i{position:relative}.mobil i::before,.mobil i::after{position:absolute;top:-8px}.mobil i::after{top:8px}
 .mobil nav{position:absolute;top:68px;right:0;left:0;background:var(--gece2);border-bottom:1px solid var(--cizgi);padding:8px 20px 16px;display:grid}.mobil nav a{padding:12px 0;font-size:20px;border-bottom:1px solid var(--cizgi)}
 .takvim{grid-template-columns:repeat(2,1fr)}.takvim div{min-height:0}.takvim div:last-child{grid-column:1/-1}
@@ -170,7 +172,7 @@ body{font-size:17px}.giris,.sahne p,.kapak p{font-size:18px}
 .iki,.iki.ters,.izgara,.sinif .kap,.olaylar article{grid-template-columns:minmax(0,1fr)}.sinif:nth-of-type(odd) .ikili{order:0}
 .alt .kap:first-child{grid-template-columns:1fr 1fr}
 .defter{grid-template-columns:1fr 1fr;gap:22px 14px}.bolumler{grid-template-columns:1fr}
-.defter.alti{grid-template-columns:1fr 1fr}.odalar,.ganimet{grid-template-columns:minmax(0,1fr)}.odalar li{padding-bottom:4px}
+.defter.alti,.defter.besli{grid-template-columns:1fr 1fr}.odalar,.ganimet{grid-template-columns:minmax(0,1fr)}.odalar li{padding-bottom:4px}
 .suz{grid-template-columns:1fr 1fr}.suz div:first-child,.suz .dugme{grid-column:1/-1}
 .esyalar>li{grid-template-columns:56px minmax(0,1fr);gap:8px 14px}.esyalar img,.esyalar>li>i{width:56px;height:56px}.esyalar .oz,.esyalar .yer,.arti{grid-column:2}.arti.uzun{grid-column:1/-1;font-size:15px}.arti.uzun th,.arti.uzun td{padding-inline:0}.arti.uzun tr>:first-child{width:3.8em}
 dl div{grid-template-columns:7.5em 1fr}.yetenek{column-gap:16px}

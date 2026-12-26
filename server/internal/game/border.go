@@ -239,13 +239,13 @@ func (w *World) setRaceBonus(b raceBonus) {
 	w.saver.Market(&store.MarketOp{WorldState: []store.WorldKV{{Key: worldKeyBorderBonus, Value: v}}})
 }
 
-// xpWithBonus: Sınır Savaşı'nı kazanan ırkın canavar XP'si bonuslu.
+// xpWithBonus: Sınır Savaşı'nı kazanan ırkın canavar XP'si bonuslu; dinlenme payı varsa o da eklenir (hedef.go).
 func (w *World) xpWithBonus(p *Player, xp int64, now time.Time) int64 {
 	b := w.raceBonus
-	if b.Rate <= 0 || int32(p.Faction) != b.Faction || !now.Before(b.Until) {
-		return xp
+	if b.Rate > 0 && int32(p.Faction) == b.Faction && now.Before(b.Until) {
+		xp = int64(math.Round(float64(xp) * (1 + b.Rate)))
 	}
-	return int64(math.Round(float64(xp) * (1 + b.Rate)))
+	return xp + w.dinlenmeXP(p, xp)
 }
 
 // LoadWorldState, açılışta kalıcı dünya durumunu (Sınır Savaşı bonusu, PvP unvanları, boss saatleri) yükler (Run'dan önce).
@@ -254,6 +254,7 @@ func (w *World) LoadWorldState(kv map[string][]byte) {
 		_ = json.Unmarshal(v, &w.raceBonus)
 	}
 	w.loadPvPAwards(kv)
+	w.loadKule(kv)
 	w.loadDuel(kv)
 	w.loadCastle(kv)
 	w.loadBossPlans(kv, time.Now())

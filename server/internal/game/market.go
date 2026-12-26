@@ -43,6 +43,7 @@ func (w *World) snapshot(p *Player) *store.Character {
 	p.flushPlayTime(time.Now())
 	p.char.Inventory, p.char.Equipment = p.inv.MarshalDB()
 	if p.progress != nil {
+		p.progress.Cikis = time.Now().Unix()
 		p.char.Progress = p.progress.marshal()
 	}
 	if s := p.duelSaved; s != nil { // Düello maçındayken maçtan önceki yeri ve canı kaydedilir

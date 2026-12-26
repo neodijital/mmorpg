@@ -145,6 +145,16 @@ namespace Mmo.Net
         public event Action<CastleState> OnCastleState;
         public event Action<CastleInfo> OnCastleInfo;
         public event Action<DungeonInfo> OnDungeonInfo;
+        /// Nöbet Kulesi (0.281.0): içerideyken saniyede bir gelen durum (dışarıdayken null), lütuf seçimi, sonuç ve pencere bilgisi.
+        public TowerState Tower { get; private set; }
+        public bool InTower => Tower != null;
+        public event Action<TowerState> OnTowerState;
+        public event Action<TowerInfo> OnTowerInfo;
+        public event Action<TowerChoice> OnTowerChoice;
+        public event Action<TowerResult> OnTowerResult;
+        /// Haftalık hedefler; sekme açılınca istenir (AskWeekly), o zamana dek null.
+        public WeeklyGoals Weekly { get; private set; }
+        public event Action<WeeklyGoals> OnWeekly;
         public event Action<CastleResult> OnCastleResult;
         public CastleOwner CastleOwner { get; private set; }
         public event Action<CastleOwner> OnCastleOwner;
@@ -382,6 +392,8 @@ namespace Mmo.Net
             Rewards = null;
             Beasts = null;
             Achievements = null;
+            Tower = null;
+            Weekly = null;
             Mounts = null;
             Sold = null;   // geri alma listesi önceki oturumundu
             _karakter = characterId;
@@ -500,6 +512,13 @@ namespace Mmo.Net
         // ---- Klan Kale Savaşı ----
         public void DungeonInfoReq() => SendGame(new Envelope { DungeonInfoReq = new DungeonInfoRequest() });
         public void DungeonEnter() => SendGame(new Envelope { DungeonEnterReq = new DungeonEnterRequest() });
+        public void TowerInfoReq() => SendGame(new Envelope { TowerInfoReq = new TowerInfoRequest() });
+        public void TowerEnter() => SendGame(new Envelope { TowerEnterReq = new TowerEnterRequest() });
+        public void TowerLeave() => SendGame(new Envelope { TowerLeaveReq = new TowerLeaveRequest() });
+        public void TowerChoose(string id) => SendGame(new Envelope { TowerChooseReq = new TowerChooseRequest { Id = id } });
+        public void TowerReroll() => SendGame(new Envelope { TowerChooseReq = new TowerChooseRequest { Reroll = true } });
+        public void AskWeekly() => SendGame(new Envelope { WeeklyGoalsReq = new WeeklyGoalsRequest() });
+        public void ClaimWeekly(string id) => SendGame(new Envelope { WeeklyGoalClaimReq = new WeeklyGoalClaimRequest { Id = id } });
         public void DungeonLeave() => SendGame(new Envelope { DungeonLeaveReq = new DungeonLeaveRequest() });
         public void CastleInfoReq() => SendGame(new Envelope { CastleInfoReq = new CastleInfoRequest() });
         public void CastleRegister() => SendGame(new Envelope { CastleRegisterReq = new CastleRegisterRequest() });
@@ -798,6 +817,17 @@ namespace Mmo.Net
                 case Envelope.PayloadOneofCase.CastleState:
                     Castle = env.CastleState.Active ? env.CastleState : null;
                     Raise(OnCastleState, Castle);
+                    break;
+                case Envelope.PayloadOneofCase.TowerState:
+                    Tower = env.TowerState.Active ? env.TowerState : null;
+                    Raise(OnTowerState, Tower);
+                    break;
+                case Envelope.PayloadOneofCase.TowerInfo: Raise(OnTowerInfo, env.TowerInfo); break;
+                case Envelope.PayloadOneofCase.TowerChoice: Raise(OnTowerChoice, env.TowerChoice); break;
+                case Envelope.PayloadOneofCase.TowerResult: Raise(OnTowerResult, env.TowerResult); break;
+                case Envelope.PayloadOneofCase.WeeklyGoals:
+                    Weekly = env.WeeklyGoals;
+                    Raise(OnWeekly, Weekly);
                     break;
                 case Envelope.PayloadOneofCase.DungeonInfo: Raise(OnDungeonInfo, env.DungeonInfo); break;
                 case Envelope.PayloadOneofCase.CastleInfo: Raise(OnCastleInfo, env.CastleInfo); break;
