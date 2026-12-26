@@ -831,7 +831,7 @@ public partial class HudScreen : UiScreen
         if (Smith.Visible && me != null) Smith.GoldChanged(me.Gold);
         if (Bank.Visible && !(PlayerCombat.Instance?.NearNpc("bankaci") ?? true)) Bank.Close();
         if (Treasury.Visible && !(PlayerCombat.Instance?.NearNpc("hazinedar") ?? true)) Treasury.Close();
-        if (Pvp.Visible && !(PlayerCombat.Instance?.NearNpc("pvp_tuccar") ?? true)) Pvp.Close();
+        if (Pvp.Visible && !Pvp.Ornek && !(PlayerCombat.Instance?.NearNpc("pvp_tuccar") ?? true)) Pvp.Close();
         if (Gates.Visible && !Gates.Ornek && !(PlayerCombat.Instance?.NearNpc(GateView.TypeId) ?? true)) Gates.Close();
         if (Kahya.Visible && !(PlayerCombat.Instance?.NearNpc("kahya") ?? true)) Kahya.Close();
         Quests.CheckNear();

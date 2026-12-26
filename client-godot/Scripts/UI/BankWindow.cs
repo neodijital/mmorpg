@@ -168,6 +168,7 @@ public partial class BankWindow : GameWindow
 
     public BankWindow() : base("Banka", new Vector2(1640, 900))
     {
+        Kisi("bankaci");
         TitleLabel.Text = "Banka · hesabındaki bütün karakterlerin ortak bankası";
         UiKit.Label(Body, "Basılı tut ve sürükle: bankaya koy, çantaya al ya da yerini değiştir. Başka sayfaya taşımak için eşyayı sayfa numarasının üstünde beklet. Dokun: eşyayı gör.",
             UiTheme.FontSmall, UiTheme.TextDim).AutowrapMode = TextServer.AutowrapMode.WordSmart;
