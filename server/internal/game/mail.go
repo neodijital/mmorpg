@@ -185,7 +185,7 @@ func (w *World) checkMail(p *Player, req *pb.MailSendRequest) string {
 		if it.Count < 0 || int(it.Count) > p.inv.Slots[it.Slot].Count {
 			return "Postaya konan eşyanın adedi yanlış."
 		}
-		if w.bound(p.inv.Slots[it.Slot].ID) {
+		if w.bound(p.inv.Slots[it.Slot]) {
 			return boundMsg
 		}
 		if p.inv.Slots[it.Slot].Lock {

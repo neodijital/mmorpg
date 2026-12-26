@@ -428,3 +428,15 @@ func TestTradeChatOnlyMarketMap(t *testing.T) {
 		t.Fatalf("başka haritadan yazılan iletilmemeli: %q", got)
 	}
 }
+
+// Mağazadan alınan süreli binek kullanılmadan pazara konur (Yavuz, 26.12.2026).
+func TestMarketTimedItem(t *testing.T) {
+	w := testWorld()
+	pz := w.data.Genel.Sehir.Hazinedar
+	seller, _ := join(t, w, 1, "Satici", pz.X+1, pz.Z)
+	seller.inv.Add(w.data, "doru_at_30", 1)
+	w.handleMarketList(seller, 7, &pb.MarketListRequest{Slot: slotOf(seller, "doru_at_30"), Count: 1, Price: 1000})
+	if len(w.market) != 1 || seller.inv.Count("doru_at_30") != 0 {
+		t.Fatal("süreli binek pazara konabilmeli")
+	}
+}

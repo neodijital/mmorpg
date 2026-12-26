@@ -211,7 +211,7 @@ func (w *World) handleTradeOffer(p *Player, req *pb.TradeSetOffer) {
 			w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, "O yuva boş.")
 			return
 		}
-		if w.bound(st.ID) {
+		if w.bound(st) {
 			w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, boundMsg)
 			return
 		}
@@ -275,7 +275,7 @@ func offerValid(inv *Inventory, offers []tradeOffer) bool {
 			return false
 		}
 		s := inv.Slots[o.slot]
-		if s.ID != o.id || s.Plus != o.plus || s.Count < o.count || s.Wear > 0 || s.Lock {
+		if s.ID != o.id || s.Plus != o.plus || s.Count < o.count || s.Wear > 0 || s.Until > 0 || s.Lock {
 			return false
 		}
 	}

@@ -1036,7 +1036,21 @@ type Upgrade struct {
 	UcretOrani      float64       `yaml:"ucret_orani"`
 	DuyuruEsigi     int           `yaml:"duyuru_esigi"`
 	KorumaTilsimi   string        `yaml:"koruma_tilsimi"` // eşya kodu (kurgu 10.7); boşsa tılsım kullanılmaz
+	TilsimGaranti   int           `yaml:"tilsim_garanti"` // tılsımla bu artıya kadar (dahil) kesin başarı
+	TilsimEkSans    []int32       `yaml:"tilsim_ek_sans"` // tılsımın her artıda başarı şansına eklediği puan
 	Kademeler       []UpgradeTier `yaml:"kademeler"`
+}
+
+// Chance, eşyayı target artısına çıkarmanın başarı şansı (yüzde); charm: Koruma Tılsımı takılı.
+func (u *Upgrade) Chance(target int, charm bool) int32 {
+	if target < u.YanmaBaslangici || (charm && target <= u.TilsimGaranti) {
+		return 100
+	}
+	c := u.Basari[target-1]
+	if charm {
+		c += u.TilsimEkSans[target-1]
+	}
+	return min(c, 100)
 }
 
 type monstersFile struct {
@@ -1338,6 +1352,11 @@ type Item struct {
 	Bagli bool `yaml:"bagli"`
 	// Ozel: zindan eşyalarının kendine özgü bonusları, yüzde (ozel_bonus.go).
 	Ozel OzelBonus `yaml:"ozel"`
+
+	// Binek / Yardimci: tur "sureli" eşya kullanılınca süresi başlayan binek ya da yardımcı ("at 30": 30 gün). Timed'a çevrilir.
+	Binek    string       `yaml:"binek"`
+	Yardimci string       `yaml:"yardimci"`
+	Timed    *TimedReward `yaml:"-"`
 
 	Slot    pb.EquipSlot        `yaml:"-"`
 	Classes []pb.CharacterClass `yaml:"-"`
@@ -1695,7 +1714,7 @@ func SlotsFor(s pb.EquipSlot) []pb.EquipSlot {
 }
 
 // ItemTypes, geçerli eşya türleri.
-var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "kutu", "binek", "sc", "diger", "kostum"}
+var ItemTypes = []string{"iksir", "silah", "zirh", "kask", "eldiven", "cizme", "yuzuk", "kupe", "kemer", "kolye", "parsomen", "kutu", "sc", "diger", "kostum", "sureli"}
 
 func readYAML(dir, name string, out any) error {
 	path := filepath.Join(dir, name)
@@ -2921,6 +2940,17 @@ func (d *Data) validateUpgrade(bad func(string, ...any)) {
 		}
 	}
 	if u.KorumaTilsimi != "" {
+		if len(u.TilsimEkSans) != u.EnYuksek {
+			bad("yukseltme.yaml: tilsim_ek_sans listesinde tam %d sayı olmalı (her artı için bir tane)", u.EnYuksek)
+		}
+		for i, k := range u.TilsimEkSans {
+			if k < 0 || k > 100 {
+				bad("yukseltme.yaml: tilsim_ek_sans listesinin %d. sayısı 0 ile 100 arasında olmalı", i+1)
+			}
+		}
+		if u.TilsimGaranti < 0 || u.TilsimGaranti > u.EnYuksek {
+			bad("yukseltme.yaml: tilsim_garanti 0 ile %d arasında olmalı", u.EnYuksek)
+		}
 		if it := d.Items[u.KorumaTilsimi]; it == nil {
 			bad("yukseltme.yaml: koruma_tilsimi %q esyalar.yaml'da yok", u.KorumaTilsimi)
 		} else if it.Fiyat != 0 || it.Dukkanda {

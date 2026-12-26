@@ -500,7 +500,7 @@ func (w *World) hireFollow(p, o *Player) {
 	b := p.bot
 	if p.Mount != o.Mount {
 		if o.Mount != "" {
-			p.progress.Mounts = []string{o.Mount}
+			p.progress.Sureli = map[string]int64{timedKey(timedMount, o.Mount): time.Now().Add(48 * time.Hour).UnixMilli()}
 		}
 		w.handleMountToggle(p, &pb.MountToggleRequest{MountId: o.Mount})
 	}

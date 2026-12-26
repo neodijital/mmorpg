@@ -732,6 +732,7 @@ message ItemDef {
   bool bound = 34;          // karaktere bağlı: takas, pazar, posta ve satış yok (0.183.0+)
   CostumeDef costume = 35;  // yalnız type "kostum"
   repeated string bonus_texts = 36; // özel bonus satırları (zindan silah ve takıları; 0.267.0+)
+  TimedReward timed = 38;   // yalnız type "sureli": kullanınca süresi başlayan binek/yardımcı (0.301.0+)
 }
 
 message SkillDef {
@@ -1228,7 +1229,7 @@ message TimedOwn {
 message MountDef {
   string id = 1;
   string name = 2;
-  string item_id = 3;      // bineği öğreten mühür
+  reserved 3;              // eskiden bineği öğreten mühür (0.301.0'da kalktı)
   float speed = 4;         // yürüme hızının katı
   string model = 5;        // istemcideki model adı (Binekler/<model>.glb)
   string color = 6;        // "#rrggbb"
@@ -1488,12 +1489,13 @@ message UpgradeConfig {
   repeated UpgradeTier tiers = 6;
   repeated string types = 7;            // yükseltilebilen eşya türleri
   string charm_item = 8;                // Koruma Tılsımı'nın eşya kodu (kurgu 10.7); boşsa tılsım yok
+  repeated int32 charm_success_percent = 9; // [i] = Koruma Tılsımı takılıyken +(i+1) başarı şansı (ek şans dahil)
 }
 
 // Çantadaki bir eşyayı bir artı yükselt (Demirci'nin yanında).
 message UpgradeRequest {
   int32 slot = 1;
-  // Koruma Tılsımı kullan (yanma basamaklarında): başarısız olursa eşya yanmaz, bir artı düşer.
+  // Koruma Tılsımı kullan (yanma basamaklarında): başarı şansı artar (UpgradeConfig.charm_success_percent), başarısız olursa eşya yine yanar.
   // Tılsım sonuç ne olursa olsun harcanır.
   bool use_charm = 2;
 }
@@ -1504,7 +1506,7 @@ message UpgradeResponse {
   bool success = 4;
   bool burned = 5;
   int32 plus = 6;     // eşyanın yeni artısı
-  bool charm_saved = 7; // başarısız oldu ama Koruma Tılsımı eşyayı kurtardı: yanmadı, plus'a düştü
+  bool charm_saved = 7; // 0.300.0'dan beri kullanılmaz (tılsım artık yanmayı önlemez), hep false
 }
 
 // ---- Çanta düzeni ve ortak banka ----
@@ -1828,7 +1830,7 @@ message WheelSpinResponse {
 // Cevabı StoreState (aynı seq).
 message StoreInfoRequest {}
 
-// Mağaza parasıyla alınan ürün. İçinde ya eşyalar ya da süreli bir binek/yardımcı vardır.
+// Mağaza parasıyla alınan ürün; eşyalar çantaya girer.
 message StoreProduct {
   string id = 1;
   string name = 2;
@@ -1836,8 +1838,8 @@ message StoreProduct {
   int64 price = 4;
   string description = 5;
   repeated ItemStack items = 6;
-  TimedReward timed = 7;
-  bool owned = 8;               // karakterde kalıcı olarak var, alınamaz
+  TimedReward timed = 7;        // eşya kullanınca başlayan binek/yardımcıysa hangisi (vitrinde göstermek için)
+  reserved 8;                   // eskiden: kalıcısı sende (0.301.0'da kalktı)
 }
 
 // Google Play'de satılan para paketi. Fiyatı telefon Play'den okur.

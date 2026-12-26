@@ -61,7 +61,7 @@
 //   --ada: şehrin adası (Island.cs): şehirde oyuncu gözünden, kuş bakışı, adanın havadan görünüşü, kapıdan çıkış, büyük harita
 //   --sil=<kullanıcı>: var olan hesabın ilk karakteriyle girer; çantadaki ilk eşyayı çöp kutusuna sürükler (kutu kızarır),
 //                onay penceresi çıkar, "Sil"e basınca eşya çantadan gider (şifre sifre123)
-//   --binek=<kullanıcı>: var olan hesabın ilk karakteriyle girer; çantadaki binek mühürlerini öğrenir, Menü → Binek,
+//   --binek=<kullanıcı>: var olan hesabın ilk karakteriyle girer; çantadaki süreli binekleri kullanır, Menü → Binek,
 //                bine, koş (hız ölçülür), bineği yuvaya koy ve yuvadan in (şifre sifre123)
 //   --binekler: sunucusuz; at ve kartala binmiş karakterler: durma, yürüme, dörtnala (yandan ve arkadan)
 //   --halka: sunucusuz; seçim halkası renkleri: canavar, boss, düşman ırk, parti arkadaşı, dost oyuncu, NPC, tezgâh
@@ -196,6 +196,7 @@ public partial class DevAutomation : Node
             if (a == "--tripo-silahlar") { await TripoWeaponLineup(); return; }
             if (a == "--yaylar") { await BowLineup(); return; }
             if (a == "--silah-ikon") { await WeaponIcons(); return; }
+            if (a == "--sureli-ikon") { await SureliIkon(); return; }   // MagazaTest.cs
             if (a == "--zirh-ikon") { await ArmorIcons(); return; }
             if (a == "--skill-animasyon") { await SkillAnimTest(); return; }
             if (a == "--kalabalik-efekt") { await KalabalikEfektTest(); return; }   // KalabalikEfektTest.cs
@@ -2441,7 +2442,7 @@ public partial class DevAutomation : Node
     async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
 
     /// Eşya ikonları vitrini: çanta, birkaç eşyanın detay kutusu.
-    /// --binek=<kullanıcı>: mühürden bineği öğren, menü, bin, koş, yuvadan in.
+    /// --binek=<kullanıcı>: süreli bineği kullan, menü, bin, koş, yuvadan in.
     async Task MountTest(GameUI ui, GameClient client, string user)
     {
         await ui.LoginAndListAsync(user, "sifre123");
@@ -2453,12 +2454,12 @@ public partial class DevAutomation : Node
         await Wait(1.5);
         var hud = ui.Hud;
 
-        // 1) Çantadaki mühürler: detay, sonra "Bineği Öğren".
+        // 1) Çantadaki süreli binekler: detay, sonra "Kullan".
         hud.Inventory.Open();
         await Wait(0.5);
         var seals = new System.Collections.Generic.List<int>();
         foreach (var st in client.Inventory.Items)
-            if (GameDB.Item(st.ItemId)?.Type == "binek") seals.Add(st.Slot);
+            if (GameDB.Item(st.ItemId)?.Timed?.Kind == "binek") seals.Add(st.Slot);
         GD.Print($"[OTO-TEST] mühür sayısı {seals.Count}, binekler önce: {string.Join(",", client.Mounts.Owned)}");
         if (seals.Count > 0)
         {
@@ -6276,7 +6277,7 @@ public partial class DevAutomation : Node
     // ------------------------------------------------------------ Demirci (yuvalı yükseltme penceresi)
 
     /// Demirci: GM karakteriyle (--isim=Yavuz) eşya, parşömen, tılsım ve Gold alır; yuvalara koyar; yanlış parşömen,
-    /// yetersiz Gold, tılsımsız +4 onayı ve başarı/düşme/yanma sonuçlarını dener. Her basışta animasyon boyunca
+    /// yetersiz Gold, +4 onayı, tılsımla kesin +4/+5 ve başarı/yanma (tılsımlı ve tılsımsız) sonuçlarını dener. Her basışta animasyon boyunca
     /// pencerenin hiç değişmediğini (sunucunun yeni çantası gelmiş olsa bile) denetler.
     async Task SmithTest(GameUI ui, GameClient client)
     {
@@ -6289,17 +6290,7 @@ public partial class DevAutomation : Node
         await Gm("/ver orta_parsomen 5");
         await Gm("/ver koruma_tilsimi 40");
         await Gm("/ver can iksiri 20");
-        var npc = Nearest(EntityKind.Npc, x => x.TypeId == "demirci");
-        if (npc == null) throw new Exception("Demirci görünmüyor");
-        await WalkTo(npc.GlobalPosition, 3f);
-        // Meydandaki çeşme yolu kesebilir: kuzeyden ya da güneyden dolaş.
-        foreach (var dz in new[] { 24f, -24f, 40f, -40f })
-        {
-            if (PlayerCombat.Instance.NearNpc("demirci")) break;
-            await WalkTo(LocalPlayer.Instance.GlobalPosition + new Vector3(0, 0, dz), 2f);
-            await WalkTo(npc.GlobalPosition + new Vector3(0, 0, dz), 2f);
-            await WalkTo(npc.GlobalPosition, 3f);
-        }
+        if (!await GoTo(PlayerCombat.Instance, "demirci")) throw new Exception("Demirci'ye varılamadı");
         await Wait(1.0);
         // NPC'ye dokununca açılan yol: PlayerCombat → Hud.OpenSmith().
         ui.Hud.OpenSmith();
@@ -6369,7 +6360,7 @@ public partial class DevAutomation : Node
         var seen = new System.Collections.Generic.HashSet<string>();
         int shotsDuring = 0;
 
-        // Bir basış: animasyon boyunca pencerenin parmak izi sabit kalmalı. Sonuç: "basari" | "dustu" | "yandi".
+        // Bir basış: animasyon boyunca pencerenin parmak izi sabit kalmalı. Sonuç: "basari" | "yandi".
         async Task<string> Attempt(string tag)
         {
             string inv0 = Inv();
@@ -6378,7 +6369,7 @@ public partial class DevAutomation : Node
             await Wait(0.05);
             if (ui.MessageTitle != "")
             {
-                Check(ui.MessageTitle == "Eşya yanabilir", "tılsımsız +4 ve üstünde onay soruldu");
+                Check(ui.MessageTitle == "Eşya yanabilir", "yanabilecek basamakta onay soruldu");
                 if (!seen.Contains("onay")) { seen.Add("onay"); await Shot("tilsimsiz_onay"); }
                 ui.PressMessageOk();
                 await Wait(0.05);
@@ -6406,7 +6397,7 @@ public partial class DevAutomation : Node
             Check(smith.LastAnimSeconds >= SmithWindow.AnimSeconds, $"animasyon ~3 sn sürdü ({smith.LastAnimSeconds:0.0})");
             Check(serverDone, "sunucu sonucu animasyon sırasında geldi ama pencere değişmedi");
             string b = smith.BannerText;
-            string r = b.StartsWith("Başarılı") ? "basari" : b.Contains("düştü") ? "dustu" : b.Contains("yandı") ? "yandi" : "?";
+            string r = b.StartsWith("Başarılı") ? "basari" : b.Contains("yandı") ? "yandi" : "?";
             GD.Print($"[OTO-TEST] sonuç: {b}");
             return r;
         }
@@ -6428,8 +6419,8 @@ public partial class DevAutomation : Node
             }
         }
 
-        // +4 ve üstü: başarı, tılsımla düşme ve yanmayı görene kadar dene.
-        for (int n = 0; n < 60 && !(seen.Contains("basari4") && seen.Contains("dustu") && seen.Contains("yandi")); n++)
+        // +4 ve üstü: başarı, tılsımsız ve tılsımlı yanmayı ve tılsımlı kesin başarıyı görene kadar dene.
+        for (int n = 0; n < 60 && !(seen.Contains("basari4") && seen.Contains("kesin") && seen.Contains("yandi") && seen.Contains("yandi_tilsim")); n++)
         {
             var item = smith.SlotOf(SmithWindow.SlotKind.Item);
             if (string.IsNullOrEmpty(item.ItemId))
@@ -6454,7 +6445,8 @@ public partial class DevAutomation : Node
                 smith.TapBag(Fresh());
                 continue;
             }
-            bool charm = !seen.Contains("dustu") && (seen.Contains("yandi") || n % 2 == 1);
+            // Önce tılsımsız yanma; sonra hep tılsımlı: +5'e kadar kesin tutar, yanma ancak +6 ve sonrasında görülür.
+            bool charm = seen.Contains("yandi");
             Put(SmithWindow.SlotKind.Scroll, "hafif_parsomen");
             if (charm) Put(SmithWindow.SlotKind.Charm, "koruma_tilsimi");
             await Wait(0.3);
@@ -6462,18 +6454,22 @@ public partial class DevAutomation : Node
             if (charm && !seen.Contains("bilgi_tilsim")) { seen.Add("bilgi_tilsim"); await Shot("bilgi_tilsimli"); }
             if (!charm && !seen.Contains("bilgi_tilsimsiz")) { seen.Add("bilgi_tilsimsiz"); await Shot("bilgi_tilsimsiz"); }
             string r = await Attempt($"arti{plus + 1}{(charm ? "_tilsim" : "")}");
-            string key = r == "basari" ? "basari4" : r;
+            if (charm && GameDB.CharmSuccessPercent(plus + 1) >= 100)
+            {
+                Check(r == "basari", $"tılsımla +{plus + 1} kesin başarı");
+                seen.Add("kesin");
+            }
+            string key = r == "basari" ? "basari4" : charm ? r + "_tilsim" : r;
             if (!seen.Contains(key))
             {
                 seen.Add(key);
                 await Shot("sonuc_" + key);
             }
-            if (r == "dustu") Check(smith.SlotOf(SmithWindow.SlotKind.Item).Plus == plus - 1, $"tılsım: eşya +{plus - 1}'e düştü, yuvada kaldı");
             if (r == "yandi") Check(string.IsNullOrEmpty(smith.SlotOf(SmithWindow.SlotKind.Item).ItemId), "yanan eşya yuvadan ve çantadan gitti");
             if (r == "basari") Check(smith.SlotOf(SmithWindow.SlotKind.Item).Plus == plus + 1, $"başarı: yuvada +{plus + 1}");
             await Wait(0.4);
         }
-        Check(seen.Contains("basari4") && seen.Contains("dustu") && seen.Contains("yandi") && seen.Contains("onay"), "bütün sonuçlar görüldü");
+        Check(seen.Contains("basari4") && seen.Contains("kesin") && seen.Contains("yandi") && seen.Contains("yandi_tilsim") && seen.Contains("onay"), "bütün sonuçlar görüldü");
         await Wait(3.5);
         await Shot("son_durum");
         GD.Print("[OTO-TEST] DEMİRCİ BAŞARILI");

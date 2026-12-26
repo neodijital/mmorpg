@@ -1,6 +1,6 @@
 // Binek penceresi (Menü → Binek): sağda seçilen bineğe binmiş kendi karakterin (3B, parmakla çevrilir), solda bütün binekler ve yardımcılar (peri); sahip olunanlarda "Bin / İn" ya da
 // "Çağır / Gönder" ve "Yuvaya Koy".
-// Bineğe sahip olmak için mührü (kutulardan ve etkinlik ödüllerinden çıkar) çantada "Bineği Öğren" denir.
+// Bütün binekler sürelidir: kutudan ya da mağazadan gelen eşya çantada "Kullan" denince süresi başlar.
 // İlk giriş ödülü bir kez kısa binek ve peri denemesi verir: süreli olanların kartına dokununca son aktif tarih ve saat yazar.
 // Yuvaya konan binek/yardımcı skill gibi basılarak kullanılır (HudScreen → "binek:<kod>", "yardimci:<kod>").
 
@@ -110,7 +110,7 @@ public partial class MountWindow : GameWindow
             string id = m.Id;
             Row("binek", m.Id, m.Name, m.Color, HudArt.BinekIkonu(m), have, riding, riding ? "Binildi" : "",
                 $"[color=#9fd8ff]Hız ×{m.Speed:0.0#}[/color]", m.Description,
-                have ? "" : $"{GameDB.ItemName(m.ItemId)}: kutulardan ve etkinlik ödüllerinden çıkar.",
+                have ? "" : "Kutulardan 7, 15 ya da 30 günlük çıkar.",
                 riding ? "İn" : "Bin", () =>
                 {
                     Client.ToggleMount(riding ? "" : id);
@@ -138,7 +138,7 @@ public partial class MountWindow : GameWindow
         }
         _info.Text = owned > 0
             ? "Karta dokun: sağda gör. Buradan ya da yetenek yuvasından binersin, periyi çağırırsın."
-            : "Henüz bineğin yok. Binek mühürleri kutulardan (Gümüş, Altın Kutu) ve etkinlik ödüllerinden çıkar; Kâhya'nın ilk giriş ödülünde binek ve peri bir kez denenir.";
+            : "Henüz bineğin yok. Süreli binekler Gümüş ve Altın Kutu'dan çıkar; Kâhya'nın ilk giriş ödülünde binek ve peri bir kez denenir.";
         VitrinYenile();
     }
 

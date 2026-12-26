@@ -20,15 +20,18 @@ type Progress struct {
 	LoginDate string          `json:"giris_tarih"` // o ödülün alındığı oyun günü
 	QuestDate string          `json:"gorev_tarih"` // görevlerin verildiği oyun günü
 	Quests    []QuestProgress `json:"gorevler"`
-	Mounts    []string        `json:"binekler,omitempty"` // öğrenilmiş binekler (mount.go)
+	// EskiBinekler, EskiYardimcilar: 0.301.0'dan önceki kalıcılar; girişte 30 güne döner (surelendir). Binildi: şimdiye dek
+	// süresi başlatılmış binekler (Seyis başarımı).
+	EskiBinekler    []string `json:"binekler,omitempty"`
+	EskiYardimcilar []string `json:"yardimcilar,omitempty"`
+	Binildi         []string `json:"binildi,omitempty"`
 	// Süreli binek/yardımcı: "binek:at" / "yardimci:peri" → son aktif an (Unix ms) (companion.go).
 	Sureli map[string]int64 `json:"sureli,omitempty"`
 	// Denenen: giriş ödülündeki denemesi kullanılmış binek/yardımcı (anahtar Sureli'deki gibi) → verildiği oyun günü.
-	Denenen     map[string]string `json:"denenen,omitempty"`
-	Yardimcilar []string          `json:"yardimcilar,omitempty"`  // kalıcı yardımcılar (şimdilik yalnız GM)
-	Yardimci    string            `json:"yardimci,omitempty"`     // çağrılı yardımcı (girişte yine yanında olur)
-	PvP         *PvPProgress      `json:"pvp,omitempty"`          // PvP puanı (pvp.go)
-	MapQuests   *MapQuestProgress `json:"harita_gorev,omitempty"` // tek seferlik harita görevleri (mapquest.go)
+	Denenen   map[string]string `json:"denenen,omitempty"`
+	Yardimci  string            `json:"yardimci,omitempty"`     // çağrılı yardımcı (girişte yine yanında olur)
+	PvP       *PvPProgress      `json:"pvp,omitempty"`          // PvP puanı (pvp.go)
+	MapQuests *MapQuestProgress `json:"harita_gorev,omitempty"` // tek seferlik harita görevleri (mapquest.go)
 	// StatSurum: karakterin puanlarının dağıtıldığı stat kuralı sürümü (genel.yaml → stat.stat_kurali_surumu; stats.go).
 	StatSurum int32          `json:"stat_surum,omitempty"`
 	Klan      *ClanProgress  `json:"klan,omitempty"`    // klan parası, günlük bağış, haftalık dükkân (clan.go)

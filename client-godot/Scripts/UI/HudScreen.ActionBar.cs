@@ -264,7 +264,7 @@ public partial class HudScreen
         if (ms == null || def == null) return;
         if (!ms.Owned.Contains(id))
         {
-            Ui.Toast($"{def.Name} sende yok: mührü kutulardan ve etkinlik ödüllerinden çıkar");
+            Ui.Toast($"{def.Name} sende yok: kutulardan çıkar");
             return;
         }
         if (Client.Me?.Dead ?? false) return;

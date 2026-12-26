@@ -13,7 +13,7 @@ type ShopPack struct {
 	Miktar int64  `yaml:"miktar"`
 }
 
-// ShopProduct: mağaza parasıyla alınan ürün. Items ya da Timed doludur.
+// ShopProduct: mağaza parasıyla alınan ürün. Timed: eşyası süreli binek/yardımcıysa hangisi.
 type ShopProduct struct {
 	Kod      string       `yaml:"kod"`
 	Bolum    string       `yaml:"bolum"`
@@ -21,8 +21,6 @@ type ShopProduct struct {
 	Fiyat    int64        `yaml:"fiyat"`
 	Aciklama string       `yaml:"aciklama"`
 	Esyalar  []string     `yaml:"esyalar"`
-	Binek    string       `yaml:"binek"`
-	Yardimci string       `yaml:"yardimci"`
 	Items    []ItemCount  `yaml:"-"`
 	Timed    *TimedReward `yaml:"-"`
 }
@@ -91,9 +89,8 @@ func (d *Data) loadShop(bad func(string, ...any)) {
 		if u.Fiyat < 1 || u.Fiyat > 1_000_000 {
 			bad(f+"%s: fiyat 1 ile 1.000.000 arasında olmalı", u.Kod)
 		}
-		kinds := 0
-		if len(u.Esyalar) > 0 {
-			kinds++
+		if len(u.Esyalar) == 0 {
+			bad(f+"%s: esyalar boş", u.Kod)
 		}
 		for _, e := range u.Esyalar {
 			var ic ItemCount
@@ -110,22 +107,10 @@ func (d *Data) loadShop(bad func(string, ...any)) {
 				bad(f+"%s: kutu parayla satılamaz (şans oranı göstermek gerekir)", u.Kod)
 			}
 			sold[ic.Item] = true
+			if it.Timed != nil {
+				u.Timed = it.Timed
+			}
 			u.Items = append(u.Items, ic)
-		}
-		for _, t := range [][2]string{{"binek", u.Binek}, {"yardimci", u.Yardimci}} {
-			if t[1] == "" {
-				continue
-			}
-			kinds++
-			tr, err := d.Binek.parseTimed(t[0], t[1])
-			if err != nil {
-				bad(f+"%s: %v", u.Kod, err)
-				continue
-			}
-			u.Timed = &tr
-		}
-		if kinds != 1 {
-			bad(f+"%s: esyalar, binek ya da yardimci'dan tam biri yazılmalı", u.Kod)
 		}
 	}
 	for _, it := range d.ItemOrder {

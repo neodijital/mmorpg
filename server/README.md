@@ -35,8 +35,8 @@ ve iadeler 30 dakikada bir denetlenir; iade edilen Elmas bakiyeden düşer, harc
 Paketler ve Elmas'la alınan ürünler `data/magaza.yaml`'dadır.
 
 Ürün alma (`internal/game/magaza.go`): Elmas düşer ve ürün `character_deliveries`'e yazılır (tek işlem), sonra oyuncuya
-verilir. Arada sunucu kapansa da ürün sonraki girişte gelir. Süreli binek ve peri `binek:at` / `yardimci:peri` koduyla
-teslim edilir (adet = gün) ve kalan sürenin üstüne eklenir.
+verilir. Arada sunucu kapansa da ürün sonraki girişte gelir. Süreli binek, peri ve kostüm çantaya eşya
+olarak gelir; süresi oyuncu kullanınca ya da takınca başlar, o ana kadar pazarda satılabilir.
 
 **Şimdilik kapalı** (`acik: false`): mağazayı yalnız GM karakterler görür ve dener; `/elmas 1000` hesabına Elmas ekler.
 Elmas paketlerinin satışı telefonun Google Play ödeme eklentisini bekliyor (sunucudaki mesajı hazır: `StorePurchaseRequest`;

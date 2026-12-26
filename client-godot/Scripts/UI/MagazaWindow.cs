@@ -194,13 +194,12 @@ public partial class MagazaWindow : GameWindow
         _ad.Text = u.Name + (u.Timed != null ? $" · {u.Timed.Days} gün" : u.Items.Count == 1 && u.Items[0].Count > 1 ? $" × {u.Items[0].Count}" : "");
         _bilgi.Text = u.Description;
         var bitis = u.Timed == null ? null : GameDB.TimedUntil(Client.Mounts, u.Timed.Kind, u.Timed.Id);
-        _uyari.Text = u.Owned ? "Zaten kalıcı olarak sende"
-            : bitis != null ? $"Sende var: {GameDB.UntilText(bitis.Value)}. Alırsan süreye eklenir."
+        _uyari.Text = bitis != null ? $"Sende var: {GameDB.UntilText(bitis.Value)}. Kullanınca süreye eklenir."
             : " ";
         bool yeter = _st.Balance >= u.Price;
-        _al.Text = _mesgul ? "Alınıyor..." : u.Owned ? "Sende var" : yeter ? $"Satın Al · {UiKit.Sayi(u.Price)} {_st.Currency}"
+        _al.Text = _mesgul ? "Alınıyor..." : yeter ? $"Satın Al · {UiKit.Sayi(u.Price)} {_st.Currency}"
             : $"{UiKit.Sayi(u.Price - _st.Balance)} {_st.Currency} daha gerekli";
-        _al.Disabled = _mesgul || u.Owned || !yeter;
+        _al.Disabled = _mesgul || !yeter;
         VitrinYenile(u);
     }
 
@@ -358,8 +357,7 @@ public partial class UrunKarti : Button
         int gun = _u.Timed?.Days ?? (_u.Items.Count > 0 ? GameDB.Item(_u.Items[0].ItemId)?.Costume?.Days ?? 0 : 0);
         string alt = gun > 0 ? $"{gun} gün" : _u.Items.Count > 0 ? $"{_u.Items[0].Count} adet" : "";
         HudArt.Text(this, alt, new Vector2(cx, 195), 24, UiTheme.TextDim, 3);
-        if (_u.Owned) HudArt.Text(this, "Sende var", new Vector2(cx, 237), 28, new Color(0.56f, 0.89f, 0.53f), 4);
-        else ElmasSayisi.Ciz(this, new Vector2(cx - ElmasSayisi.Eni(_u.Price, 32) / 2, 237), _u.Price, 32, UiTheme.Text);
+        ElmasSayisi.Ciz(this, new Vector2(cx - ElmasSayisi.Eni(_u.Price, 32) / 2, 237), _u.Price, 32, UiTheme.Text);
     }
 }
 

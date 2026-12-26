@@ -316,7 +316,7 @@ func (w *World) spawnBuildBot(owner *Player, friendly bool, index int, bb botBui
 	}
 	if len(d.Binek.Order) > 0 { // ilk (en sıradan) binek
 		b.mount = d.Binek.Order[0].Kod
-		p.progress.Mounts = []string{b.mount}
+		p.progress.startTimed(timedMount, b.mount, 365, time.Now())
 	}
 	w.recalc(p)
 	p.HP, p.MP = p.MaxHP, p.dv.MaxMP
