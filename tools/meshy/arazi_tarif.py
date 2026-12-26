@@ -149,10 +149,9 @@ def ork_karakolu(cx, cz, yon, g):
 def giris_kampi(g):
     """Geçidin, tüccarın ve doğma yerinin çevresi: gezginlerin konağı."""
     o = [Y("BezCadir", 440, 70, 0, 5.4, g, CADIR), Y("BezCadir", 442, 88, 25, 5.0, g, CADIR), Y("AtArabasi", 385, 82, 65, 5.0, g, ARABA),
-         Y("Kuyu", 383, 62, 20, 3.6, g, 1.8), Y("ElArabasi", 391, 94, 200, 2.4, g, 0.9)]
+         Y("Kuyu", 383, 62, 20, 3.6, g, 1.8)]
     o += [Y("Fici", x, z, 0, 1.25, g, 0.6) for x, z in ((432, 86), (433.4, 87), (446, 80), (380, 88), (388, 56))]
-    o += [Y("Saman", 379, 74, 30, 2.0, g, 0.9), Y("Saman", 381, 71.5, 100, 1.8, g, 0.9), Y("OdunYigini", 434, 64, 80, 2.8, g, 1.1),
-          Y("SandikEski", 436, 80, 260, 1.3, g, 0.6)]
+    o += [Y("OdunYigini", 434, 64, 80, 2.8, g, 1.1)]
     o += ates(434, 76, g, 1.7) + [fener(x, z, g) for x, z in ((400.5, 98), (418.5, 98), (396, 58), (424, 58))]
     return o
 
