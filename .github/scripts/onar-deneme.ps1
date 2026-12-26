@@ -110,3 +110,4 @@ Bekle "onbellek siniri uygulandi" { -not (Test-Path "$onbellek\sisme") }
 Bekle "derlenmeyen surum yazildi, oyun acik" { (Get-Content $durum -Raw -Encoding UTF8) -match "kurulamad" -and (Hazir) -and (Ozet) -eq $calisan }
 Bekle "uyari kalkti" { -not (Test-Path "$kok\services\disk-uyari.state") }
 Write-Host "HEPSI TAMAM" -ForegroundColor Green
+exit 0   # son guncelleme bilerek basarisiz (cikis kodu 1); buraya gelindiyse her beklenen oldu
