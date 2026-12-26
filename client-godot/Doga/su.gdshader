@@ -4,6 +4,8 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx, depth_draw_never, shadows_disabled;
 
+#include "res://Stil/hava.gdshaderinc"
+
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform vec3 sig : source_color = vec3(0.24, 0.52, 0.47);
 uniform vec3 derin : source_color = vec3(0.04, 0.27, 0.31);
@@ -29,7 +31,7 @@ void fragment() {
 	float kopuk = smoothstep(0.24, 0.02, d - (b - 0.45) * 0.34) * smoothstep(0.30, 0.62, b * 0.65 + a * 0.35);
 	kopuk = max(kopuk * 0.85, smoothstep(0.70, 0.80, b) * smoothstep(0.42, 0.62, a) * 0.5);
 	ALBEDO = mix(su, vec3(0.90, 0.95, 0.93), kopuk);
-	EMISSION = gok * fres * 0.32 * (1.0 - kopuk);
+	EMISSION = gok * fres * 0.32 * (1.0 - kopuk) * gok_payi();
 	ALPHA = clamp(mix(0.42, 0.88, der) + fres * 0.4 + kopuk * 0.6, 0.0, 0.95) * smoothstep(-0.02, 0.07, d);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ROUGHNESS = 0.22;

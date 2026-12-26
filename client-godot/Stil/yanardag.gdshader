@@ -6,6 +6,7 @@ render_mode unshaded, fog_disabled, cull_disabled, shadows_disabled;
 
 #include "res://Stil/yanardag_ortak.gdshaderinc"
 #include "res://Doga/arazi_ortak.gdshaderinc"
+#include "res://Stil/hava.gdshaderinc"
 
 global uniform vec3 stil_gunes_yon;
 uniform vec3 kaya : source_color = vec3(0.30, 0.25, 0.23);
@@ -25,7 +26,7 @@ void fragment() {
 	float aci = atan(yer.z, yer.x);
 	float ince = vnoise(vec2(aci * 22.0 + 80.0, yer.y * 0.035)) * 0.6 + vnoise(vec2(aci * 60.0 + 190.0, yer.y * 0.09)) * 0.4;
 	float isik = max(dot(normalize(nrm), normalize(stil_gunes_yon)), 0.0);
-	vec3 c = kaya * (0.42 + 0.75 * isik) * (0.55 + 0.45 * COLOR.r) * (0.75 + 0.5 * ince);
+	vec3 c = kaya * (0.42 + 0.75 * isik) * (0.55 + 0.45 * COLOR.r) * (0.75 + 0.5 * ince) * mix(1.0, 0.25, stil_hava.x);
 	// Akıntı: seçilmiş birkaç yönde, ağızdan aşağı daralan, kıvrılan damar; aşağıda soğuyup kararır.
 	float kol = 0.0;
 	for (int i = 0; i < 5; i++) {
@@ -44,6 +45,6 @@ void fragment() {
 	c += lav * (COLOR.g * 0.7 + smoothstep(0.93, 1.0, COLOR.b) * 0.10) * (0.85 + 0.15 * sin(TIME * 0.7));
 	// Pus: etek tamamen ufka karışır, tepe daha net.
 	float p = mix(0.92, 0.50, smoothstep(10.0, 260.0, yer.y));
-	c = mix(c, pus, p * (1.0 - 0.55 * sicak));
+	c = mix(c, pus * mix(1.0, 0.16, stil_hava.x), p * (1.0 - 0.55 * sicak));
 	ALBEDO = c;
 }

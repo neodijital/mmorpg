@@ -94,3 +94,43 @@ stil_huzme={
 "type": "vec4",
 "value": Vector4(1, 0.9, 0.7, 0)
 }
+stil_hava={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_hava_isik={
+"type": "vec4",
+"value": Vector4(1, 0.6, 0.25, 9)
+}
+stil_fener1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_fener2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_fener3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_fener4={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_parla1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_parla2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stil_parla1_renk={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 6)
+}
+stil_parla2_renk={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 6)
+}

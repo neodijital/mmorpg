@@ -259,11 +259,16 @@ public static class Island
         mesh = (Mesh)mesh.Duplicate();
         Stil.UygulaMesh(mesh, Stil.Tur.Bina);
         var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = spots.Count };
+        var alevler = new List<Vector3>();
         for (int i = 0; i < spots.Count; i++)
         {
             float x = spots[i].X, z = spots[i].Y, yaw = Mathf.DegToRad(spots[i].Z);
-            mm.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, yaw), new Vector3(x, Terrain.Height(x, z) - 0.05f, z)) * local);
+            var xf = new Transform3D(new Basis(Vector3.Up, yaw), new Vector3(x, Terrain.Height(x, z) - 0.05f, z)) * local;
+            mm.SetInstanceTransform(i, xf);
+            alevler.Add(xf * CityDecor.FenerAlevi);
         }
+        foreach (var a in alevler) YapayIsik.Fener(parent, a);
+        YapayIsik.Haleler(parent, name + "Hale", alevler);
         parent.AddChild(new MultiMeshInstance3D
         {
             Name = name,
