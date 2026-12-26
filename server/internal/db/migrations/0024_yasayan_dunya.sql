@@ -13,6 +13,7 @@ INSERT INTO news (kind, title, summary, body, image, author, published_at) VALUE
 - Sisli Bataklık''ta göğü yansıtan sığ sular, nilüferler ve sazlar var. Suda yürüyünce halkalar açılıyor.
 - Fısıldayan Orman''da mantar halkaları geceleri ışıldıyor, ateşböcekleri uçuyor.
 - Savaş Ovası''nda eski çarpışmaların izleri kaldı. Gece ateşleri uzaktan görünüyor.
+- Aurelia''nın meydanına güvercinler kondu. Yanlarına koşarsan havalanıyorlar.
 
 ## Savaş
 - Vurduğun yaratık bir an parlıyor, son vuruş onu geri savuruyor.
