@@ -333,7 +333,7 @@ public partial class Ses : Node
         else if (istenen != "") c.VolumeDb = Mathf.MoveToward(c.VolumeDb, db, dt * 25f);
     }
 
-    /// Kendi ayak sesin: koşu adımı kadar yol gidince bir adım. Şehirde taş, dışarıda ot. Binekte yok.
+    /// Kendi ayak sesin: koşu adımı kadar yol gidince bir adım. Şehirde taş, dışarıda ot, bataklık suyunda şıpırtı. Binekte yok.
     void Adimlar()
     {
         var lp = LocalPlayer.Instance;
@@ -347,7 +347,7 @@ public partial class Ses : Node
         if (_adimYol < AdimBoyu) return;
         _adimYol -= AdimBoyu;
         var m = GameDB.MapAt(p.X, p.Z);
-        Oynat(m != null && Sehirde(m, p.X, p.Z) ? "adim_tas" : "adim_cim", -9);
+        Oynat(m != null && Sehirde(m, p.X, p.Z) ? "adim_tas" : m != null && Nature.Suda(m.Id, p.X, p.Z) ? "adim_su" : "adim_cim", -9);
     }
 
     const float AdimBoyu = 1.9f;

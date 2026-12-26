@@ -109,6 +109,7 @@ public partial class YapayIsik : Node3D
         float gece = StilOrtam.Instance?.Gece ?? 0f;
         ParlaYaz(dt);
         VurusYaz(dt);
+        AdimYaz(dt);
         if (gece <= 0.02f)
         {
             if (!_sonuk) foreach (var ad in FenerAd) RenderingServer.GlobalShaderParameterSet(ad, Vector4.Zero);
@@ -149,6 +150,23 @@ public partial class YapayIsik : Node3D
             }
             RenderingServer.GlobalShaderParameterSet(FenerAd[i], v);
         }
+    }
+
+    Vector3 _adimYeri;
+    float _halka, _halkaEvre;
+
+    /// Bataklık suyunda yürüyünce karakterin çevresinde halkalar açılır, durunca söner (Doga/zemin.gdshader → stil_adim).
+    void AdimYaz(float dt)
+    {
+        var yer = LocalPlayer.Instance is { Active: true } ben && ben.IsInsideTree() ? ben.GlobalPosition : CameraRig.Instance?.Target is { } h && IsInstanceValid(h) && h.IsInsideTree() ? h.GlobalPosition : _adimYeri;
+        float hiz = new Vector2(yer.X - _adimYeri.X, yer.Z - _adimYeri.Z).Length() / Mathf.Max(dt, 0.001f);
+        _adimYeri = yer;
+        bool suda = hiz is > 0.5f and < 30f && GameDB.Ready && Nature.Suda(GameDB.MapAt(yer.X, yer.Z)?.Id ?? 0, yer.X, yer.Z);
+        float once = _halka;
+        _halka = Mathf.MoveToward(_halka, suda ? 1f : 0f, dt * (suda ? 5f : 0.9f));
+        if (_halka <= 0f && once <= 0f) return;
+        _halkaEvre = (_halkaEvre + dt * 11f) % (Mathf.Tau * 100f);
+        RenderingServer.GlobalShaderParameterSet("stil_adim", new Vector4(yer.X, yer.Z, _halka, _halkaEvre));
     }
 
     static Node3D _vurulan;

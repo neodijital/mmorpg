@@ -42,6 +42,8 @@ vec3 zn_ust(sampler2D s, vec2 uv, float ang) {
 	return vec3(g, t.b);
 }
 
+global uniform vec4 stil_adim;   // suda yürüyen karakterin halkaları (YapayIsik.cs): xy yeri, z gücü, w dalganın evresi
+
 // Nilüfer yaprakları: hücre başına bir yaprak, bir yanı yarık yuvarlak; altıda birinin ortasında çiçek. Dönen: rgb renk, a örtü.
 vec4 nilufer(vec2 p) {
 	vec2 g = floor(p / 0.95), f = p / 0.95 - g;
@@ -175,6 +177,15 @@ void fragment() {
 		float o = vnoise(q1) + vnoise(q2) * 0.5;
 		vec2 e = vec2(vnoise(q1 + vec2(0.15, 0.0)) + vnoise(q2 + vec2(0.35, 0.0)) * 0.5 - o,
 		              vnoise(q1 + vec2(0.0, 0.15)) + vnoise(q2 + vec2(0.0, 0.35)) * 0.5 - o);
+		float halka = 0.0;
+		if (stil_adim.z > 0.0) {
+			vec2 ay = wpos - stil_adim.xy;
+			float u = length(ay);
+			if (u < 4.5) {
+				halka = cos(u * 8.5 - stil_adim.w) * stil_adim.z * smoothstep(0.05, 0.35, u) * (1.0 - smoothstep(0.6, 4.5, u));
+				e += ay / max(u, 0.01) * halka * 0.9;
+			}
+		}
 		vec3 sW = normalize(vec3(-e.x * 0.22, 1.0, -e.y * 0.22));
 		vec3 bak = normalize(vec3(wpos.x, wy, wpos.y) - CAMERA_POSITION_WORLD);
 		vec3 yan = reflect(bak, sW);
@@ -185,7 +196,7 @@ void fragment() {
 		float ada = vnoise(wpos * 0.28 + 4.0) * 0.62 + vnoise(wpos * 1.1 + 9.0) * 0.26 + tane * 0.12;
 		float mer = smoothstep(0.60, 0.625, ada + (1.0 - z.su_ic) * 0.12) * z.m_su;
 		float ayna = z.m_su * (1.0 - mer);
-		ALBEDO = mix(ALBEDO, stil_renk(water_algae) * (0.45 + 1.0 * tane), mer * 0.92);
+		ALBEDO = mix(ALBEDO, stil_renk(water_algae) * (0.55 + 0.75 * tane), mer * 0.92);
 		ALBEDO *= 1.0 - fres * ayna;
 		// Nilüferler: suyun öbek öbek yerlerinde, yalnız yakında (uzakta bir pikselden küçük).
 		if (su_sig > 0.0 && uzak < 34.0) {
@@ -196,7 +207,7 @@ void fragment() {
 				ayna *= 1.0 - nl.a * ob * 0.92;
 			}
 		}
-		EMISSION += water_sky * (0.72 + 0.42 * bulut) * fres * ayna * gok_payi();
+		EMISSION += water_sky * ((0.72 + 0.42 * bulut) * fres + 0.28 * max(halka, 0.0) * max(halka, 0.0)) * ayna * gok_payi();
 		vec3 sN = normalize((VIEW_MATRIX * vec4(sW, 0.0)).xyz);
 		NORMAL = normalize(mix(NORMAL, sN, z.m_su));
 		ROUGHNESS = mix(ROUGHNESS, mix(0.42, 0.9, mer), z.m_su);

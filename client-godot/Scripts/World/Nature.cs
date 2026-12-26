@@ -625,6 +625,19 @@ public static class Nature
     public static float SuAlani(Vector2 p, float y) =>
         NoiseAt(p, 0.0035f, 0f) * 0.55f + NoiseAt(p, 0.013f, 0.31f) * 0.45f - Mathf.Clamp(y, -2.5f, 3f) * 0.12f;
 
+    /// Sığ su (zemin_ortak.gdshaderinc → su_sig): 0'ı geçtiği yer su. w: SuAlani.
+    static float SigSuAlani(Theme th, Vector2 p, float w) =>
+        w + (VNoise(p.X * 0.13f + 9f, p.Y * 0.13f + 9f) * 0.6f + VNoise(p.X * 0.41f + 4f, p.Y * 0.41f + 4f) * 0.4f - 0.5f) * 0.45f - (1f - th.Water - th.SigSu);
+
+    /// Bu nokta bataklık suyunun içinde mi (ayak sesi ve sudaki halkalar).
+    public static bool Suda(int mapId, float x, float z)
+    {
+        if (mapId != 3) return false;
+        var (th, p) = (ThemeFor(3, Colors.Black), new Vector2(x, z));
+        float w = SuAlani(p, WorldBuilder.GroundHeight(x, z));
+        return w > 1f - th.Water || SigSuAlani(th, p, w) > 0.01f;
+    }
+
     /// Çimen bu noktada ne kadar gür (0..1; Cimen.cs): yolda ve suda bitmez, ikinci dokunun (yaprak, çamur) lekelerinde
     /// seyrekleşir. zemin_ortak.gdshaderinc'teki yol, su ve leke hesabının C# eşi. y: zeminin yüksekliği.
     public static float CimenPayi(Theme th, Vector2 p, in PathInfo yol, float y)
@@ -646,8 +659,7 @@ public static class Nature
             k *= 1f - Mathf.SmoothStep(1f - th.Water - 0.05f, 1f - th.Water, w);
             if (th.SigSu > 0f)
             {
-                // Sığ su (zemin_ortak.gdshaderinc → su_sig): içinde ot bitmez, kıyısında saz gibi uzar.
-                float s = w + (VNoise(p.X * 0.13f + 9f, p.Y * 0.13f + 9f) * 0.6f + VNoise(p.X * 0.41f + 4f, p.Y * 0.41f + 4f) * 0.4f - 0.5f) * 0.45f - (1f - th.Water - th.SigSu);
+                float s = SigSuAlani(th, p, w);   // içinde ot bitmez, kıyısında saz gibi uzar
                 k *= 1f - Mathf.SmoothStep(0f, 0.035f, s);
                 k *= 1f + 1.1f * Mathf.SmoothStep(-0.09f, -0.01f, s);
             }
