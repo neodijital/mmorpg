@@ -61,6 +61,9 @@ public partial class Cimen : Node3D
     string _bolge = "";
     Alan _alan;
     Tarif _tarif;
+    bool _kar;
+    /// Karlı çimen: zemin de bu rengi alır (cimen_boya), yer kırağı tutmuş görünür. Gölgelendirici değişmez.
+    static readonly Color Karli = new Color("b4c0bd").SrgbToLinear(), KarliKuru = new Color("f2f6fa").SrgbToLinear();
     double _kontrol;
 
     /// Harita kurulunca (WorldBuilder.BuildZone).
@@ -168,8 +171,9 @@ public partial class Cimen : Node3D
         string bolge = StilOrtam.Instance?.Bolge ?? "";
         if (bolge.EndsWith("_sehir")) bolge = bolge[..^6];   // şehir kapısından geçerken çimen aynı kalır, yeniden kurulmaz
         int harita = GameDB.Ready ? GameDB.MapAt(m.X, m.Z)?.Id ?? 0 : 0;
+        bool kar = Hava.Haritada(harita) == Hava.Yagis.Kar;
         _alanlar.TryGetValue(harita, out var alan);
-        if (kademe != _kademe || alan != _alan || bolge != _bolge)
+        if (kademe != _kademe || alan != _alan || bolge != _bolge || kar != _kar)
         {
             if (kademe != _kademe)
             {
@@ -180,9 +184,11 @@ public partial class Cimen : Node3D
             _kademe = kademe;
             _alan = alan;
             _bolge = bolge;
+            _kar = kar;
             Temizle();
             // Bölge anahtarı haritayla aynı değilse (geçişin ilk anı) çimen beklesin.
             bool var_ = Tarifler().TryGetValue(bolge, out _tarif) && (bolge == harita.ToString() || bolge.StartsWith(harita + "_"));
+            if (kar && var_) _tarif = _tarif with { Renk = Karli, Kuru = KarliKuru };
             _adet = alan != null && var_ ? (int)(p.CimenSiklik * _tarif.Siklik * ParcaBoyu * ParcaBoyu) : 0;
             // Zemin de çimenin rengini alsın (Doga/arazi_ortak.gdshaderinc → cimen_boya). Seyrek bölgede az.
             ZeminBoyasi(alan != null && var_ ? _tarif : default, p.CimenMesafe);

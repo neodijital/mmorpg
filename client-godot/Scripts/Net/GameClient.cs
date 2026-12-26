@@ -71,6 +71,11 @@ namespace Mmo.Net
         public BeastBook Beasts { get; private set; }
         public event Action<RewardState> OnRewardState;
         public event Action<BeastBook> OnBeastBook;
+        /// Başarımların durumu; sekme açılınca istenir (AskAchievements), o zamana dek null.
+        public AchievementList Achievements { get; private set; }
+        public event Action<AchievementList> OnAchievements;
+        public event Action<AchievementUnlocked> OnAchievementUnlocked;
+        public event Action<DeathRecap> OnDeathRecap;
         public event Action<BoxOpened> OnBoxOpened;
         /// Saatli etkinlik daveti ve katıldığın etkinliğin durumu.
         public event Action<EventInvite> OnEventInvite;
@@ -376,7 +381,9 @@ namespace Mmo.Net
             Bank = null;
             Rewards = null;
             Beasts = null;
+            Achievements = null;
             Mounts = null;
+            Sold = null;   // geri alma listesi önceki oturumundu
             _karakter = characterId;
             _resumeToken = w.ResumeToken;
             _game = conn;
@@ -476,6 +483,12 @@ namespace Mmo.Net
             SendGame(new Envelope { CompanionToggleReq = new CompanionToggleRequest { CompanionId = id ?? "" } });
         public void ClaimLoginReward() => SendGame(new Envelope { ClaimLoginReq = new ClaimLoginRewardRequest() });
         /// Bir hikâye anlatımı görüldü ("acilis", "son" ya da bölümün kodu): bir daha kendiliğinden oynamaz.
+        /// Karakter hareketi (GameData.emotes): selam, dans, oturma. Hareketi herkese, yapana da, sunucu duyurur.
+        public void Emote(string id) => SendGame(new Envelope { EmoteReq = new EmoteRequest { Id = id } });
+        public void AskAchievements() => SendGame(new Envelope { AchievementListReq = new AchievementListRequest() });
+        /// Adın altında görünen unvan (boş: gösterme).
+        public void SelectTitle(string unvan) => SendGame(new Envelope { TitleSelectReq = new TitleSelectRequest { Title = unvan } });
+
         public void AskBeastBook() => SendGame(new Envelope { BeastBookReq = new BeastBookRequest() });
 
         public void StorySeen(string id) =>
@@ -724,8 +737,11 @@ namespace Mmo.Net
                     Raise(OnPartyState, null);
                     Hire = null;
                     Trade = null; // yeni girişte açık takas kalmaz
-                    Duel = null;
                     Raise(OnTradeState, null);
+                    // Düello ve Kale Savaşı kopukken bitmiş (ya da sunucu yeniden başlamış) olabilir ve bunu ayrıca haber veren
+                    // olmaz; sürüyorsa sunucu durumunu yeniden yollar.
+                    if (Duel is { Active: true }) Raise(OnDuelState, Duel = new DuelState());
+                    if (Castle != null) Raise(OnCastleState, Castle = null);
                     Friends = null;
                     Mail = null;
                     UnreadMail = 0;
@@ -759,6 +775,12 @@ namespace Mmo.Net
                     Beasts = env.BeastBook;
                     Raise(OnBeastBook, Beasts);
                     break;
+                case Envelope.PayloadOneofCase.AchievementList:
+                    Achievements = env.AchievementList;
+                    Raise(OnAchievements, Achievements);
+                    break;
+                case Envelope.PayloadOneofCase.AchievementUnlocked: Raise(OnAchievementUnlocked, env.AchievementUnlocked); break;
+                case Envelope.PayloadOneofCase.DeathRecap: Raise(OnDeathRecap, env.DeathRecap); break;
                 case Envelope.PayloadOneofCase.BoxOpened: Raise(OnBoxOpened, env.BoxOpened); break;
                 case Envelope.PayloadOneofCase.MountState:
                     Mounts = env.MountState;

@@ -11,6 +11,7 @@ import (
 
 	"mmo/internal/gamedata"
 	"mmo/internal/pb"
+	"mmo/internal/store"
 )
 
 // Progress, karakterin veritabanında JSON olarak saklanan ödül/görev durumu.
@@ -36,6 +37,10 @@ type Progress struct {
 	// Kostum: üstündeki süreli kostümler, "kask" / "zirh" → parça (costume.go).
 	Kostum map[string]*CostumeOwn `json:"kostum,omitempty"`
 	Zindan *ZindanProgress        `json:"zindan,omitempty"` // günlük ödül hakkı ve en iyi süre (zindan.go)
+	// Basarim: başarım basamakları, sayaçları ve seçili unvan (basarim.go).
+	Basarim *BasarimProgress `json:"basarim,omitempty"`
+	// Hediyeler: alınmış mevsim hediyeleri, "yilbasi-2027" (basarim.go).
+	Hediyeler []string `json:"hediyeler,omitempty"`
 }
 
 type QuestProgress struct {
@@ -263,7 +268,9 @@ func (w *World) handleClaimQuest(p *Player, req *pb.ClaimQuestRequest) {
 }
 
 // openBox, çantadaki bir kutuyu açar. Kutular yalnızca Hazinedar'ın yanında açılır (çantadan açılmaz).
-// Çantada yer yoksa açılmaz. Sonuç (BoxOpened) hemen gider ama istemci onu ~1,6 sn'lik açılış
+// Çanta doluysa açılmaz ve bu, içinden ne çıkacağına bakılmadan söylenir: önceden önce zar atılıyor, çıkan eşya sığmayınca
+// kutu geri konuyordu; çantası dolu oyuncu böylece yalnız boş çıkan kutuları açabiliyordu. Birden çok eşya çıkar da
+// hepsi sığmazsa kalanı bir sonraki girişte verilir. Sonuç (BoxOpened) hemen gider ama istemci onu ~1,6 sn'lik açılış
 // efektinden sonra gösterir; sohbet satırı ve duyuru da efekt bitince düşsün diye geciktirilir.
 func (w *World) openBox(p *Player, slot int, it *gamedata.Item) {
 	box := w.data.Boxes[it.Kod]
@@ -272,6 +279,14 @@ func (w *World) openBox(p *Player, slot int, it *gamedata.Item) {
 	}
 	if !w.nearNPC(p, w.data.Genel.Sehir.Hazinedar) {
 		w.sendError(p, pb.ResultCode_ERR_OUT_OF_RANGE, "kutular Hazinedar'da açılır")
+		return
+	}
+	// Yığının son kutusuysa kendi yuvası boşalır.
+	if p.inv.Slots[slot].Count > 1 && p.inv.FreeSlot() < 0 {
+		w.sendError(p, pb.ResultCode_ERR_INVENTORY_FULL, "kutuyu açmak için çantanda yer aç")
+		return
+	}
+	if !p.inv.Take(slot, 1) {
 		return
 	}
 	gold := box.Gold[0]
@@ -290,15 +305,29 @@ func (w *World) openBox(p *Player, slot int, it *gamedata.Item) {
 	if r := box.Rastgele; r != nil && r.Total > 0 { // Jungle taşları: listeden kesin bir eşya
 		got = append(got, gamedata.ItemCount{Item: w.pickWeighted(r).Kod, Count: 1})
 	}
-	// Kutunun kendisi çıkınca yer açılır: yer kontrolünü ondan sonraki duruma göre yap.
-	p.inv.Take(slot, 1)
-	if !p.inv.Space(w.data, got) {
-		p.inv.Add(w.data, it.Kod, 1)
-		w.sendError(p, pb.ResultCode_ERR_INVENTORY_FULL, "kutuyu açmak için çantanda yer aç")
-		return
+	w.give(p, gold, nil)
+	op := &store.MarketOp{}
+	onemli := false // nadir eşya ya da teslimat: hemen kaydedilir
+	for _, ic := range got {
+		x := w.data.Items[ic.Item]
+		onemli = onemli || x.Nadir || x.Unique
+		if one := []gamedata.ItemCount{ic}; p.inv.Space(w.data, one) {
+			w.give(p, 0, one)
+		} else {
+			op.Deliveries = append(op.Deliveries, store.Delivery{CharacterID: p.char.ID, ItemID: ic.Item, Count: ic.Count, Reason: it.Ad})
+		}
 	}
-	w.give(p, gold, got)
+	p.basarimSay(gamedata.OlcuKutu, 1)
 	p.invDirty = true
+	if len(op.Deliveries) > 0 {
+		w.saver.Market(op)
+		w.after(revealDelay, func() {
+			w.sendSystem(p, "Kutudan çıkanların hepsi çantana sığmadı; kalanı bir sonraki girişinde verilecek.")
+		})
+	}
+	if onemli || len(op.Deliveries) > 0 {
+		w.saveAsync(p)
+	}
 	msg := &pb.BoxOpened{BoxId: it.Kod, Gold: gold}
 	for i, ic := range got {
 		msg.Items = append(msg.Items, &pb.ItemStack{Slot: int32(i), ItemId: ic.Item, Count: int32(ic.Count)})

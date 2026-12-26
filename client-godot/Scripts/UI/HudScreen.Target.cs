@@ -93,7 +93,7 @@ public partial class HudScreen
                 _xp.Set(xp, $"Sv {me.Level}   " + (me.ExpNext > 0 ? GameTexts.XpYuzde(xp) : "En üst seviye"));
             }
             _death.Visible = me.Dead && !Client.InDuel; // maçta yenilen dirilmez, maç bitince eski hâliyle döner
-            if (!me.Dead) { _canliExp = me.Exp; _canliSeviye = me.Level; _olumOgudu = null; _olumMs = 0; }
+            if (!me.Dead) { _canliExp = me.Exp; _canliSeviye = me.Level; _olumOgudu = null; _olumMs = 0; if (_olumOzeti.Visible) _olumOzeti.Goster(null); }
             else OlumEkrani(me);
             if (me.Level != _lastLevel) SetupSkills(me.Level);
         }

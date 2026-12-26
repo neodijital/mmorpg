@@ -4,7 +4,8 @@
 //  - Özel mesajlar burada görünmez, kendi penceresindedir (OzelMesaj.cs). Bir mesajdaki isme dokun = o kişiye özel mesaj.
 //  - Parti kanalı (partideyken): sadece parti üyeleri görür, uzakta olsalar da.
 //  - Klan kanalı (klandayken, 0.87.0): sadece klan üyeleri görür ("/k mesaj").
-//  - Kısayollar: "/k mesaj" klan, "/pt mesaj" parti, "/p mesaj" pazar, "/g mesaj" genel, "/y mesaj" yakın, "/w isim mesaj" özel mesaj, "/r mesaj" bana son özel mesaj yazana cevap.
+//  - Kısayollar: "/k mesaj" klan, "/pt mesaj" parti, "/p mesaj" pazar, "/g mesaj" genel, "/y mesaj" yakın, "/w isim mesaj" özel mesaj, "/r mesaj" bana son özel mesaj yazana cevap,
+//    "/selam", "/dans", "/otur"... karakter hareketi. Gülen yüz düğmesi: hareketler ve hazır sözler (HareketMenusu.cs).
 //  - Yakın sohbet mesajları konuşanın başının üstünde balon olarak da görünür.
 //  - PvP haritasında kim kimi yendi (sunucu: CHAT_KILL): "Yavuz yendi: Elif (326, 204)", kendi ırkın mavi, öbür ırk kırmızı.
 //  - Sohbet yazışmalar, duyurular ve etkinlik haberleri içindir. Bilgi satırları (alınan Gold ve eşya, "henüz hazır
@@ -57,6 +58,9 @@ public partial class ChatPanel : VBoxContainer
     LineEdit _input;
     Button _channelBtn, _toggleBtn;
 
+    /// Hareketler ve hazır sözler;
+    public HareketMenusu Hareketler { get; private set; }
+
     GameClient Client => NetworkManager.Instance.Client;
 
     public override void _Ready()
@@ -84,7 +88,7 @@ public partial class ChatPanel : VBoxContainer
         _log.MetaClicked += meta => OnMeta(meta.AsString());
         _logPanel.AddChild(_log);
 
-        // Alt satır: [–] [kanal] [mesaj.........] [Gönder]
+        // Alt satır: [–] [kanal] [mesaj.........] [hareket] [Gönder]
         var row = new HBoxContainer { CustomMinimumSize = new Vector2(0, RowH + 4) };
         row.AddThemeConstantOverride("separation", 6);
         AddChild(row);
@@ -95,6 +99,12 @@ public partial class ChatPanel : VBoxContainer
         _input = UiKit.Input(row, "mesaj yaz...", 200, false, ChatFont, RowH);
         _input.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _input.TextSubmitted += _ => Send();
+        var jest = UiKit.Add(row, new HareketDugmesi { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(66, RowH) });
+        UiKit.SetButtonColor(jest, UiTheme.Dark);
+        Hareketler = new HareketMenusu(jest) { Name = "HareketMenusu", Kutu = this, Soyle = s => Client.SendChat(_channel, s) };
+        AddChild(Hareketler);
+        jest.Pressed += UiKit.Tik;
+        jest.Pressed += Hareketler.AcKapat;
         var send = UiKit.Button(row, "Gönder", Send, UiTheme.AccentDark, ChatFont, RowH);
         send.CustomMinimumSize = new Vector2(112, RowH);
 
@@ -290,6 +300,13 @@ public partial class ChatPanel : VBoxContainer
                 case "/c":
                     _input.Text = "";
                     OnOzelMesaj?.Invoke("", rest);
+                    return;
+                default:
+                    // "/selam", "/dans": karakter hareketi.
+                    if (GameDB.Hareket(parts[0][1..].ToLowerInvariant()) is not { } h) break;
+                    _input.Text = "";
+                    _input.ReleaseFocus();
+                    Client.Emote(h.Id);
                     return;
             }
         }
