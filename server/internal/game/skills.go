@@ -39,7 +39,7 @@ func (w *World) handleUseSkill(p *Player, req *pb.UseSkillRequest) {
 		w.sendError(p, pb.ResultCode_ERR_BAD_REQUEST, fmt.Sprintf("%s için %s gerekli", sk.Ad, weaponNeed(sk)))
 		return
 	case w.kosarkenOlmaz(p, sk, now) && !now.Before(p.gcdUntil) && !now.Before(p.cooldowns[sk.Kod]):
-		// Okçu koşarken ok, Büyücü koşarken büyü atamaz (durmali): durunca atılır.
+		// Koşarken saldırı skill'i atılmaz (durmali): durunca atılır.
 		w.okBeklet(p, sk, req, now)
 		return
 	case !sk.Duel && !p.gm && ownStats(w.data, p).Zeka < w.data.Genel.Sifa.IntReq(sk, p.Level):

@@ -3,7 +3,7 @@
 //   animasyon kilidinden (1 sn) kısa olmamalı. Sonra her skill'den sonra joystick'e kısa dokunuşla (0,1 sn): ~0,3 sn'ye inmeli.
 //   --sinif=2: Okçu (OkcuKombo). Tavşana gider; her okta tuşa BİR kez basar. Adım bitmeden, bitince ve kilidin sonunda basılan
 //   ok kaybolmamalı, uyarı çıkmamalı. Tavşan ölmesin diye sunucuyu canı yüksek tavşanlı bir veri kopyasıyla aç (data_dir).
-//   --sinif=3: Büyücü, aynı deneme Ateş Topu ile (veri kopyasında mp_yuzde da düşük olsun, mana yetmez); ayrıca hiç durmadan koşarken basılan büyü atılmamalı.
+//   --sinif=3: Büyücü, aynı deneme Ateş Topu ile (veri kopyasında mp_yuzde da düşük olsun, mana yetmez); ayrıca hiç durmadan koşarken basılan büyü atılmamalı. --sinif=4: Sağlıkçı, Kutsal Işık ile.
 
 using System;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ public partial class DevAutomation
         var client = NetworkManager.Instance.Client;
         var ben = LocalPlayer.Instance;
         var pc = PlayerCombat.Instance;
-        if (ben.View?.Class is CharacterClass.ClassRogue or CharacterClass.ClassMage) { await OkcuKombo(client, ben, pc); return; }
+        if (ben.View?.Class is CharacterClass.ClassRogue or CharacterClass.ClassMage or CharacterClass.ClassPriest) { await OkcuKombo(client, ben, pc); return; }
         var sira = new[] { "savas_narasi", "yarma", "kalkan_durusu", "demir_irade" };
         int hata = 0, kombo = 0;
         var anlar = new List<double>();
@@ -56,8 +56,8 @@ public partial class DevAutomation
 
     async Task OkcuKombo(GameClient client, LocalPlayer ben, PlayerCombat pc)
     {
-        bool buyucu = ben.View.Class == CharacterClass.ClassMage;
-        string kim = buyucu ? "Büyücü" : "Okçu";
+        bool saglikci = ben.View.Class == CharacterClass.ClassPriest, buyucu = saglikci || ben.View.Class == CharacterClass.ClassMage;
+        string kim = saglikci ? "Sağlıkçı" : buyucu ? "Büyücü" : "Okçu";
         client.SendChat(ChatChannel.ChatLocal, "/temizle");
         await Wait(1.0);
         if (!buyucu)
@@ -76,7 +76,7 @@ public partial class DevAutomation
         for (int i = 0; i < 1200 && OtoYuruyus.Instance.Aktif; i++) await Wait(0.1);
         pc.Select(pc.Target ?? Nearest(EntityKind.Monster, null) ?? throw new Exception("yaratık bulunamadı"));
         await Wait(1.5);
-        var ok = GameDB.Skill(buyucu ? "ates_topu" : "tekli_ok");
+        var ok = GameDB.Skill(saglikci ? "kutsal_isik" : buyucu ? "ates_topu" : "tekli_ok");
         int uyari = 0, hata = 0, kombo = 0;
         double son = 0;
         void Oldu(SkillUsed s) { if (s.Combo) kombo++; else if (s.SkillId == ok.Id) son = CharacterView.Saat; }

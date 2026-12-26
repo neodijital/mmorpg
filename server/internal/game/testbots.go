@@ -679,7 +679,7 @@ func (w *World) botThink(p *Player, now time.Time) {
 					continue // Kaçış Atışı: yalnız düşman yaklaşınca
 				}
 				if w.kosarkenOlmaz(p, sk, now) {
-					continue // koşarken ok ve büyü atılmaz: önce dur
+					continue // koşarken saldırı skill'i atılmaz: önce dur
 				}
 				r := w.skillRange(p, sk) + float32(w.data.Genel.Dovus.MenzilPayi)
 				switch {
@@ -757,9 +757,8 @@ func (w *World) botKite(p, enemy *Player, d, reach float32, now time.Time) bool 
 			}
 		}
 	}
-	if dur := w.data.Genel.Dovus.BuyucuDurmaSuresi; p.Class == pb.CharacterClass_CLASS_MAGE && dur > 0 &&
-		p.gcdUntil.Sub(now).Seconds() < dur {
-		p.bot.goal = nil // Büyücü koşarken büyü atamaz: kilit biterken durur, atınca yine koşar
+	if dur := w.data.Genel.Dovus.DurmaSuresi; dur > 0 && p.gcdUntil.Sub(now).Seconds() < dur {
+		p.bot.goal = nil // koşarken büyü atılmaz: kilit biterken durur, atınca yine koşar
 		return false
 	}
 	p.bot.goal = &[2]float32{p.X + dx*8, p.Z + dz*8}
