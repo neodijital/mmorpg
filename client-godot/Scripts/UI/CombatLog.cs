@@ -30,7 +30,7 @@ public partial class CombatLog : PanelContainer
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.55f), 8));
+        AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.02f, 0.025f, 0.04f, 0.72f), 8));
         _log = new RichTextLabel
         {
             BbcodeEnabled = true,
@@ -41,8 +41,8 @@ public partial class CombatLog : PanelContainer
             ScrollActive = false,
         };
         _log.AddThemeFontSizeOverride("normal_font_size", Font);
-        _log.AddThemeConstantOverride("outline_size", 4);
-        _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.85f));
+        _log.AddThemeConstantOverride("outline_size", 5);
+        _log.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.95f));
         AddChild(_log);
     }
 
