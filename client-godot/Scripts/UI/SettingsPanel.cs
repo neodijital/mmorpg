@@ -48,13 +48,11 @@ public partial class SettingsPanel : Control
 
         var head = new HBoxContainer();
         v.AddChild(head);
-        var title = UiKit.Baslik(UiKit.Label(head, "AYARLAR", UiTheme.FontLarge, HudArt.Gold));
+        var title = UiKit.Baslik(UiKit.Label(head, "Ayarlar", UiTheme.FontLarge, HudArt.Gold));
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.VerticalAlignment = VerticalAlignment.Center;
         _baslik = title;
-        var close = new IconButton("kapat", "", 86);
-        close.Pressed += Close;
-        head.AddChild(close);
+        head.AddChild(new KapatDugmesi(Close));
 
         var ana = v;
         var ayar = new VBoxContainer();
@@ -258,7 +256,7 @@ public partial class SettingsPanel : Control
         _tesekkur.Visible = s == Sayfa.Tesekkur;
         _destek.Visible = s == Sayfa.Destek;
         _geri.Visible = s != Sayfa.Ayarlar;
-        _baslik.Text = s switch { Sayfa.Tesekkur => "TEŞEKKÜRLER", Sayfa.Ayrinti => "AYRINTILI GRAFİK AYARLARI", Sayfa.Destek => "DESTEK VE KURALLAR", _ => "AYARLAR" };
+        _baslik.Text = s switch { Sayfa.Tesekkur => "Teşekkürler", Sayfa.Ayrinti => "Ayrıntılı Grafik Ayarları", Sayfa.Destek => "Destek ve Kurallar", _ => "Ayarlar" };
         Refresh();
     }
 

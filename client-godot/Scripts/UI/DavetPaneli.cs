@@ -7,7 +7,7 @@ using Mmo.Net;
 public abstract partial class DavetPaneli : PanelContainer
 {
     readonly Label _text;
-    readonly Control _sure;
+    readonly Control _sure, _simge;
     readonly Color _renk;
     long _bitis, _toplam;   // sunucu saati (ms)
 
@@ -19,7 +19,7 @@ public abstract partial class DavetPaneli : PanelContainer
         v.AddThemeConstantOverride("separation", 14);
         var ust = UiKit.Add(v, new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center });
         ust.AddThemeConstantOverride("separation", 16);
-        var res = UiKit.Add(ust, new Control { CustomMinimumSize = new Vector2(60, 60), MouseFilter = MouseFilterEnum.Ignore });
+        var res = _simge = UiKit.Add(ust, new Control { CustomMinimumSize = new Vector2(60, 60), MouseFilter = MouseFilterEnum.Ignore });
         res.Draw += () => HudArt.Icon(res, ikon, res.Size / 2, 56, renk, shadow: true, mono: true);
         var b = UiKit.Baslik(UiKit.Label(ust, baslik, UiTheme.FontLarge, renk));
         b.AutowrapMode = TextServer.AutowrapMode.Off;
@@ -38,6 +38,15 @@ public abstract partial class DavetPaneli : PanelContainer
 
     /// Cevabı sunucuya yollar.
     protected abstract void Cevapla(bool kabul);
+
+    /// Türün simgesi yerine başka bir resim (klanın arması).
+    protected void Simgesi(Control c)
+    {
+        if (c.GetParent() != null) return;
+        _simge.Visible = false;
+        _simge.GetParent().AddChild(c);
+        _simge.GetParent().MoveChild(c, 0);
+    }
 
     protected void Goster(string yazi, long bitisMs)
     {

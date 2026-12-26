@@ -53,6 +53,27 @@ public partial class ItemPopup : PanelContainer
         Visible = false;
     }
 
+    /// Kartın üstünde eşyanın derecesinin rengi: nadir eşya açılınca hemen belli olsun.
+    public override void _Draw()
+    {
+        var it = GameDB.Item(_icon.ItemId);
+        if (it == null) return;
+        var stil = KutuZemini.Of(it);
+        if (stil == KutuZemini.Normal) return;
+        var (sol, sag) = (new Color(stil.Cizgi, 0.3f), new Color(stil.Cizgi, 0));
+        const float k = 8;
+        float h = Mathf.Min(Size.Y - 2 * k, 190), en = Size.X - 2 * k;
+        DrawPolygon(new[] { new Vector2(k, k), new Vector2(k + en, k), new Vector2(k + en, k + h), new Vector2(k, k + h) }, new[] { sol, new Color(stil.Cizgi, 0.1f), sag, sag });
+        DrawRect(new Rect2(k, k, en, 4), new Color(stil.Cizgi, 0.8f));
+    }
+
+    /// Kartın dışına dokununca kapanır; dokunuş altındakine de gider (başka eşyaya dokununca onun kartı açılır).
+    public override void _Input(InputEvent e)
+    {
+        if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } mb && IsVisibleInTree() && !_countBox.Visible &&
+            !GetGlobalRect().HasPoint(mb.GlobalPosition)) Visible = false;
+    }
+
     void KiyasKur(HBoxContainer top)
     {
         _kiyas = new PanelContainer { Visible = false, SizeFlagsVertical = SizeFlags.ShrinkBegin, MouseFilter = MouseFilterEnum.Ignore };
@@ -187,6 +208,7 @@ public partial class ItemPopup : PanelContainer
         var it = GameDB.Item(itemId);
         string wearLine = GameDB.WearLine(wear);
         _icon.ItemId = itemId;
+        QueueRedraw();
         _icon.Visible = _icon.HasIcon;
         var (takili, tablo) = compare ? GameDB.Karsilastir(it, plus) : (null, "");
         string cmp = takili == null ? tablo : "";

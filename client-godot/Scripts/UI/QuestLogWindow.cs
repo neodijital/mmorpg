@@ -150,6 +150,7 @@ public partial class QuestLogWindow : GameWindow
         row.AddThemeConstantOverride("separation", 20);
         card.AddChild(row);
 
+        if (YuvarlakResim.Gorev(q.MonsterId, 0) is { } resim) row.AddChild(resim);
         var v = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         v.AddThemeConstantOverride("separation", 8);
         row.AddChild(v);
@@ -307,6 +308,7 @@ public partial class QuestLogWindow : GameWindow
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 20);
         card.AddChild(row);
+        if (YuvarlakResim.Gorev(q.MonsterId, q.MapId, isLocked ? 84 : 140) is { } resim) row.AddChild(resim);
         var v = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         v.AddThemeConstantOverride("separation", 6);
         row.AddChild(v);

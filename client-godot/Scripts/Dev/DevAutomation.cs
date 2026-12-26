@@ -6410,7 +6410,7 @@ public partial class DevAutomation : Node
             string r = await Attempt($"arti{i + 1}");
             Check(r == "basari", $"+{i + 1} kesin başarı");
             Check(smith.SlotOf(SmithWindow.SlotKind.Item).Plus == i + 1, $"eşya yuvada +{i + 1} olarak kaldı");
-            Check(string.IsNullOrEmpty(smith.SlotOf(SmithWindow.SlotKind.Scroll).ItemId), "parşömen yuvası boşaldı");
+            Check(smith.SlotOf(SmithWindow.SlotKind.Scroll).ItemId == "hafif_parsomen", "sıradaki parşömen kendiliğinden kondu");
             if (i == 0) await Shot("sonuc_basari_arti1");
             if (i == 0 && Array.IndexOf(OS.GetCmdlineUserArgs(), "--kisa") >= 0)
             {
