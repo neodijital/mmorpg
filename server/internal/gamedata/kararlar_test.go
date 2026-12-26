@@ -518,3 +518,18 @@ func TestKarar_Iksirler(t *testing.T) {
 		t.Errorf("iksir_bekleme 3 sn olmalı: %v", b)
 	}
 }
+
+// 10.7 (Yavuz kararı, 26.12.2026): tılsım +5'e kadar kesin başarı, +6 … +10 için 18, 15, 10, 4, 2 puan ekler.
+func TestKarar_KorumaTilsimiSanslari(t *testing.T) {
+	d := loadRepo(t)
+	for i, want := range []int32{100, 100, 100, 100, 100, 68, 50, 20, 9, 4} {
+		if got := d.Upgrade.Chance(i+1, true); got != want {
+			t.Errorf("tılsımla +%d: %%%d, belge %%%d", i+1, got, want)
+		}
+	}
+	for i, want := range []int32{100, 100, 100, 80, 65, 50, 35, 10, 5, 2} {
+		if got := d.Upgrade.Chance(i+1, false); got != want {
+			t.Errorf("tılsımsız +%d: %%%d, belge %%%d", i+1, got, want)
+		}
+	}
+}

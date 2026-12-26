@@ -441,7 +441,7 @@ public partial class SmithWindow : GameWindow
         bool burnStep = target >= burnFrom;
         long fee = GameDB.UpgradeFee(it, target);
         long gold = Client.Me?.Gold ?? 0;
-        int chance = burnStep ? GameDB.SuccessPercent(target) : 100;
+        int chance = !burnStep ? 100 : charm != null ? GameDB.CharmSuccessPercent(target) : GameDB.SuccessPercent(target);
 
         _ozet.Goster(it, item.Plus, target, chance);
         sb.Append($"[b]{GameDB.ColoredName(item.ItemId, item.Plus)}[/b]\n");
@@ -452,15 +452,17 @@ public partial class SmithWindow : GameWindow
         if (!burnStep)
             sb.Append(charm != null ? "   ·   Tılsım: takılı (bu basamakta harcanmaz)\n" : "   ·   Tılsım: yok\n");
         else
-            sb.Append(charm != null ? "   ·   Tılsım: [color=#7fe0d0]takılı[/color]\n" : "   ·   Tılsım: yok\n");
+            sb.Append(charm != null
+                ? $"   ·   Tılsım: [color=#7fe0d0]takılı (şans %{GameDB.SuccessPercent(target)} → %{chance})[/color]\n"
+                : $"   ·   Tılsım: yok (takarsan şans %{GameDB.CharmSuccessPercent(target)})\n");
         sb.Append("Başarısız olursa: ");
         if (!burnStep) sb.Append($"[color=#8fd18f]başarısızlık yok, +{burnFrom}'e kadar kesin başarı[/color]");
-        else if (charm != null) sb.Append($"[color=#7fe0d0]Tılsım var: eşya 1 seviye düşer (+{target - 2})[/color]");
+        else if (chance >= 100) sb.Append("[color=#8fd18f]başarısızlık yok, tılsımla kesin başarı[/color]");
         else sb.Append("[color=#ff6b6b]Eşya yanar[/color]");
         _info.Text = sb.ToString();
 
         _ready = scrollOk && gold >= fee;
-        _needConfirm = burnStep && charm == null;
+        _needConfirm = chance < 100;
         _go.Disabled = !_ready;
         _go.Text = $"Yükselt  (+{item.Plus} → +{target})";
     }
@@ -609,8 +611,12 @@ public partial class SmithWindow : GameWindow
         if (_needConfirm)
         {
             var item = PlacedStack(SlotKind.Item);
+            int hedef = item.Plus + 1, duz = GameDB.SuccessPercent(hedef), tilsimli = GameDB.CharmSuccessPercent(hedef);
+            string sans = PlacedStack(SlotKind.Charm) != null
+                ? $"Koruma Tılsımı takılı, şansın %{tilsimli}."
+                : $"Koruma Tılsımı takılı değil, şansın %{duz} (tılsımla %{tilsimli}).";
             GameUI.Instance.ShowConfirm("Eşya yanabilir",
-                $"Koruma Tılsımı takılı değil. +{item.Plus + 1} başarısız olursa {GameDB.ItemName(item.ItemId, item.Plus)} YANAR (kalıcı olarak silinir).\n\nEmin misin?",
+                $"{sans} +{hedef} başarısız olursa {GameDB.ItemName(item.ItemId, item.Plus)} YANAR (kalıcı olarak silinir).\n\nEmin misin?",
                 "Evet, yükselt", Go, tehlikeli: true);
             return;
         }
@@ -817,14 +823,6 @@ public partial class SmithWindow : GameWindow
             _fx.Burst(_fx.Center, 90, col, 700, 1.0f, 300);
             _fx.Rays = 1f;
             _fx.GlowRadius = 220;
-        }
-        else if (r.CharmSaved)
-        {
-            col = new Color(0.5f, 0.88f, 0.82f);
-            _banner.Text = $"Başarısız, eşya +{r.Plus}'e düştü";
-            _lastResult = $"[color=#7fe0d0][b]Son deneme: Başarısız. Koruma Tılsımı korudu, {UiKit.EscapeBb(name)} +{r.Plus} oldu.[/b][/color]";
-            _fx.Burst(_fx.Center, 50, col, 450, 0.8f, 200);
-            _fx.GlowRadius = 160;
         }
         else
         {
