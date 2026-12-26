@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Godot;
 using Mmo.Net;
 using Mmo.Net.Proto;
@@ -70,33 +71,47 @@ public partial class YuzPortre : Node
         _cekiyor = true;
         _cekilen = anahtar;
         var c = Client.World.Character;
-        var vitrin = new KarakterVitrin { Size = new Vector2(Boy, Boy), Position = new Vector2(-4 * Boy, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
-        AddChild(vitrin);
         try
         {
             var esya = new List<EquippedItem>();
             foreach (var e in GameDB.VisibleGear(Client.Inventory)) if (e.Slot != EquipSlot.EquipWeapon) esya.Add(e);
-            vitrin.Goster(c.Class, c.Faction, esya);
+            if (await YuzuCek(this, c.Class, c.Faction, esya) is not { } resim) return;
+            Resim = resim;
+            Degisti?.Invoke();
+        }
+        finally { _cekiyor = false; }
+    }
+
+    /// Bir karakterin yüzünü çeker (saydam zeminli kare); sahip bu sırada silinirse ya da çizim yoksa null.
+    public static async Task<Texture2D> YuzuCek(Node sahip, CharacterClass sinif, Faction irk, IEnumerable<EquippedItem> esyalar)
+    {
+        if (DisplayServer.GetName() == "headless") return null;
+        var esya = new List<EquippedItem>();
+        foreach (var e in esyalar) if (e.Slot != EquipSlot.EquipWeapon) esya.Add(e);
+        var agac = sahip.GetTree();
+        var vitrin = new KarakterVitrin { Size = new Vector2(Boy, Boy), Position = new Vector2(-4 * Boy, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
+        sahip.AddChild(vitrin);
+        try
+        {
+            vitrin.Goster(sinif, irk, esya);
             vitrin.Duzelt(-22);
             var vp = vitrin.GetChild<SubViewport>(0);
             vp.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
             // Bekleme duruşu otursun, sonra başın olduğu yere bak.
-            await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
-            if (!IsInstanceValid(vitrin)) return;
+            await agac.ToSignal(agac.CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+            if (!IsInstanceValid(vitrin)) return null;
             vitrin.YuzeBak();
             vp.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
-            for (int i = 0; i < 2; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            if (!IsInstanceValid(vitrin)) return;
+            for (int i = 0; i < 2; i++) await agac.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (!IsInstanceValid(vitrin)) return null;
             var img = vp.GetTexture().GetImage();
-            if (img == null || img.IsEmpty()) return;
+            if (img == null || img.IsEmpty()) return null;
             img.GenerateMipmaps();
-            Resim = ImageTexture.CreateFromImage(img);
-            Degisti?.Invoke();
+            return ImageTexture.CreateFromImage(img);
         }
         finally
         {
             if (IsInstanceValid(vitrin)) vitrin.QueueFree();
-            _cekiyor = false;
         }
     }
 }
