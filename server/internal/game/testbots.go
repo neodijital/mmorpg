@@ -678,8 +678,8 @@ func (w *World) botThink(p *Player, now time.Time) {
 				if sk.Hareket == "geri" && d > botKiteBelow {
 					continue // Kaçış Atışı: yalnız düşman yaklaşınca
 				}
-				if sk.SilahTuru == gamedata.WeaponBow && sk.Hareket != "geri" && w.bowOnTheRun(p, now) {
-					continue // koşarken ok atılmaz: önce dur
+				if w.kosarkenOlmaz(p, sk, now) {
+					continue // koşarken ok ve büyü atılmaz: önce dur
 				}
 				r := w.skillRange(p, sk) + float32(w.data.Genel.Dovus.MenzilPayi)
 				switch {
@@ -739,7 +739,7 @@ func (w *World) botThink(p *Player, now time.Time) {
 }
 
 // botKite: uzaktan vuran (Büyücü, Şifa Sağlıkçı) iyi oynayan oyuncu gibi yakın dövüşçüden uzaklaşır: menzilinin
-// yarısından yakındaysa ters yöne koşar (büyüler koşarken de atılır), dibine girildiyse Işınlanma kullanır.
+// yarısından yakındaysa ters yöne koşar, dibine girildiyse Işınlanma kullanır.
 // Skill'i yine botThink atar; yalnız Işınlanma kullandıysa true.
 func (w *World) botKite(p, enemy *Player, d, reach float32, now time.Time) bool {
 	if p.bot.yol == botOkcu || float32(w.meleeRange(enemy)) > 4 || reach < 8 || d > reach*0.6 {
@@ -756,6 +756,11 @@ func (w *World) botKite(p, enemy *Player, d, reach float32, now time.Time) bool 
 				return true
 			}
 		}
+	}
+	if dur := w.data.Genel.Dovus.BuyucuDurmaSuresi; p.Class == pb.CharacterClass_CLASS_MAGE && dur > 0 &&
+		p.gcdUntil.Sub(now).Seconds() < dur {
+		p.bot.goal = nil // Büyücü koşarken büyü atamaz: kilit biterken durur, atınca yine koşar
+		return false
 	}
 	p.bot.goal = &[2]float32{p.X + dx*8, p.Z + dz*8}
 	return false
