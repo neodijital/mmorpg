@@ -18,8 +18,12 @@ func hazineci(t *testing.T, seviye int32, durak int, kadim bool) (*World, *Playe
 	return w, p, p.hazineHaritasi(), now
 }
 
+// hazineyeKoy: oyuncuyu hazineden uzak kadar yana koyar; doğusu haritanın dışında kalıyorsa batısına.
 func hazineyeKoy(w *World, p *Player, y *HazineHarita, uzak float32) {
 	p.X, p.Z = y.X+w.data.MapsByKod[y.Harita].OffX+uzak, y.Z
+	if _, burada := w.hazineUzaklik(p, y); !burada {
+		p.X -= 2 * uzak
+	}
 	w.grid.Moved(&p.Entity)
 }
 
@@ -41,7 +45,7 @@ func TestHazineYerleri(t *testing.T) {
 			if h.Seviye.Min > sv || !within(y.X, y.Z, y.CX, y.CZ, c.AramaYaricap) || !w.walkable(y.X+h.OffX, y.Z) || y.Yer == "" || !strings.HasPrefix(y.Yol, "Oradan ") {
 				t.Fatalf("seviye %d: uygunsuz yer %+v", sv, y)
 			}
-			if _, ok := h.Terrain.FindPath(h.Giris[0], h.Giris[1], y.X, y.Z, 0); !ok {
+			if _, ok := h.Terrain.FindPath(h.Giris[0], h.Giris[1], y.X, y.Z, h.Terrain.N*h.Terrain.N); !ok { // sınırı bütün harita: kanyonun batısı dolambaçlı
 				t.Errorf("seviye %d: %s (%.0f, %.0f) girişten yürünmüyor", sv, y.Harita, y.X, y.Z)
 			}
 		}
