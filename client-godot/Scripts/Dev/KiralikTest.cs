@@ -1,8 +1,9 @@
 // Kiralık parti üyeleri denemesi (DevAutomation): --oto-test --tek-harita --isim=Yavuz --kiralik (GM karakteri, yerel sunucu)
-// Pencereden üç üye kiralar, birini bekletip çağırır; surların dışında önce saldırmadan, sonra Saldır'a basarak botların
+// Şehirde pencereden üç üye kiralar (surların içinde görünmezler), dışarı çıkınca birini bekletip çağırır; önce saldırmadan, sonra Saldır'a basarak botların
 // yalnız oyuncuyla birlikte dövüştüğünü denetler.
 
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Mmo.Net;
@@ -69,6 +70,20 @@ public partial class DevAutomation
             else client.HireMember(i == 2 ? "buyucu" : "saglikci");
             await Bekle(() => client.Hire.Bots.Count == i, $"{i}. üye kiralandı");
         }
+        Dogru(!client.InHiredParty && client.Hire.Bots.All(b => !b.Present), "şehirde surların içinde üye dolaşmıyor");
+        await Wait(0.5);
+        Tasma("kiralanmış, şehirde");
+        await Shot("kiralik_sehirde");
+        win.Close();
+
+        // Surların dışına yürü: botlar dışarıda gelir, oyuncu saldırmadan saldırmazlar.
+        var hedef = OtoYuruyus.UygunCanavar(1) ?? throw new Exception("canavar yok");
+        OtoYuruyus.Instance.CanavaraGit(hedef.Canavar, hedef.Harita, "kiralik");
+        await Wait(4.0);
+        await Shot("kiralik_yolda");
+        await Bekle(() => !OtoYuruyus.Instance.Aktif && Nearest(EntityKind.Monster, null) != null, "canavarların yanına varıldı", 240);
+        await Wait(3.0);
+        win.Open();
         await Bekle(() => client.InHiredParty && client.Party.Members.Count == 4, "üç üye parti listesinde");
         Dogru(!client.InParty, "gerçek parti sayılmıyor");
         await Wait(0.5);
@@ -84,13 +99,6 @@ public partial class DevAutomation
         await Wait(1.0);
         await Shot("kiralik_yanimda");
 
-        // Surların dışına yürü: botlar peşinden gelir, oyuncu saldırmadan saldırmazlar.
-        var hedef = OtoYuruyus.UygunCanavar(1) ?? throw new Exception("canavar yok");
-        OtoYuruyus.Instance.CanavaraGit(hedef.Canavar, hedef.Harita, "kiralik");
-        await Wait(4.0);
-        await Shot("kiralik_yolda");
-        await Bekle(() => !OtoYuruyus.Instance.Aktif && Nearest(EntityKind.Monster, null) != null, "canavarların yanına varıldı", 240);
-        await Wait(3.0);
         RemoteEntity Bot(PartyMember m) => m.Hired && WorldView.Instance.TryGet(m.EntityId, out var e) ? e : null;
         foreach (var m in client.Party.Members)
             if (m.Hired) Dogru(Bot(m) is { } b && b.GlobalPosition.DistanceTo(LocalPlayer.Instance.GlobalPosition) < 20, $"{m.Name} yanımda");

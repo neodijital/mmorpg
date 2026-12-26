@@ -208,6 +208,7 @@ type Player struct {
 	duelPots  [2]int32 // maçta kalan can ve mana iksiri (duello.yaml → iksir)
 
 	hire     *hire  // kiralık parti botu ise kiralama kaydı (kiralik.go); gerçek oyuncuda nil
+	hireCity bool   // surların içinde: kiralık botları yanında değil (kiralik.go → hireInCity)
 	hireSent string // gönderilen son kiralık parti durumunun özeti (boş: gönderilmedi)
 
 	bot *testBot // PvP test botu ise yapay zekâsı (testbots.go); gerçek oyuncuda nil

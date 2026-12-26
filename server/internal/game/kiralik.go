@@ -4,7 +4,8 @@ package game
 //
 // Partisi olmayan oyuncu Gold'la en fazla en_fazla bot kiralar. Botlar yalnız ona özel bir partidir (gerçek Party
 // kurulmaz): gerçek bir partiye girince, PvP haritasında, düelloda ve etkinlikte ortadan kalkar, sonra kendiliğinden
-// dönerler. Tek etkinlik istisnası süreli zindandır: tek başına giren oyuncunun yanında gelirler (zindan.go). Oyuncuyu sürekli izler; yalnız onun Saldır dediği canavara (Player.target) saldırır, o bırakınca dururlar.
+// dönerler. Şehirde surların içinde de dolaşmazlar (Yavuz isteği 26.12.2026; genel.yaml → kiralik.sur_ici): orada
+// kiralanabilirler, oyuncu surlardan çıkınca yanına gelirler. Tek etkinlik istisnası süreli zindandır: tek başına giren oyuncunun yanında gelirler (zindan.go). Oyuncuyu sürekli izler; yalnız onun Saldır dediği canavara (Player.target) saldırır, o bırakınca dururlar.
 // Canavara verdikleri hasar oyuncunun sayılır (hirer), ödülün hepsi onundur.
 //
 // Kiralama kaydı Progress.Kiralik'te durur, süre oyuncu çıkınca da işler. Botun kendisi testbots.go'daki botlar gibi
@@ -78,8 +79,31 @@ func (w *World) weakenHire(dv *derived) {
 	dv.HealPower = mul(dv.HealPower, k.SifaCarpani)
 }
 
+// hireInCity: oyuncu şehrin surlarının içinde mi. İçerideyken (hireCity) dışarı sayılması için çıkış payı kadar
+// uzaklaşması gerekir: kapıda duran oyuncunun botları gidip gelmesin.
+func (w *World) hireInCity(p *Player) bool {
+	s := w.hireCfg().SurIci
+	r := s.Yaricap
+	if r > 0 && p.hireCity {
+		r += s.CikisPayi
+	}
+	return r > 0 && p.inst == 0 && within(p.X, p.Z, s.X, s.Z, r)
+}
+
 // hireAway: botlar şu an oyuncunun yanında olamıyorsa nedeni (olabiliyorsa boş).
 func (w *World) hireAway(p *Player) string {
+	if why := w.hireForbidden(p); why != "" {
+		return why
+	}
+	if w.hireInCity(p) {
+		return "Kiralık üyeler surların içinde dolaşmaz. Şehirden çıkınca yanına gelirler."
+	}
+	return ""
+}
+
+// hireForbidden: oyuncu bot kiralayamayacağı bir durumdaysa nedeni. Şehrin içi bunlardan değildir: orada kiralanır,
+// bot dışarıda gelir.
+func (w *World) hireForbidden(p *Player) string {
 	h := w.data.MapAt(p.X, p.Z)
 	z := w.zindanOf(p) // süreli zindana tek başına giren oyuncunun yanında gelirler
 	switch {
@@ -98,8 +122,8 @@ func (w *World) hireAway(p *Player) string {
 // hireBlocked: oyuncu şu an bot kiralayamıyorsa nedeni.
 func (w *World) hireBlocked(p *Player) string {
 	k := w.hireCfg()
-	if away := w.hireAway(p); away != "" {
-		return away
+	if why := w.hireForbidden(p); why != "" {
+		return why
 	}
 	switch {
 	case p.Dead:
@@ -137,7 +161,11 @@ func (w *World) handleHire(p *Player, req *pb.HireRequest) {
 		c.No = max(c.No, o.No+1)
 	}
 	p.progress.Kiralik = append(p.progress.Kiralik, c)
-	w.sendSystem(p, fmt.Sprintf("Kiralık %s %d saatliğine seninle (-%s Gold). Sen saldırınca saldırır.", kind.ad, k.SureSaat, binlik(price)))
+	text := fmt.Sprintf("Kiralık %s %d saatliğine seninle (-%s Gold). Sen saldırınca saldırır.", kind.ad, k.SureSaat, binlik(price))
+	if w.hireInCity(p) {
+		text += " Şehirden çıkınca yanına gelir."
+	}
+	w.sendSystem(p, text)
 	w.log.Info("parti botu kiralandı", "oyuncu", p.Name, "seviye", p.Level, "tur", c.Tur, "fiyat", price)
 	w.updateHiresOf(p, now)
 	w.saveAsync(p) // ödenen Gold ile kiralama birlikte yazılsın
@@ -253,6 +281,7 @@ func (w *World) updateHires(now time.Time) {
 
 // updateHiresOf: süresi dolan kiralamayı siler, botları getirir, götürür, ölenleri döndürür.
 func (w *World) updateHiresOf(p *Player, now time.Time) {
+	p.hireCity = w.hireInCity(p)
 	away := w.hireAway(p) != ""
 	kept := p.progress.Kiralik[:0:0]
 	for _, c := range p.progress.Kiralik {

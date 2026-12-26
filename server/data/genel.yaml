@@ -229,6 +229,10 @@ kiralik:
   donus_sn: 60
   # Oyuncudan bu kadar metre uzakta kalan bot yanına ışınlanır.
   isinlanma_mesafesi: 40
+  # Agora'da surların içinde bot dolaşmaz (Yavuz isteği 26.12.2026: oyuncu çoğalınca şehir dolup taşmasın). Oyuncu bu
+  # daireye girince botları kaybolur, dairenin cikis_payi metre dışına çıkınca yanına döner (kapıda durunca gidip gelmesinler).
+  # Daire kalenin ortasından surların dış yüzünü kapsar; en yakın yaratık bölgesi ortadan 154 m'de başlar.
+  sur_ici: { x: 542, z: 452, yaricap: 112, cikis_payi: 8 }
 
 takas:
   # Oyuncular arası takas: bir oyuncuyu seçip hedef kutusundaki menüden "Takas"a basınca istek gider; ikisi de çantasından eşya ve Gold
