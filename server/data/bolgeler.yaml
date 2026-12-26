@@ -265,7 +265,7 @@ bolgeler:
   - { harita: kul, canavar: yasli_semender, x: 603, z: 161, yaricap: 8, adet: 1 }
   - { harita: kul, canavar: ates_semenderi, x: 611, z: 195, yaricap: 8, adet: 5, aralik: 3.5 }
   - { harita: kul, canavar: ates_semenderi, x: 589, z: 158, yaricap: 8, adet: 5, aralik: 3.5 }
-  - { harita: kul, canavar: ates_semenderi, x: 262, z: 143, yaricap: 8, adet: 5, aralik: 3.5 }
+  - { harita: kul, canavar: ates_semenderi, x: 270, z: 138, yaricap: 8, adet: 5, aralik: 3.5 }
   # Kükürt çatlakları
   - { harita: kul, canavar: kukurt_bocegi, x: 320, z: 196, yaricap: 8, adet: 5, aralik: 3.5 }
   - { harita: kul, canavar: kukurt_bocegi, x: 608, z: 220, yaricap: 8, adet: 5, aralik: 3.5 }
@@ -280,7 +280,7 @@ bolgeler:
   - { harita: kul, canavar: kul_yarasasi, x: 192, z: 271, yaricap: 8, adet: 5, aralik: 3.5 }
   # Lav gölü
   - { harita: kul, canavar: lav_golemi, x: 591, z: 284, yaricap: 8, adet: 5, aralik: 3.5 }
-  - { harita: kul, canavar: lav_golemi, x: 534, z: 284, yaricap: 8, adet: 5, aralik: 3.5 }
+  - { harita: kul, canavar: lav_golemi, x: 536, z: 289, yaricap: 8, adet: 5, aralik: 3.5 }
   - { harita: kul, canavar: magma_solucani, x: 384, z: 468, yaricap: 8, adet: 5, aralik: 3.5 }
   - { harita: kul, canavar: magma_solucani, x: 257, z: 460, yaricap: 8, adet: 5, aralik: 3.5 }
   # Kara Cam Sırtı
