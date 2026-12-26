@@ -6289,17 +6289,7 @@ public partial class DevAutomation : Node
         await Gm("/ver orta_parsomen 5");
         await Gm("/ver koruma_tilsimi 40");
         await Gm("/ver can iksiri 20");
-        var npc = Nearest(EntityKind.Npc, x => x.TypeId == "demirci");
-        if (npc == null) throw new Exception("Demirci görünmüyor");
-        await WalkTo(npc.GlobalPosition, 3f);
-        // Meydandaki çeşme yolu kesebilir: kuzeyden ya da güneyden dolaş.
-        foreach (var dz in new[] { 24f, -24f, 40f, -40f })
-        {
-            if (PlayerCombat.Instance.NearNpc("demirci")) break;
-            await WalkTo(LocalPlayer.Instance.GlobalPosition + new Vector3(0, 0, dz), 2f);
-            await WalkTo(npc.GlobalPosition + new Vector3(0, 0, dz), 2f);
-            await WalkTo(npc.GlobalPosition, 3f);
-        }
+        if (!await GoTo(PlayerCombat.Instance, "demirci")) throw new Exception("Demirci'ye varılamadı");
         await Wait(1.0);
         // NPC'ye dokununca açılan yol: PlayerCombat → Hud.OpenSmith().
         ui.Hud.OpenSmith();
