@@ -52,10 +52,12 @@ type Dovus struct {
 	IsabetEnFazla          float64 `yaml:"isabet_en_fazla"`
 	CanavarCeviklik        float64 `yaml:"canavar_ceviklik_seviye_basina"`
 	OrtakBekleme           float64 `yaml:"ortak_bekleme"`
-	TelafiSuresi           float64 `yaml:"telafi_suresi"`
-	Combo                  Combo   `yaml:"combo"`
-	MenzilPayi             float64 `yaml:"menzil_payi"`
-	OdulKime               string  `yaml:"odul_kime"`
+	// BuyucuDurmaSuresi: Büyücü son adımından bu kadar saniye geçmeden hasar/zayıflatma büyüsü atamaz. 0: koşarken de atar.
+	BuyucuDurmaSuresi float64 `yaml:"buyucu_durma_suresi"`
+	TelafiSuresi      float64 `yaml:"telafi_suresi"`
+	Combo             Combo   `yaml:"combo"`
+	MenzilPayi        float64 `yaml:"menzil_payi"`
+	OdulKime          string  `yaml:"odul_kime"`
 	// Büyü hasarı (kurgu 3.4): Saldırı × skill çarpanı × buyu_carpani × rastgele × direnc_olcegi / (direnc_olcegi + direnç).
 	BuyuCarpani float64 `yaml:"buyu_carpani"`
 	// PvP'de kontrol etkileri bu kadar saniye içinde art arda zayıflar (kurgu 4.1).
@@ -1646,6 +1648,7 @@ type Data struct {
 	Hazine  *Hazine   // hazine.yaml (hazine.go); kapalıysa nil
 	Hedef   *Hedefler // hedefler.yaml (hedef.go)
 	Wheel   *Wheel    // cark.yaml: Şans Çarkı (cark.go)
+	Shop    *Shop     // magaza.yaml: gerçek parayla satılan paketler (magaza.go)
 	Costume Costumes  // kostumler.yaml: süreli kostüm seti (kostum.go)
 	Klan    Clan      // klanlar.yaml (klan.go)
 
@@ -2609,6 +2612,7 @@ func Load(dir string) (*Data, error) {
 	d.loadMounts(bad)
 	d.loadDuel(bad)
 	d.loadWheel(bad)
+	d.loadShop(bad)
 	d.loadCostumes(bad)
 	d.loadMergeAndSets(bad)
 	d.loadClans(bad)

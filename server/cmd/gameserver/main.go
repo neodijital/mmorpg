@@ -16,6 +16,7 @@ import (
 	"mmo/internal/db"
 	"mmo/internal/game"
 	"mmo/internal/gamedata"
+	"mmo/internal/magaza"
 	"mmo/internal/netx"
 	"mmo/internal/session"
 	"mmo/internal/store"
@@ -157,6 +158,16 @@ func main() {
 
 	world.SurumIzle(ctx, cfg.Login.UpdateDir) // eski uygulamayla oynanmasın (surum.go)
 	world.PanelIzle(ctx, st)
+
+	// Mağaza: anahtar bozuksa oyun yine açılır, yalnız satış kapalı kalır.
+	if gp := cfg.GooglePlay; gp.KeyFile != "" {
+		if g, err := magaza.NewGoogle(gp.KeyFile, gp.Package); err != nil {
+			log.Error("mağaza kapalı", "hata", err)
+		} else {
+			shop := &magaza.Service{Google: g, Store: st, Shop: data.Shop, Log: log}
+			go shop.Run(ctx)
+		}
+	}
 
 	worldDone := make(chan struct{})
 	var worldFailed atomic.Bool

@@ -31,6 +31,7 @@ Dosyalar:
 | `yukseltme.yaml` | Eşya basma (+1…+10): başarı oranları, yanma, kademeler ve hangi basamakta hangi parşömenin gerektiği |
 | `birlestirme.yaml` | Takı birleştirme (Demirci): 3 aynı nadir/unique takı + Accessory Scroll → bir üst artı, sınırlar, artı yüzdeleri, satış çarpanı |
 | `kostumler.yaml` | Süreli kostüm seti (Warie): parçalar, seçilebilen bonuslar, kaç gün sürdüğü |
+| `magaza.yaml` | Gerçek parayla satılan paketler (Google Play ürün kimliği ve yüklenen miktar), mağaza açık mı |
 | `klanlar.yaml` | Klan (lonca): kurma şartları, roller, seviyeler ve üye yeri, günlük bağış kademeleri, klan dükkânı |
 | `setler.yaml` | Temel, Kahraman, Efsane unique setlerinin parçaları ve 2-5 parça bonusları |
 | `basarimlar.yaml` | Başarımlar (adım, puan, unvan) ve oyuncu hareketleri (selam, alkış, zafer) |
