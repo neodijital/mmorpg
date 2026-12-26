@@ -1,0 +1,48 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://b4pt1k5s1x1ef"
+path.s3tc="res://.godot/imported/yasli_agac_ruhu_yasli_agac_ruhu_orm.jpg-2236a081f0ce4d4d2dac87e617c949dd.s3tc.ctex"
+path.etc2="res://.godot/imported/yasli_agac_ruhu_yasli_agac_ruhu_orm.jpg-2236a081f0ce4d4d2dac87e617c949dd.etc2.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "db6dc94c448c8b518fe42b2404df58cd"
+}
+
+[deps]
+
+source_file="res://Canavarlar/yasli_agac_ruhu_yasli_agac_ruhu_orm.jpg"
+dest_files=["res://.godot/imported/yasli_agac_ruhu_yasli_agac_ruhu_orm.jpg-2236a081f0ce4d4d2dac87e617c949dd.s3tc.ctex", "res://.godot/imported/yasli_agac_ruhu_yasli_agac_ruhu_orm.jpg-2236a081f0ce4d4d2dac87e617c949dd.etc2.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/high_quality_mode=0
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

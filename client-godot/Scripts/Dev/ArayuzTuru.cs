@@ -185,6 +185,22 @@ public partial class DevAutomation
             int no = i;
             await Bak("rehber_" + h.Rehber.KonuKodu(i), () => { h.Rehber.Open(); h.Rehber.Sec(no); }, h.Rehber);
         }
+        await Bak("gecit", () => h.Gates.DevGoster(OrnekGecit()), h.Gates);
+        // Çantaya girenler ve eşya takınca değişen değerler (--dolu ile gerçek eşya; GM komutlarıyla).
+        if (bolum == null || Array.IndexOf(bolum, "ganimet") >= 0)
+        {
+            foreach (var k in new[] { "/ver buyuk_can_iksiri 20", "/gold 3450", "/ver kor_kemeri", "/ver bronz_kutu 2" }) { client.SendChat(ChatChannel.ChatLocal, k); await Wait(0.75); }
+            await Wait(0.2);
+            await Shot("ganimet");
+            for (int i = 0; i < 100 && h.Ganimet.Adet > 1; i++) await Wait(0.05);
+            await Shot("ganimet_ucus");
+            foreach (var st in client.Inventory.Items)
+                if (st.ItemId == "kor_kemeri") { OneriKarti.Tak(st); break; }
+            for (int i = 0; i < 60 && h.StatFark.Gorunen == ""; i++) await Wait(0.05);
+            GD.Print("[OTO-TEST] stat farkı: " + h.StatFark.Gorunen);
+            await Wait(0.8);
+            await Shot("stat_farki");
+        }
         await Bak("canta", h.Inventory.Open, h.Inventory);
         if (Array.IndexOf(args, "--dolu") >= 0)
             await Bak("canta_sirali", () => { h.Inventory.Open(); h.Inventory.Sirala(); }, h.Inventory, () => { });
@@ -217,6 +233,16 @@ public partial class DevAutomation
         await Bak("banka", h.OpenBank, h.Bank);
         await Bak("kahya", h.OpenKahya, h.Kahya);
         await Bak("hazinedar", h.OpenTreasury, h.Treasury);
+    }
+
+    static GateListResponse OrnekGecit()
+    {
+        var r = new GateListResponse();
+        foreach (var (id, ad, en, cok) in new[] { (2, "Fısıldayan Orman", 9, 17), (3, "Sisli Bataklık", 17, 25), (4, "Kızıl Kanyon", 25, 33), (6, "Kül Dağları", 34, 60) })
+            r.Entries.Add(new GateListEntry { MapId = id, Name = ad, MinLevel = en, MaxLevel = cok, Available = true });
+        r.Entries.Add(new GateListEntry { MapId = 7, Name = "Savaş Ovası", MinLevel = 35, MaxLevel = 60, Available = true, Pvp = true, Note = "PvP · en az 35. seviye" });
+        r.Entries.Add(new GateListEntry { MapId = 8, Name = "War Camp Area", Available = false, Event = true, Note = "Cumartesi 21.00'de açılır" });
+        return r;
     }
 
     static readonly string[] DoluCanta =

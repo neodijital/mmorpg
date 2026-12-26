@@ -129,19 +129,42 @@ public static partial class HudArt
     };
 
     /// Yuvarlak sınıf portresi ve sağ altta seviye rozeti.
-    public static void Portrait(CanvasItem ci, Vector2 c, float r, CharacterClass cls, int level)
+    /// yuz verilirse simge yerine o resim (YuzPortre) dairenin içinde görünür.
+    public static void Portrait(CanvasItem ci, Vector2 c, float r, CharacterClass cls, int level, Texture2D yuz = null)
     {
         var cc = GameTexts.ClassColor(cls);
         ci.DrawCircle(c + new Vector2(0, r * 0.06f), r * 1.02f, new Color(0, 0, 0, 0.45f));
         Orb(ci, c, r * 0.94f, cc.Darkened(0.75f), cc.Darkened(0.15f));
-        Icon(ci, ClassIcon(cls), c + new Vector2(0, r * 0.04f), r * 1.15f, new Color(1f, 0.97f, 0.9f), shadow: true);
+        if (yuz != null) DaireResim(ci, yuz, c, r * 0.95f);
+        else Icon(ci, ClassIcon(cls), c + new Vector2(0, r * 0.04f), r * 1.15f, new Color(1f, 0.97f, 0.9f), shadow: true);
         GoldRing(ci, c, r + 2);
+        SeviyeRozeti(ci, c, r, level);
+    }
+
+    /// Resmi daire biçiminde keserek çizer.
+    public static void DaireResim(CanvasItem ci, Texture2D t, Vector2 c, float r, Color? renk = null)
+    {
+        const int n = 48;
+        var (nokta, uv) = (new Vector2[n], new Vector2[n]);
+        for (int i = 0; i < n; i++)
+        {
+            var y = Vector2.FromAngle(Mathf.Tau * i / n);
+            nokta[i] = c + y * r;
+            uv[i] = new Vector2(0.5f, 0.5f) + y * 0.5f;
+        }
+        if (ci.TextureFilter != CanvasItem.TextureFilterEnum.LinearWithMipmaps) ci.TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps;
+        ci.DrawColoredPolygon(nokta, renk ?? Colors.White, uv, t);
+    }
+
+    /// Portrenin sağ altındaki seviye rozeti.
+    public static void SeviyeRozeti(CanvasItem ci, Vector2 c, float r, int level, Color? renk = null)
+    {
         if (level <= 0) return;
         var bc = c + new Vector2(r * 0.72f, r * 0.72f);
-        float br = r * 0.36f;
+        float br = r * 0.38f;
         ci.DrawCircle(bc, br, Navy);
         GoldRing(ci, bc, br + 1);
-        Text(ci, level.ToString(), bc, (int)(br * (level >= 100 ? 0.8f : 1.0f)), Colors.White, 4);
+        Text(ci, level.ToString(), bc, (int)(br * (level >= 100 ? 0.95f : 1.15f)), renk ?? Colors.White, 4);
     }
 
     // ---------------- Skill ikonları ----------------

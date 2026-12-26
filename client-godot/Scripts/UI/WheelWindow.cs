@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Mmo.Net;
 using Mmo.Net.Proto;
 
 public partial class WheelWindow : GameWindow
@@ -45,6 +46,25 @@ public partial class WheelWindow : GameWindow
         _result.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.8f));
     }
 
+    static WheelState _durum;      // son bilinen haklar: pencere kapalıyken menü rozeti ve öneri kartı için
+    static ulong _sonSoru;
+
+    /// Çevrilebilecek bedava hak (çark kapalıysa ya da seviye yetmiyorsa 0).
+    public static int BedavaHak =>
+        _durum is { Enabled: true } d && (NetworkManager.Instance?.Client?.Me?.Level ?? 0) >= d.MinLevel ? d.FreeLeft : 0;
+
+    public static void DurumSil() => (_durum, _sonSoru) = (null, 0);
+
+    /// Hakları arka planda sorar; bilinen haklar yenilenme saatine kadar geçerlidir, en sık dakikada bir sorulur.
+    public static async void DurumSor()
+    {
+        if (_durum != null && SunucuSaati.SimdiMs < _durum.NextResetMs) return;
+        if (_sonSoru != 0 && Time.GetTicksMsec() - _sonSoru < 60000) return;
+        _sonSoru = Time.GetTicksMsec();
+        try { _durum = await NetworkManager.Instance.Client.WheelInfoAsync() ?? _durum; }
+        catch (Exception) { }   // rozet bilgisi: gelmezse bir dakika sonra yeniden sorulur
+    }
+
     /// Menüden açılış: önce dilimleri ve hakları ister.
     public async void Request()
     {
@@ -67,7 +87,7 @@ public partial class WheelWindow : GameWindow
     /// Dilimleri ve hakları gösterir (sunucudan gelen WheelState; deneme kodu da kullanır).
     public void SetState(WheelState st)
     {
-        _st = st;
+        _durum = _st = st;
         _wheel.SetSlices(st?.Slices);
         Refresh();
     }
@@ -144,7 +164,7 @@ public partial class WheelWindow : GameWindow
             GameUI.Instance?.Toast(GameTexts.Describe(e), 3);
         }
         if (!IsInstanceValid(this)) return;
-        if (r?.State != null) _st = r.State;
+        if (r?.State != null) _durum = _st = r.State;
         if (r == null || r.Result != ResultCode.Ok)
         {
             if (r != null) Fail(r.Result, r.Message);
