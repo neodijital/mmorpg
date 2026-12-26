@@ -2,7 +2,7 @@
 // başka bir yerine konarlar. Gece ve yağışta ortada görünmezler. Yerleri Harita/<ad>_sus.json → "guvercin": [[x, z], ...]
 // (sürüden çok yer olmalı ki kaçacak boş yer kalsın). Yalnız görüntü: herkes kendi ekranında görür, sunucu bilmez.
 //
-// Çizim yükü: bütün kuşlar tek MultiMesh (~220 üçgen/kuş); kanat ve gagalama gölgelendiricide (Doga/Sehir/kus.gdshader).
+// Çizim yükü: bütün kuşlar tek MultiMesh (~150 üçgen/kuş); kanat ve gagalama gölgelendiricide (Doga/Sehir/kus.gdshader).
 
 using System;
 using System.Collections.Generic;
@@ -261,7 +261,7 @@ public partial class Kuslar : MultiMeshInstance3D
             { 0.093f, 0.188f, 0.028f, 0.030f, 0.74f }, { 0.103f, 0.216f, 0.026f, 0.026f, 0.82f }, { 0.122f, 0.226f, 0.023f, 0.022f, 0.89f },
             { 0.137f, 0.221f, 0.010f, 0.009f, 0.94f }, { 0.162f, 0.212f, 0.002f, 0.002f, 1.00f },
         };
-        const int Dilim = 8;
+        const int Dilim = 6;
         var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
         int n = h.GetLength(0), kose = 0;
