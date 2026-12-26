@@ -120,6 +120,7 @@ public partial class SettingsPanel : Control
         var duzen = UiKit.Button(acSira, "Ekran düzeni", () => OnDuzen?.Invoke(), UiTheme.Button, UiTheme.FontNormal, 80);
         _ayrintiAc.SizeFlagsHorizontal = duzen.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _hiz = Ikili(v, "Hız göstergesi", "Açık", "Kapalı", ilk => { Settings.HizGoster = ilk; HizGostergesi.Instance?.Uygula(); });
+        _yolIsareti = Ikili(v, "Yol işareti", "Açık", "Kapalı", ilk => Settings.YolIsareti = ilk);
         v = sag;
         UiKit.Label(v, "Ses", UiTheme.FontNormal, UiTheme.Text);
         _ses = Duzey(v, "Efektler", d => { Settings.SesDuzeyi = d; Ses.Instance?.Duzeyler(); Ses.Cal("vurus"); });
@@ -201,7 +202,7 @@ public partial class SettingsPanel : Control
     }
 
     public System.Action OnDuzen;
-    Button[] _hiz;
+    Button[] _hiz, _yolIsareti;
 
     /// "Ad   [ilk] [ikinci]" satırı; sec(true) ilk düğme.
     Button[] Ikili(Control v, string ad, string ilk, string ikinci, System.Action<bool> sec)
@@ -286,6 +287,7 @@ public partial class SettingsPanel : Control
         for (int i = 0; i < 2; i++)
         {
             Sec(_hiz[i], (i == 0) == Settings.HizGoster);
+            Sec(_yolIsareti[i], (i == 0) == Settings.YolIsareti);
         }
         for (int i = 0; i < _kamera.Length; i++) Sec(_kamera[i], (i == 1) == Settings.KameraYuksek);
         for (int i = 0; i < DuzeyAdlari.Length; i++)

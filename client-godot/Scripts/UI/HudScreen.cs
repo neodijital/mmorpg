@@ -64,6 +64,7 @@ public partial class HudScreen : UiScreen
     public TradeInvitePanel TradeInvite { get; private set; }
     public FriendsWindow Friends { get; private set; }
     public MailWindow MailWin { get; private set; }
+    public RehberWindow Rehber { get; private set; }
     public TalepWindow Talepler { get; private set; }
     public FriendInvitePanel FriendInvite { get; private set; }
 
@@ -80,6 +81,7 @@ public partial class HudScreen : UiScreen
     MiniMap _miniMap;
     QuestTracker _questTracker;
     WorldMapWindow _worldMap;
+    public WorldMapWindow WorldMap => _worldMap;
     Control _target;
     Label _targetName, _targetNot;
     UiBar _targetHp;
@@ -237,6 +239,7 @@ public partial class HudScreen : UiScreen
         Trade = AddWindow(new TradeWindow { Name = "Takas" });
         Friends = AddWindow(new FriendsWindow { Name = "Arkadaslar" });
         MailWin = AddWindow(new MailWindow { Name = "Posta" });
+        Rehber = AddWindow(new RehberWindow { Name = "Rehber" });
         Talepler = AddWindow(new TalepWindow { Name = "Talepler" });
         Friends.OnWhisper = n => Ozel.Ac(n);
         Friends.OnMail = n => { CloseWindows(); MailWin.ComposeTo(n); };
@@ -413,6 +416,7 @@ public partial class HudScreen : UiScreen
             if (st.Active != _duelBar || st.Active) SetupSkills(Client.Me?.Level ?? 1);
         };
         _gameMenu.OnEvents = () => { CloseWindows(); Events.Request(); };
+        _gameMenu.OnGuide = () => { CloseWindows(); Rehber.Open(); };
         _gameMenu.OnWheel = () => { CloseWindows(); Wheel.Request(); };
         _gameMenu.OnClan = () => { CloseWindows(); Clan.Request(); };
         Client.OnClanInvite += inv => ClanInvite.Show(inv);

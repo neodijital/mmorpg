@@ -271,6 +271,14 @@ public static class Settings
         set { Cfg.SetValue("ses", "titresim", value); Save(); }
     }
 
+    /// Oyun alanındaki yol işareti (UI/YolOku.cs). Sık okunur: değer bellekte durur.
+    public static bool YolIsareti
+    {
+        get => _yolIsareti ??= Cfg.GetValue("oyun", "yol_isareti", true) is not { VariantType: Variant.Type.Bool } v || (bool)v;
+        set { _yolIsareti = value; Cfg.SetValue("oyun", "yol_isareti", value); Save(); }
+    }
+    static bool? _yolIsareti;
+
     /// Yeni oyuncu ipuçlarından (IlkAdimlar.cs) bu cihazda bitirilenler.
     public static bool IpucuBitti(string ad)
     {

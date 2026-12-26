@@ -32,7 +32,7 @@ const (
 	// istemciler arazinin farkında olmadığından onlara yürüme sınırı uygulanmaz (yoksa geri çekilip dururlar).
 	terrainMinClient = 3
 
-	// yontuMinClient: elle yontulan arazileri (ADA2: Kızıl Kanyon, Kül Dağları) okuyan en eski istemci (0.276.0).
+	// yontuMinClient: elle yontulan arazileri (ADA2: Kızıl Kanyon, Kül Dağları) okuyan en eski istemci (0.279.0).
 	// Eskiler bu haritaları eski dağlarıyla görür, görünmeyen kayalara takılırdı: geçidi geçemez, oradaysa şehirde başlar.
 	yontuMinClient = 16
 
