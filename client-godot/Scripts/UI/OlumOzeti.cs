@@ -2,6 +2,7 @@
 // Dirilince silinir; özet gelmezse (eski sunucu, uyuşma dışı ölüm) kutu görünmez.
 
 using Godot;
+using Mmo.Net;
 using Mmo.Net.Proto;
 
 public partial class OlumOzeti : PanelContainer
@@ -9,14 +10,20 @@ public partial class OlumOzeti : PanelContainer
     const int EnCok = 4;
     readonly Label _bas, _alt;
     readonly VBoxContainer _satirlar;
+    readonly HBoxContainer _ust;
+    Control _resim;
 
     public OlumOzeti()
     {
         AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0, 0, 0, 0.35f), 16));
         var v = UiKit.Add(this, new VBoxContainer());
         v.AddThemeConstantOverride("separation", 8);
-        _bas = UiKit.Label(v, "", UiTheme.FontNormal, new Color(1f, 0.72f, 0.45f), HorizontalAlignment.Center);
-        _alt = UiKit.Label(v, "", UiTheme.FontSmall - 4, UiTheme.TextDim, HorizontalAlignment.Center);
+        _ust = UiKit.Add(v, new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center });
+        _ust.AddThemeConstantOverride("separation", 20);
+        var yazi = UiKit.Add(_ust, new VBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter });
+        _bas = UiKit.Label(yazi, "", UiTheme.FontNormal, new Color(1f, 0.72f, 0.45f), HorizontalAlignment.Center);
+        _bas.AutowrapMode = TextServer.AutowrapMode.Off;
+        _alt = UiKit.Label(yazi, "", UiTheme.FontSmall - 4, UiTheme.TextDim, HorizontalAlignment.Center);
         _satirlar = UiKit.Add(v, new VBoxContainer());
         _satirlar.AddThemeConstantOverride("separation", 6);
         Visible = false;
@@ -27,6 +34,16 @@ public partial class OlumOzeti : PanelContainer
         foreach (var c in _satirlar.GetChildren()) { _satirlar.RemoveChild(c); c.QueueFree(); }
         Visible = r != null;
         if (r == null) return;
+        // Yenen yaratıksa resmi solda.
+        _resim?.QueueFree();
+        _resim = null;
+        foreach (var m in NetworkManager.Instance.Client.Data.Monsters)
+            if (m.Name == r.Killer && YuvarlakResim.Gorev(m.Id, 0, 132) is { } y)
+            {
+                _ust.AddChild(_resim = y);
+                _ust.MoveChild(y, 0);
+                break;
+            }
         _bas.Text = $"Seni yenen: {r.Killer} (Sv {r.KillerLevel})";
         _alt.Text = $"Son {r.Seconds} saniyede {UiKit.Sayi(r.Total)} hasar aldın";
         // Tek kaynak varsa döküm aynı şeyi yeniden söyler; yalnız vuruş adıyla göster.

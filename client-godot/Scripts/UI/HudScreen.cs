@@ -701,6 +701,15 @@ public partial class HudScreen : UiScreen
         _death.Visible = false;
     }
 
+    bool _devOlum;
+    /// Oto-test: ölmeden ölüm ekranı; null kapatır.
+    public void DevOlum(DeathRecap r)
+    {
+        _death.Visible = _devOlum = r != null;
+        _deathText.Text = "Seviyene uygun, daha kolay bir yaratık dene.";
+        _olumOzeti.Goster(r);
+    }
+
     // ---------------- Kısayollar ----------------
 
     public override void _UnhandledKeyInput(InputEvent e)

@@ -117,8 +117,13 @@ public partial class VirtualJoystick : Control
     public override void _Draw()
     {
         float a = Engaged ? 1f : 0.6f;
-        DrawCircle(_base, Radius + 30, new Color(1, 1, 1, 0.10f * a));
-        DrawArc(_base, Radius + 30, 0, Mathf.Tau, 64, new Color(1, 1, 1, 0.25f * a), 4, true);
-        DrawCircle(_base + _handle, 62 * Boy, new Color(1, 1, 1, 0.55f * a));
+        // Koyu taban ve altın halka: karda da gecede de seçilir.
+        DrawCircle(_base, Radius + 30, new Color(0.03f, 0.04f, 0.07f, 0.30f * a));
+        DrawArc(_base, Radius + 30, 0, Mathf.Tau, 64, new Color(0, 0, 0, 0.35f * a), 8, true);
+        DrawArc(_base, Radius + 30, 0, Mathf.Tau, 64, new Color(HudArt.Gold, 0.6f * a), 4, true);
+        var top = _base + _handle;
+        DrawCircle(top + new Vector2(0, 4), 64 * Boy, new Color(0, 0, 0, 0.35f * a));
+        DrawCircle(top, 62 * Boy, new Color(0.93f, 0.91f, 0.86f, 0.62f * a));
+        DrawArc(top, 61 * Boy, 0, Mathf.Tau, 48, new Color(HudArt.Gold, 0.8f * a), 3, true);
     }
 }
