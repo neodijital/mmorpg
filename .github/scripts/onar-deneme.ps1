@@ -36,10 +36,10 @@ Start-Sleep 5; Bekle "eski surum calisiyor" { Hazir }
 
 # ---------- 1. Dolu disk: hicbir sey silinmeden durur ----------
 Write-Host "::group::1 dolu disk"
-$once = Ozet; $n = @(Get-ChildItem "$kok-build" -Recurse -Force -File).Count
+$once = Ozet; $n = @(Get-ChildItem "$kok-build" -Recurse -Force -File).FullName
 $env:OYUN_EN_AZ_GB = "99999"; Onar; Remove-Item env:OYUN_EN_AZ_GB
 Bekle "dolu disk yazildi" { $son -match "NEDEN: C: diski dolmak" -and $son -match "DURDU" }
-Bekle "hicbir sey silinmedi, oyun acik" { @(Get-ChildItem "$kok-build" -Recurse -Force -File).Count -eq $n -and (Ozet) -eq $once -and (Hazir) }
+Bekle "hicbir sey silinmedi, oyun acik" { @($n | Where-Object { -not (Test-Path -LiteralPath $_) }).Count -eq 0 -and (Ozet) -eq $once -and (Hazir) }
 Write-Host "::endgroup::"
 
 # ---------- 2. Bozuk derleme klasoru + yarim checkout + git kilidi + exe'yi kilitleyen surec ----------
