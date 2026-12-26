@@ -15,6 +15,7 @@ uniform float gok_guc = 1.0;           // metal olmayan yerin göğü yansıtmas
 uniform float metal_guc = 0.85;       // tam metal (1.0) yalnız yansıma gösterir; biraz kendi rengi kalsın
 uniform float ao_guc = 0.75;         // plaka altı ve oyukların koyuluğu (haritasında AO olmayan modeli etkilemez)
 uniform vec3 emission_color : source_color = vec3(0.0);
+uniform vec3 gece_isik = vec3(0.0);    // geceleri bu renkte ışıldar (orman mantarları; Nature.cs)
 uniform float mucevher_guc = 0.0;      // mor taşların kendi ışığı (Warie kostümü; Stil.MucevherIsigi), 0: yok
 uniform vec3 ton : source_color = vec3(1.0);   // ek renk tonu (PvP'de ırk rengi)
 uniform float ton_guc = 0.0;
@@ -49,6 +50,7 @@ void fragment() {
 	ALBEDO = kar_ort(ALBEDO);
 	METALLIC *= 1.0 - kar_payi;
 	EMISSION = emission_color;
+	if (gece_isik.g > 0.0) EMISSION += stil_luma(c) * gece_isik * (stil_hava.x * (0.8 + 0.2 * sin(TIME * 0.9 + UV.x * 40.0)));
 	if (mucevher_guc > 0.0) {
 		vec3 t = texture(albedo_tex, UV).rgb;
 		float mor = smoothstep(0.06, 0.2, (min(t.r, t.b) - t.g) / max(t.b, 0.01)) * smoothstep(0.08, 0.25, t.b);

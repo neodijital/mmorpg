@@ -75,16 +75,36 @@ public partial class YapayIsik : Node3D
         {
             var y = yerler[i];
             mm.SetInstanceTransform(i * 2, new Transform3D(Basis.FromScale(Vector3.One * 2.6f * boy), y));
-            mm.SetInstanceColor(i * 2, new Color(0, 0, 0));
+            mm.SetInstanceColor(i * 2, new Color(0, 0, 0, 0));
             var yer = new Vector3(y.X, Terrain.Height(y.X, y.Z) + 0.06f, y.Z);
             mm.SetInstanceTransform(i * 2 + 1, new Transform3D(Basis.FromScale(Vector3.One * 9f * boy), yer));
-            mm.SetInstanceColor(i * 2 + 1, new Color(1, 0, 0));
+            mm.SetInstanceColor(i * 2 + 1, new Color(1, 0, 0, 0));
         }
         parent.AddChild(new MultiMeshInstance3D
         {
             Name = ad, Multimesh = mm, VisibilityRangeEnd = 260f, ExtraCullMargin = 4f,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
+    }
+
+    /// Işıldayan bitkilerin yere vuran renkli ışığı (yalnız gece). parent'ın altında tek MultiMesh.
+    public static void Isiltilar(Node3D parent, string ad, List<(Vector3 yer, Vector3 normal, Color renk, float boy)> liste)
+    {
+        if (liste.Count == 0) return;
+        _haleMat ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://Stil/fener_hale.gdshader") };
+        var mm = new MultiMesh
+        {
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true,
+            Mesh = new QuadMesh { Size = Vector2.One, Material = _haleMat }, InstanceCount = liste.Count,
+        };
+        for (int i = 0; i < liste.Count; i++)
+        {
+            var (y, normal, renk, boy) = liste[i];
+            mm.SetInstanceTransform(i, new Transform3D(new Basis(new Quaternion(Vector3.Up, normal)).Scaled(Vector3.One * boy), y));
+            var c = renk.SrgbToLinear();
+            mm.SetInstanceColor(i, new Color(1, c.R, c.G, c.B));
+        }
+        parent.AddChild(new MultiMeshInstance3D { Name = ad, Multimesh = mm, ExtraCullMargin = 4f, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
     }
 
     /// Bir büyünün ya da patlamanın çevresini aydınlatması. İki yuva var; en az ışığı kalan yuva yenilenir.
