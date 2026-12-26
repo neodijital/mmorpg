@@ -431,6 +431,11 @@ func (w *World) gameDataMsg(p *Player) *pb.Envelope {
 	gd.Upgrade = &pb.UpgradeConfig{MaxPlus: int32(u.EnYuksek), SuccessPercent: u.Basari, BonusPercent: u.Kazanc,
 		BurnFrom: int32(u.YanmaBaslangici), FeeRatio: u.UcretOrani, Types: u.Turler,
 		CharmItem: u.KorumaTilsimi}
+	if u.KorumaTilsimi != "" {
+		for t := 1; t <= u.EnYuksek; t++ {
+			gd.Upgrade.CharmSuccessPercent = append(gd.Upgrade.CharmSuccessPercent, u.Chance(t, true))
+		}
+	}
 	gd.Castle = w.castleLayoutMsg()
 	gd.Dungeon, gd.Tower = w.dungeonDefMsg(), w.towerDefMsg(p)
 	if t := d.Genel.Tamir; t.Acik {

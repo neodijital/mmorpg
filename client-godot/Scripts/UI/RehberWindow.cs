@@ -108,8 +108,20 @@ public partial class RehberWindow : GameWindow
     {
         var u = GameDB.Upgrade;
         if (u == null) return "";
-        var riskli = Enumerable.Range(1, u.MaxPlus).Where(p => GameDB.SuccessPercent(p) < 100).Select(p => $"+{p}\u00a0%{GameDB.SuccessPercent(p)}");
-        return "Başarı şansı: " + string.Join(", ", riskli) + ".";
+        return "Başarı şansı: " + SansListesi(u, GameDB.SuccessPercent) + ".";
+    }
+
+    static string SansListesi(UpgradeConfig u, Func<int, int> sans) => string.Join(", ",
+        Enumerable.Range(1, u.MaxPlus).Where(p => sans(p) < 100).Select(p => $"+{p}\u00a0%{sans(p)}"));
+
+    /// Koruma Tılsımı'nın kesin tutturduğu basamak ve sonrasındaki şanslar.
+    static string TilsimSanslari()
+    {
+        var u = GameDB.Upgrade;
+        if (u == null || u.CharmItem == "") return "";
+        int garanti = Enumerable.Range(1, u.MaxPlus).TakeWhile(p => GameDB.CharmSuccessPercent(p) >= 100).Count();
+        return $"Koruma Tılsımı takarsan +{garanti} basamağına kadar her deneme tutar. Sonrasında şansın artar: " +
+               SansListesi(u, GameDB.CharmSuccessPercent) + ".";
     }
 
     static List<Konu> Konular()
@@ -141,7 +153,8 @@ public partial class RehberWindow : GameWindow
                 "Her basamak bir parşömen ve biraz Gold ister. Gereken parşömen pencerede yazar.",
                 GameDB.Upgrade is { } u ? $"+{u.BurnFrom - 1} basamağına kadar her deneme tutar. +{u.BurnFrom} ve sonrasında tutmazsa eşya yanar, yani silinir." : "",
                 Sanslar(),
-                "Koruma Tılsımı kullanırsan tutmadığında eşya yanmaz, yalnız bir basamak düşer.",
+                TilsimSanslari(),
+                "Tılsım eşyayı yanmaktan korumaz: +6 ve sonrasında tutmazsa eşya yine yanar. Tılsım her denemede harcanır.",
             }, ("Demirci'ye git", () => Git("demirci"))),
 
             new("hazine", "harita", "Hazine Haritası nedir?", "İpucu, pusula, kazı", () => new[]

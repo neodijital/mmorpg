@@ -185,6 +185,10 @@ public static class GameDB
     public static int SuccessPercent(int target) =>
         Upgrade != null && target >= 1 && target <= Upgrade.SuccessPercent.Count ? Upgrade.SuccessPercent[target - 1] : 0;
 
+    /// Koruma Tılsımı takılıyken başarı şansı (sunucu ek şansı ekleyip yollar).
+    public static int CharmSuccessPercent(int target) =>
+        Upgrade != null && target >= 1 && target <= Upgrade.CharmSuccessPercent.Count ? Upgrade.CharmSuccessPercent[target - 1] : SuccessPercent(target);
+
     public static long UpgradeFee(ItemDef it, int target) =>
         Upgrade == null || it == null ? 0 : (long)System.Math.Round(it.Price * Upgrade.FeeRatio * target, System.MidpointRounding.AwayFromZero);
 

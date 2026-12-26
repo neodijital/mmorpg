@@ -73,7 +73,7 @@ func (w *World) handleUpgrade(p *Player, seq uint32, req *pb.UpgradeRequest) {
 		fail(pb.ResultCode_ERR_MISSING_ITEM, fmt.Sprintf("+%d için %s gerekli", target, name))
 		return
 	}
-	// Koruma Tılsımı (kurgu 10.7): yalnız yanma basamaklarında işe yarar.
+	// Koruma Tılsımı (kurgu 10.7): yalnız yanma basamaklarında işe yarar; başarı şansını artırır, yanmayı önlemez.
 	cs := -1
 	if req.UseCharm && target >= u.YanmaBaslangici {
 		if u.KorumaTilsimi == "" {
@@ -99,8 +99,8 @@ func (w *World) handleUpgrade(p *Player, seq uint32, req *pb.UpgradeRequest) {
 	p.gold -= fee
 	p.invDirty, p.stateDirty = true, true
 	resp := &pb.UpgradeResponse{Result: pb.ResultCode_OK, Slot: int32(slot)}
-	chance := u.Basari[target-1]
-	if target < u.YanmaBaslangici || w.rng.Float64()*100 < float64(chance) {
+	chance := u.Chance(target, cs >= 0)
+	if chance >= 100 || w.rng.Float64()*100 < float64(chance) {
 		s.Plus = target
 		resp.Success, resp.Plus = true, int32(target)
 		w.after(upgradeRevealDelay, func() { p.basarimEn(gamedata.OlcuArti, int64(target)) }) // efekt bitmeden sonucu ele vermesin
@@ -109,10 +109,6 @@ func (w *World) handleUpgrade(p *Player, seq uint32, req *pb.UpgradeRequest) {
 			text, kod := fmt.Sprintf("%s, %s eşyasını +%d yaptı!", p.Name, it.Ad, target), it.Kod
 			w.after(upgradeRevealDelay, func() { w.announceItem(text, kod) })
 		}
-	} else if cs >= 0 {
-		s.Plus = max(0, s.Plus-1)
-		resp.CharmSaved, resp.Plus = true, int32(s.Plus)
-		resp.Message = fmt.Sprintf("Başarısız: Koruma Tılsımı %s eşyasını kurtardı, +%d oldu", it.Ad, s.Plus)
 	} else {
 		resp.Burned = true
 		w.after(upgradeRevealDelay, func() { p.basarimSay(gamedata.OlcuYanan, 1) })
