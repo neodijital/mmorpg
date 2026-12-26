@@ -170,6 +170,11 @@ public static partial class ElementFx
 
     static Color Sonuk(Color c, bool sonuk) => sonuk ? c.Lerp(new Color(0.6f, 0.6f, 0.62f), 0.55f) with { A = 0.5f } : c;
 
+    /// Efektin çevresine vurduğu ışık (Scripts/World/YapayIsik.cs): yer, taşlar ve yakındaki karakterler o renkte aydınlanır.
+    /// Yalnız kendi skill'imiz ve bize gelen vuruş: kalabalıkta iki ışık yuvası başkalarının büyüsüyle dolmasın.
+    static YapayIsik.Parilti Aydinlat(Vector3 yer, Color c, float menzil, float sure, float guc, bool sabit = false) =>
+        Baskasi ? null : YapayIsik.Parla(yer, c, menzil, sure, guc, sabit);
+
     // ------------------------------------------------------------ vuruş
 
     /// Element büyüsü bir hedefe vurdu. kaynak: vuranın gövdesi (menzilli büyüde mermi oradan çıkar), hedef: vurulanın
@@ -238,6 +243,7 @@ public static partial class ElementFx
         iz.InitialVelocityMax = 0.8f;
         iz.Spread = 180f;
 
+        var isik = Aydinlat(from, c, 5.5f, sure + 0.1f, 3.2f, sabit: true);
         bool vardi = false;
         o.Tik = (k, t) =>
         {
@@ -248,11 +254,13 @@ public static partial class ElementFx
             serit.Guncelle(p, t);
             var yon = hedef - from;
             govde.GlobalPosition = p;
+            if (isik != null) isik.Yer = p;
             if (yon.LengthSquared() > 0.01f) govde.LookAt(p + yon, Vector3.Up);
             if (a >= 1f)
             {
                 vardi = true;
                 cekirdek.Visible = false;
+                isik?.Bitir();
                 foreach (var ch in govde.GetChildren()) if (ch is MeshInstance3D mi) mi.Visible = false;
                 iz.Emitting = false;
                 bitti?.Invoke();
@@ -385,6 +393,7 @@ public static partial class ElementFx
         var c = Sonuk(Element.Renk(e), sonuk);
         float k = (sonuk ? 0.6f : 1f) * (kritik ? 1.35f : 1f);
         var o = Kok(parent, pos, 0.9f, "Carpma");
+        Aydinlat(pos + Vector3.Up * 0.5f, Element.Renk(e), 6.5f * k, e == Elem.Yildirim ? 0.35f : 0.55f, sonuk ? 2f : 6f);
         // Parlama: büyüyüp sönen yumuşak top.
         var parla = new MeshInstance3D
         {
@@ -589,6 +598,7 @@ public static partial class ElementFx
     static void AlevYagmuru(Node parent, Vector3 m, float r)
     {
         Halka(parent, m, r, Element.Alev, 2.6f, tur: 1);
+        Aydinlat(m + Vector3.Up * 1.4f, Element.Alev, r * 2.2f, 1.9f, 4.5f, sabit: true);
         var o = Kok(parent, m + Vector3.Up * 9f, 2.0f, "AlevYagmuru");
         var p = Parcacik(o, N(56), 0.55f, 0f, new Color(2f, 1.2f, 0.4f), new Color(1.3f, 0.35f, 0.02f), tekSefer: false,
             boyut: new Vector2(0.24f, 1.9f), bb: BaseMaterial3D.BillboardModeEnum.FixedY);   // dikey ateş çizgileri
@@ -638,14 +648,18 @@ public static partial class ElementFx
         var golge = new GroundDisc { Marker = true, Fill = 0.3f, Edge = 0.05f };
         o.AddChild(golge);
         golge.Set(m, r, Element.Alev with { A = 0.9f });
+        var isik = Aydinlat(bas, Element.Alev, 13f, MeteorDusme + 0.1f, 4.5f, sabit: true);
         bool patladi = false;
         o.Tik = (k, t) =>
         {
             float a = Mathf.Clamp(t / MeteorDusme, 0f, 1f);
             top.GlobalPosition = bas.Lerp(m + Vector3.Up * 0.5f, a * (0.4f + 0.6f * a));   // hızlanarak düşer
+            if (isik != null) isik.Yer = top.GlobalPosition;
             kaya.Rotation = new Vector3(t * 5f, t * 2f, 0);
             if (a < 1f || patladi) return;
             patladi = true;
+            isik?.Bitir();
+            Aydinlat(m + Vector3.Up * 1.6f, Element.Alev, 15f, 1.3f, 9f);
             foreach (var ch in top.GetChildren()) if (ch is MeshInstance3D mi) mi.Visible = false;   // duman izi asılı kalsın
             iz.Emitting = false;
             golge.Visible = false;
@@ -694,6 +708,7 @@ public static partial class ElementFx
         const float Sure = 3.2f;
         Halka(parent, m, r, Element.Buz, Sure, tur: 2);
         var o = Kok(parent, m, Sure, "BuzKafesi");
+        Aydinlat(m + Vector3.Up * 1.2f, Element.Buz, r * 2f, Sure, 3f);
         int n = Carpan < 1f ? 8 : 14;
         var dikenler = new List<(MeshInstance3D mi, float y, float boy)>();
         for (int i = 0; i < n; i++)

@@ -41,7 +41,7 @@ public partial class HavaiFisek : Node3D
     public static (bool var, bool buyuk) Gosteri(long ms)
     {
         if (Dev) return (true, true);
-        if (!Hava.MevsimAcik) return (false, false);
+        if (!Hava.MevsimAcik || StilOrtam.SabitBolge != null) return (false, false);
         var m = Hava.Mevsim;
         if (m.GrandMs > 0 && ms >= m.GrandMs && ms < m.GrandMs + m.GrandSeconds * 1000L) return (true, true);
         return (ms % 3600000L < m.FireworksSeconds * 1000L, false);
@@ -146,6 +146,12 @@ public partial class HavaiFisek : Node3D
             var lp = LocalPlayer.Instance;
             float uzak = lp != null ? lp.GlobalPosition.DistanceTo(f.Son) : 60f;
             Ses.Cal("fisek", -6f - uzak * 0.09f);
+            // Patlama meydanı ve karı kendi rengine boyar: ışık patlamanın yönünde, oyuncunun 18 m yakınına konur (gerçek yerinden yere ulaşmaz).
+            if (lp != null)
+            {
+                var yon = ((f.Son - lp.GlobalPosition) with { Y = 0 }).Normalized();
+                YapayIsik.Parla(lp.GlobalPosition + yon * 12f + Vector3.Up * 13f, f.Renk, 48f, 1.1f, 9f);
+            }
         }
         float s = f.T - Cikis;
         float p = Mathf.Max(0f, 1f - s / 0.35f);

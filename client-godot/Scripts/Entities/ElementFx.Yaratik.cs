@@ -106,6 +106,7 @@ public static partial class ElementFx
         var (s, sm) = Sutun(o, r * 0.8f, boy + 3f, AltinRenk);
         Yukselen(o, 34, AltinRenk, r, 3.2f, 1.9f, 0.16f);
         Parla(o, new Vector3(0, boy * 0.4f, 0), AltinRenk, boy * 1.6f, 0.5f);
+        Aydinlat(yer + Vector3.Up * boy * 0.6f, AltinRenk, 16f, 2.2f, 7f);
         Dalga(parent, yer, 7f, new Color(1f, 0.82f, 0.5f), 0.9f);
         TozHalkasi(o, r, 26, 1.6f);
         o.Tik = (n, t) => { float a = Mathf.Clamp((t - 0.1f) / 1.8f, 0f, 1f); sm.SetShaderParameter("ilerleme", a); s.Visible = a < 1f; };
