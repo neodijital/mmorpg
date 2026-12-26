@@ -178,6 +178,13 @@ public partial class DevAutomation
         await Bak("duyuru_seviye", () => h.Kutlama.Seviye(25, new System.Collections.Generic.List<SkillDef> { GameDB.Skill("savas_narasi") ?? new SkillDef { Name = "Savaş Narası" } }), h.Kutlama, () => { });
         await Bak("menu", h.ToggleMenu, h, h.ToggleMenu);
         await Bak("harita", h.ToggleWorldMap, h, h.ToggleWorldMap);
+        await Bak("harita_yerler", h.WorldMap.OpenYerler, h.WorldMap, h.ToggleWorldMap);
+        await Bak("harita_yakin", () => { h.WorldMap.OpenYerler(); h.WorldMap.YakinDene(); }, h.WorldMap, h.ToggleWorldMap);
+        for (int i = 0; i < h.Rehber.KonuSayisi; i++)
+        {
+            int no = i;
+            await Bak("rehber_" + h.Rehber.KonuKodu(i), () => { h.Rehber.Open(); h.Rehber.Sec(no); }, h.Rehber);
+        }
         await Bak("canta", h.Inventory.Open, h.Inventory);
         if (Array.IndexOf(args, "--dolu") >= 0)
             await Bak("canta_sirali", () => { h.Inventory.Open(); h.Inventory.Sirala(); }, h.Inventory, () => { });

@@ -11,7 +11,7 @@ using Mmo.Net.Proto;
 
 public partial class HudMenu : Control
 {
-    public Action OnInventory, OnStats, OnMarket, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests, OnParty, OnMounts, OnEvents, OnPhoto, OnClan, OnFriends, OnMail, OnMessages, OnWheel;
+    public Action OnInventory, OnStats, OnMarket, OnSwitchCharacter, OnLogout, OnReturnToCity, OnMap, OnSkills, OnSettings, OnQuests, OnParty, OnMounts, OnEvents, OnPhoto, OnClan, OnFriends, OnMail, OnMessages, OnWheel, OnGuide;
 
     CharacterCard _card;
     MenuTile _quests, _friends, _mail, _messages, _settingsTile;
@@ -46,6 +46,7 @@ public partial class HudMenu : Control
         Tile(lv, "degistir", "Karakter Değiştir", true, () => Run(OnSwitchCharacter), note: "Karakter seçme ekranına dön");
         Tile(lv, "klan", "Klan Bilgisi", true, () => Run(OnClan), note: "Üyeler, bağış, dükkân · sohbette /k");
         Tile(lv, "etkinlik", "Etkinlikler", true, () => Run(OnEvents), note: "Yaklaşan etkinlikler · Düello Sezonu");
+        Tile(lv, "rehber", "Nasıl Yapılır?", true, () => Run(OnGuide), note: "Yükseltme, Gold, parti, bölge geçişi…");
         lv.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         var market = Tile(lv, "pazar", "PAZAR", true, () => Run(OnMarket), note: "Her yerden al-sat · tezgâhın meydanda");
         market.Highlight = true;
