@@ -2218,10 +2218,10 @@ public partial class DevAutomation : Node
         GD.Print($"[OTO-TEST] görev canavarı: {target}, sayaç {before}");
 
         RemoteEntity m = Nearest(EntityKind.Monster, e => e.TypeId == target && !e.Dead);
-        foreach (var wp in new[] { new Vector3(554, 0, 520), new Vector3(560, 0, 540), new Vector3(561, 0, 555), new Vector3(540, 0, 560) })
+        if (m == null)   // sürülerin yeri değişebilir: oyuncunun "Git" düğmesiyle gidilir
         {
-            if (m != null) break;
-            await WalkTo(wp, 4);
+            OtoYuruyus.Instance.CanavaraGit(target, 0, "deneme");
+            for (int k = 0; k < 900 && OtoYuruyus.Instance.Aktif; k++) await Wait(0.1);
             for (int k = 0; k < 25 && m == null; k++) { await Wait(0.2); m = Nearest(EntityKind.Monster, e => e.TypeId == target && !e.Dead); }
         }
         if (m == null) throw new Exception("görev canavarı bulunamadı");
